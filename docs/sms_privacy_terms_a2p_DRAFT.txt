@@ -1,0 +1,262 @@
+
+PREPARED, NOT SCARED: SMS/WHATSAPP OPT-IN, PRIVACY POLICY, TERMS, AND A2P 10DLC SUBMISSION (DRAFT V1)
+
+Status: DRAFT for Charles's approval. Nothing here is published or submitted until Charles approves.
+Drafted by Viktor, Dec 1, 2026. This is a working draft, not legal advice. Charles may want an attorney to review the Privacy Policy and Terms before launch, especially the refund, medical-disclaimer and international (UK/Nigeria) sections.
+
+Placeholders to fill before publishing or submitting (must match the IRS EIN letter exactly; A2P, Meta verification and the payment processor all need the same identity):
+- [LEGAL ENTITY NAME] (exact legal name, e.g. "Example Holdings LLC")
+- [EIN]
+- [ENTITY TYPE] (e.g. LLC / Corporation; A2P "Private Profit")
+- [BUSINESS ADDRESS] (street, city, state, ZIP; no PO box for A2P)
+- [SUPPORT EMAIL] (on the domain, e.g. support@preparednotscared.org)
+- [SUPPORT PHONE] (the SMS sending number or a support line)
+- [STATE OF FORMATION] (for governing law)
+- [AUTHORIZED REP NAME / TITLE / EMAIL / PHONE] (A2P brand contact)
+- [PAYMENT PROCESSOR] (e.g. Stripe; not decided yet)
+- [REFUND POLICY TERMS] (Charles to decide per product)
+- [EFFECTIVE DATE]
+
+Assumption to confirm: this text assumes PNS texts ONLY people who tick the SMS box (the PM's open recommendation; not yet Charles's decision). If Charles decides to text everyone who gives a number (the OOK rule), the opt-in flow described to carriers below would no longer be true, and the A2P campaign text must be rewritten before submission.
+
+Pages the website agent needs (all public, on preparednotscared.org, live permanently):
+- preparednotscared.org/sms (or the registration page itself): the form with the checkboxes and disclosures in Part 1
+- preparednotscared.org/privacy: Part 2A
+- preparednotscared.org/terms: Part 2B
+- Footer links to Privacy and Terms on every page.
+
+_____________________________________________
+
+
+PART 1. OPT-IN CHECKBOXES AND PAGE DISCLOSURES
+
+1.1 Rules for the form (carrier and WhatsApp requirements)
+- Each checkbox is unchecked by default and not required to register. Registration must work with both boxes empty.
+- The SMS box and the WhatsApp box are separate checkboxes. Do not combine SMS consent with email consent or with the Terms checkbox.
+- The disclosure text sits directly next to the checkbox (not hidden behind a link, not in grey 8px text).
+- Links to Privacy Policy and Terms are next to the SMS box.
+- Show the SMS box for US (+1) numbers and the WhatsApp box for non-US numbers (show both if the country can't be detected; a person may tick either).
+- Store with each registration: sms_consent (true/false), whatsapp_consent (true/false), consent timestamp, page URL, IP, and the exact checkbox text version (e.g. "sms_v1"). This is your proof of consent if a carrier or a complaint ever asks.
+
+1.2 Phone field label
+Mobile phone (optional)
+
+1.3 SMS checkbox (US numbers)
+☐ Yes, text me. I agree to receive recurring automated text messages from Prepared, Not Scared at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg & data rates may apply. Reply HELP for help or STOP to cancel. See our Privacy Policy (https://preparednotscared.org/privacy) and Terms (https://preparednotscared.org/terms).
+
+1.4 WhatsApp checkbox (non-US numbers)
+☐ Yes, message me on WhatsApp. I agree to receive messages from Prepared, Not Scared on WhatsApp at the number provided, including event reminders, access links and offers. Consent is not a condition of purchase. You can opt out at any time by replying STOP. See our Privacy Policy (https://preparednotscared.org/privacy).
+
+1.5 Short disclosure under the form (small print, still readable)
+By registering, you agree to our Terms (https://preparednotscared.org/terms) and Privacy Policy (https://preparednotscared.org/privacy). We'll email you your access details and event reminders; you can unsubscribe at any time. Text and WhatsApp messages are sent only if you tick the box above. We never sell or share your mobile number or text-messaging consent with third parties for their marketing.
+
+1.6 Page footer (every page)
+© 2026 [LEGAL ENTITY NAME]. Prepared, Not Scared is a brand of [LEGAL ENTITY NAME], [BUSINESS ADDRESS]. Contact: [SUPPORT EMAIL]. [Privacy Policy] · [Terms]
+Educational content only. Not medical, legal or financial advice.
+
+1.7 Placeholder /sms page (for A2P review, before the real funnel is live)
+A2P reviewers need a public page on the real domain that shows a working opt-in form. A "coming soon" page with no form will likely be rejected. Suggested minimum page:
+- Headline: "Prepared, Not Scared — get event updates"
+- One sentence on what it is: "A free 4-day live online event, January 19–22, 2027, on practical family preparedness, hosted by Dr. Stella Immanuel." (Charles to confirm wording. Spelling: the PM wrote "Emmanuel"; her public name is spelled "Immanuel". Confirm which she uses.)
+- Form: first name, email, mobile phone (optional), the SMS checkbox (1.3), the WhatsApp checkbox (1.4), Register button.
+- The short disclosure (1.5) and footer (1.6) with live links to /privacy and /terms.
+- The form must actually submit (to GHL once the new account exists, or store the submission). Reviewers sometimes test it.
+
+_____________________________________________
+
+
+PART 2A. PRIVACY POLICY (DRAFT)
+
+Privacy Policy
+Effective date: [EFFECTIVE DATE]
+
+This Privacy Policy explains how [LEGAL ENTITY NAME] ("we", "us", "our"), doing business as Prepared, Not Scared, collects, uses and protects your information when you visit preparednotscared.org, register for our events, buy our products, or receive our emails, text messages or WhatsApp messages.
+
+1. Information we collect
+- Information you give us: name, email address, mobile phone number, country, answers to optional questions (for example, the preparedness score quiz), and messages you send us.
+- Purchase information: products bought, amounts and dates. Card payments are processed by [PAYMENT PROCESSOR]; we do not store your full card number.
+- Messaging consent records: whether you agreed to receive text or WhatsApp messages, when, and from which page.
+- Automatically collected information: IP address, browser and device type, pages visited, referring links and UTM tags, collected with cookies, pixels and similar tools (see section 5).
+
+2. How we use your information
+- To register you for events and send access links, reminders and replays.
+- To deliver products you buy, send receipts and provide customer support.
+- To send you marketing emails and, if you opted in, marketing text or WhatsApp messages about our events and offers.
+- To have our team contact you if you requested a call or asked a question.
+- To measure and improve our website, events and advertising.
+- To prevent fraud, enforce our Terms and comply with the law.
+
+3. Text messaging (SMS) and WhatsApp
+If you opt in, we send recurring automated messages about our events, your account and purchases, and offers. Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP for help. Consent is not a condition of purchase.
+We do not sell, rent or share your mobile phone number or your text-messaging opt-in data and consent with third parties or affiliates for their marketing or promotional purposes. Mobile information is shared only with service providers who send messages on our behalf (for example, our messaging platform and carriers), and only to deliver our messages. All other sharing described in this policy excludes text-messaging originator opt-in data and consent; that information will not be shared with any third parties.
+
+4. How we share information
+We do not sell your personal information. We share it only with:
+- Service providers who run our business for us: CRM and email/SMS platform, payment processor, webinar platform, website hosting, analytics and customer support tools. They may use it only to provide services to us.
+- Advertising platforms (such as Meta), to measure ad results and show relevant ads, using pixels or hashed contact details (see section 5). Mobile numbers and messaging consent are never shared for this purpose beyond what section 3 allows.
+- Authorities or others when required by law, to protect our rights, or in connection with a sale or merger of our business.
+
+5. Cookies, pixels and analytics
+We use cookies and similar technologies, including the Meta Pixel and Conversions API and product analytics tools, to understand how visitors use our site and to measure our advertising. You can control cookies in your browser settings and manage ad preferences in your Facebook/Instagram settings. [If the site shows EU/UK visitors a cookie banner, describe it here.]
+
+6. Your choices
+- Email: click "unsubscribe" in any email.
+- Text messages: reply STOP. WhatsApp: reply STOP or block the number.
+- You can ask us to access, correct or delete your information by emailing [SUPPORT EMAIL]. We will respond within the time required by applicable law.
+
+7. Visitors outside the United States (including the UK and Nigeria)
+We are based in the United States and your information is processed there. Where data-protection laws such as the UK GDPR or the Nigeria Data Protection Act apply, we rely on your consent (for marketing messages, which you can withdraw at any time), on performing our contract with you (for registrations and purchases), and on our legitimate interests (for running and improving our business). You may have the right to access, correct, delete, restrict or object to processing of your data, to data portability, and to complain to your local data-protection authority.
+
+8. California and other US state privacy rights
+Depending on where you live, you may have the right to know what personal information we collect, to access or delete it, to correct it, and to opt out of "sale" or "sharing" for targeted advertising. We do not sell personal information. To make a request, email [SUPPORT EMAIL]. We will not discriminate against you for exercising your rights.
+
+9. Data retention and security
+We keep information as long as needed for the purposes above, then delete or anonymise it. We use reasonable technical and organisational safeguards, but no system is completely secure.
+
+10. Children
+Our events and products are for adults. We do not knowingly collect information from children under 13 (or under 16 where local law sets that age). If you believe a child has given us information, contact us and we will delete it.
+
+11. Changes
+We may update this policy. We will post the new version here with a new effective date.
+
+12. Contact
+[LEGAL ENTITY NAME], [BUSINESS ADDRESS]
+Email: [SUPPORT EMAIL] · Phone: [SUPPORT PHONE]
+
+_____________________________________________
+
+
+PART 2B. TERMS AND CONDITIONS (DRAFT)
+
+Terms and Conditions
+Effective date: [EFFECTIVE DATE]
+
+These Terms govern your use of preparednotscared.org and your registration for, and purchases from, Prepared, Not Scared, a brand of [LEGAL ENTITY NAME] ("we", "us"). By using the site, registering or buying, you agree to these Terms.
+
+1. Events
+Registration for our free online events is free. Access links are personal; please don't share them. Dates, times, speakers and content may change. Replays, if offered, may be available for a limited time only.
+
+2. Purchases
+Prices are shown at checkout in US dollars. Payments are processed by [PAYMENT PROCESSOR]. Some offers may be presented right after a purchase as a one-click add-on charged to the same payment method; you will see the price and must click to accept before any charge. In-person events (for example, the ranch event) are subject to the event details given at purchase, including dates, location and what is included.
+Refunds: [REFUND POLICY TERMS — Charles to decide, per product: VIP, Readiness Protocol, ranch tiers]
+
+3. Educational content only; no medical advice
+All content is for general educational and informational purposes about personal and family preparedness. It is not medical, legal, financial or professional advice and does not create a doctor–patient or any professional relationship. Always consult a qualified professional about your own situation. In an emergency, call your local emergency number. We make no guarantee of any outcome.
+
+4. Text messaging (SMS) terms
+- Program: Prepared, Not Scared text alerts. By ticking the SMS box, you agree to receive recurring automated text messages from Prepared, Not Scared, including event reminders, account and purchase notifications, and offers.
+- Consent is not a condition of purchase.
+- Message frequency varies. Message and data rates may apply.
+- Opt out: reply STOP at any time. You'll receive one confirmation and no further messages unless you opt in again.
+- Help: reply HELP or contact [SUPPORT EMAIL] / [SUPPORT PHONE].
+- Carriers are not liable for delayed or undelivered messages.
+- Supported on major US carriers. You must be the account holder of the mobile number or have their permission.
+- Privacy: see our Privacy Policy (https://preparednotscared.org/privacy). We do not sell or share your mobile number or opt-in data with third parties for their marketing.
+
+5. WhatsApp messages
+If you tick the WhatsApp box, we may send you event reminders, access links and offers on WhatsApp. Reply STOP to opt out at any time. WhatsApp's own terms and privacy policy also apply to your use of WhatsApp.
+
+6. Email
+By registering, you agree to receive emails about the event and related offers. You can unsubscribe at any time using the link in any email.
+
+7. Intellectual property
+All content (videos, workbooks, scorecards, recordings, text and graphics) belongs to us or our licensors. You may use it for your own personal, non-commercial use. You may not record, copy, resell or redistribute it without our written permission.
+
+8. Conduct
+Don't disrupt our events, harass other attendees or staff, post spam, or use our site for unlawful purposes. We may remove anyone from an event or cancel access for breaking these Terms.
+
+9. Disclaimers and limitation of liability
+The site, events and products are provided "as is". To the fullest extent permitted by law, we are not liable for indirect, incidental or consequential damages, and our total liability for any claim is limited to the amount you paid us for the product giving rise to the claim in the 12 months before it.
+
+10. Governing law
+These Terms are governed by the laws of the State of [STATE OF FORMATION], USA, without regard to conflict-of-law rules. [Charles/counsel: add dispute-resolution clause if wanted.]
+
+11. Changes
+We may update these Terms. The version posted here with its effective date applies.
+
+12. Contact
+[LEGAL ENTITY NAME], [BUSINESS ADDRESS] · [SUPPORT EMAIL] · [SUPPORT PHONE]
+
+_____________________________________________
+
+
+PART 3. A2P 10DLC SUBMISSION TEXT (BRAND + MIXED CAMPAIGN)
+
+Note: field names follow GHL's Trust Center A2P form as I know it; confirm labels in the UI. Review timelines are my estimate (brand ~1–7 days, campaign ~1–3 weeks). Submit only after /sms, /privacy and /terms are live and match this text.
+
+3.1 Brand registration
+- Legal business name: [LEGAL ENTITY NAME] (exactly as on the IRS EIN letter)
+- DBA / brand name: Prepared, Not Scared
+- Business type: [ENTITY TYPE] (Private for-profit)
+- EIN: [EIN]
+- Country of registration: United States
+- Business address: [BUSINESS ADDRESS] (must match IRS records)
+- Website: https://preparednotscared.org
+- Vertical / industry: Education (alternative: Professional Services)
+- Support email: [SUPPORT EMAIL] (use the domain email, not Gmail)
+- Support phone: [SUPPORT PHONE]
+- Authorized representative: [AUTHORIZED REP NAME / TITLE / EMAIL / PHONE]
+- Stock exchange / ticker: N/A
+
+3.2 Campaign: use case
+Mixed (sub-use cases: Marketing, Account Notification, Customer Care)
+
+3.3 Campaign description
+Prepared, Not Scared (a brand of [LEGAL ENTITY NAME]) runs free live online education events and sells educational programs on practical family preparedness. We send recurring text messages to people who registered on preparednotscared.org and checked an optional, unchecked-by-default SMS consent box. Messages include: event registration confirmations, access links and reminders before and during our live online events; purchase confirmations and access details for programs they bought; customer-care replies; and promotional messages about our events and programs. Messages are sent only to US mobile numbers that opted in. Recipients can reply STOP to opt out or HELP for help at any time.
+
+3.4 Sample messages (each includes the brand name and opt-out)
+1. (Confirmation/reminder) Prepared, Not Scared: You're registered! The free live event starts Tue Jan 19 at [TIME] [TZ]. Your access link: https://preparednotscared.org/live Reply STOP to opt out.
+2. (Reminder, day of) Prepared, Not Scared: We go live in 1 hour. Join here: https://preparednotscared.org/live See you soon! Reply STOP to opt out.
+3. (Account notification) Prepared, Not Scared: Thanks for your purchase of the VIP pass. Your access details were emailed to [email]. Questions? Reply here or email [SUPPORT EMAIL]. Reply STOP to opt out.
+4. (Marketing) Prepared, Not Scared: Doors to the Full Spectrum Readiness Protocol close tonight at midnight [TZ]. Details: https://preparednotscared.org/protocol Reply STOP to opt out.
+5. (Customer care) Prepared, Not Scared: Hi [first name], our team got your question and will call you today from [SUPPORT PHONE]. Reply STOP to opt out.
+
+(Use the real domain in links, never a public URL shortener like bit.ly; branded or GHL tracking links on our domain are fine.)
+
+3.5 How do end users consent? (opt-in flow / call to action)
+End users opt in on our website registration form at https://preparednotscared.org/sms [replace with the final registration page URL if different]. The form has an optional mobile phone field and a separate SMS consent checkbox that is unchecked by default and not required to register. Next to the checkbox the user sees: "Yes, text me. I agree to receive recurring automated text messages from Prepared, Not Scared at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg & data rates may apply. Reply HELP for help or STOP to cancel. See our Privacy Policy and Terms." with links to https://preparednotscared.org/privacy and https://preparednotscared.org/terms. Only users who check the box receive text messages. Opt-in data is not shared with third parties.
+(Attach a screenshot of the form with the box visible, if the form asks for one.)
+
+3.6 Opt-in confirmation message (first message after consent)
+Prepared, Not Scared: Thanks for subscribing to event updates! You'll get reminders, access links and offers. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel.
+
+3.7 HELP response
+Prepared, Not Scared: For help, email [SUPPORT EMAIL] or call [SUPPORT PHONE]. Msg frequency varies. Msg & data rates may apply. Reply STOP to cancel.
+
+3.8 STOP (opt-out) response
+Prepared, Not Scared: You're unsubscribed and will receive no more texts. Reply START to resubscribe.
+
+3.9 Keywords
+- Opt-out: STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT
+- Help: HELP, INFO
+- Opt-in (re-subscribe): START, YES, UNSTOP
+
+3.10 Message frequency
+Message frequency varies. Typically 1–4 messages per week, up to about 3 per day during the live event (January 19–22, 2027). [Estimate based on the planned show-up sequence; Charles/PM to confirm against the final cadence.]
+
+3.11 Campaign attributes
+- Messages include embedded links: Yes (links on preparednotscared.org only)
+- Messages include phone numbers: Yes (our support/sales line)
+- Age-gated content: No
+- Direct lending or loan arrangement: No
+- Subscriber opt-in: Yes (web form, 3.5)
+- Subscriber opt-out: Yes (STOP keywords)
+- Subscriber help: Yes (HELP keywords)
+- Affiliate marketing: No
+
+3.12 Common rejection causes to avoid
+- Brand name/EIN/address not matching IRS records exactly.
+- Opt-in URL not public, 404, password-protected, or on a different domain (OOK lesson: the registered OOK opt-in URL returned 404 on Nov 26).
+- Privacy Policy missing the "no sharing of mobile opt-in data with third parties" sentence.
+- Sample messages without the brand name or without opt-out language.
+- Pre-checked or required SMS box, or SMS consent bundled into the Terms checkbox.
+- Health or treatment claims in messages or on the site (keep it about preparedness: supplies, skills, family plans).
+
+_____________________________________________
+
+
+PART 4. WHATSAPP NOTES (FOR GHL SETUP)
+- WhatsApp needs its own consent (checkbox 1.4); SMS consent does not cover WhatsApp.
+- Outside the 24-hour reply window, only Meta-approved templates can be sent. Submit templates for each reminder (registration confirmation, day-before, 1 hour, live now) under the business display name "Prepared, Not Scared".
+- Promotional templates may be classified as "Marketing" (higher price, and delivery to some countries can be limited). Reminders with access links are usually "Utility". [Platform behaviour from my knowledge, confirm in GHL/Meta.]
+- Each template should include an opt-out line, e.g. "Reply STOP to stop WhatsApp messages."
