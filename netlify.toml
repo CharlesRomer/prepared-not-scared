@@ -1,0 +1,26 @@
+# Netlify config for preparednotscared.org.
+# Only the `site/` folder is published. `docs/` (internal notes) is never deployed.
+# In the Netlify UI, leave Base directory, Build command and Publish directory blank: this file sets them.
+
+[build]
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# /privacy, /terms and /thanks are served from privacy.html, terms.html and thanks.html automatically.
+
+# /sms is the opt-in URL given to the SMS carriers (A2P 10DLC). It shows the same registration form as `/`.
+# This is a rewrite (status 200), not a redirect: the address bar stays on /sms.
+[[redirects]]
+  from = "/sms"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
