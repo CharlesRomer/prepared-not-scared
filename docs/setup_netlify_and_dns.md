@@ -5,7 +5,7 @@ Checked Dec 2, 2026: preparednotscared.org is registered at **GoDaddy** and uses
 (`ns41/ns42.domaincontrol.com`). It currently points at GoDaddy's parking page (A records `15.197.148.33` and `3.33.130.190`).
 We keep DNS at GoDaddy (like OOK) and only change two records.
 
-**Do this after merging the placeholder PR**, because Netlify deploys the `master` branch.
+**Do this after merging the placeholder PR**, because Netlify deploys the `main` branch.
 
 ## A. Create the new Netlify account (brand-new, nothing shared with OOK)
 1. Open a **private/incognito window** (so you're not logged in to the OOK Netlify account) and go to https://app.netlify.com/signup
@@ -24,7 +24,7 @@ We keep DNS at GoDaddy (like OOK) and only change two records.
 7. Back in Netlify, click **prepared-not-scared**.
 8. On the settings screen:
    - Project name: **preparednotscared** (the site becomes `preparednotscared.netlify.app`; if the name is taken, pick another and tell me the name).
-   - Branch to deploy: **master**.
+   - Branch to deploy: **main**.
    - Leave **Base directory, Build command, Publish directory and Functions directory empty**. The repo's `netlify.toml` sets them (publish `site`). This keeps our internal `docs/` off the web.
    - Click **Deploy preparednotscared**.
 9. **Turn on form detection** (new sites have it off): left sidebar **Forms** → **Enable form detection**.
