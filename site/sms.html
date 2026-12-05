@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prepared, Not Scared — get event updates</title>
+  <meta name="description" content="A free 4-day live online event, January 19–22, 2027, on practical family preparedness, hosted by Dr. Stella Immanuel." />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" media="print" onload="this.media='all'" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-wrap">
+      <a class="wordmark" href="/">Prepared, Not Scared</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a class="nav-cta" href="/sms">Register free</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap narrow">
+    <h1>Prepared, Not Scared — get event updates</h1>
+    <p class="lede">A free 4-day live online event, January 19–22, 2027, on practical family preparedness, hosted by Dr. Stella Immanuel.</p>
+
+    <div class="card" id="register">
+      <!-- Opt-in form. Text and rules: Viktor's draft v1, Part 1 (docs/sms_privacy_terms_a2p_DRAFT.txt). Keep the wording word for word. -->
+      <form id="reg-form" name="registration" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="registration" />
+        <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
+
+        <div class="field">
+          <label for="f-first">First name</label>
+          <input id="f-first" name="first_name" type="text" autocomplete="given-name" required maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" />
+        </div>
+        <div class="field">
+          <label for="f-phone">Mobile phone (optional)</label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" />
+        </div>
+
+        <!-- SMS box: US numbers. Unchecked by default, not required. -->
+        <div class="optin" data-channel="sms">
+          <input id="f-sms" type="checkbox" name="sms_consent" value="true" />
+          <label for="f-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from Prepared, Not Scared at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+        </div>
+
+        <!-- WhatsApp box: non-US numbers. Unchecked by default, not required. Separate from SMS consent. -->
+        <div class="optin" data-channel="whatsapp">
+          <input id="f-whatsapp" type="checkbox" name="whatsapp_consent" value="true" />
+          <label for="f-whatsapp"><strong>Yes, message me on WhatsApp.</strong> I agree to receive messages from Prepared, Not Scared on WhatsApp at the number provided, including event reminders, access links and offers. Consent is not a condition of purchase. You can opt out at any time by replying STOP. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+        </div>
+
+        <!-- Proof-of-consent and attribution fields, filled in by /assets/form.js. They must be listed here so Netlify Forms stores them. -->
+        <input type="hidden" name="phone_e164" />
+        <input type="hidden" name="phone_country" />
+        <input type="hidden" name="sms_consent_at" />
+        <input type="hidden" name="sms_consent_version" />
+        <input type="hidden" name="sms_consent_text" />
+        <input type="hidden" name="whatsapp_consent_at" />
+        <input type="hidden" name="whatsapp_consent_version" />
+        <input type="hidden" name="whatsapp_consent_text" />
+        <input type="hidden" name="consent_boxes_shown" />
+        <input type="hidden" name="page_url" />
+        <input type="hidden" name="timezone" />
+        <input type="hidden" name="submitted_at" />
+        <input type="hidden" name="utm_source" />
+        <input type="hidden" name="utm_medium" />
+        <input type="hidden" name="utm_campaign" />
+        <input type="hidden" name="utm_content" />
+        <input type="hidden" name="utm_term" />
+        <input type="hidden" name="fbclid" />
+
+        <div class="form-error" role="alert" aria-live="polite"></div>
+        <button type="submit" class="btn">Register</button>
+
+        <p class="disclosure">By registering, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. We'll email you your access details and event reminders; you can unsubscribe at any time. Text and WhatsApp messages are sent only if you tick the box above. We never sell or share your mobile number or text-messaging consent with third parties for their marketing.</p>
+      </form>
+
+      <div class="success" id="reg-success" hidden tabindex="-1">
+        <h2>You're registered.</h2>
+        <p>Thanks<span data-fill="first-name"></span>. We'll email you your access details and event reminders.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Paragon Events LLC. Prepared, Not Scared is a brand of Paragon Events LLC, 1244 Steely, Irvine, CA 92614, presented with Dr. Stella Immanuel.</p>
+      <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
+      <p>Educational content only. Not medical, legal or financial advice.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/form.js"></script>
+</body>
+</html>

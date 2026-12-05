@@ -11,12 +11,8 @@
 
 # /privacy, /terms and /thanks are served from privacy.html, terms.html and thanks.html automatically.
 
-# /sms is the opt-in URL given to the SMS carriers (A2P 10DLC). It shows the same registration form as `/`.
-# This is a rewrite (status 200), not a redirect: the address bar stays on /sms.
-[[redirects]]
-  from = "/sms"
-  to = "/index.html"
-  status = 200
+# /sms is the registration + SMS opt-in page (site/sms.html), the opt-in URL given to the carriers (A2P 10DLC).
+# /updates hosts the GHL chat-widget opt-in for the CDR Investments backup registration.
 
 [[headers]]
   for = "/*"
