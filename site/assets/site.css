@@ -71,3 +71,18 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.15; letter-spacing: -0.02
 
 /* Phone widget dropdown: keep it inside small screens */
 .iti__dropdown-content { max-width: calc(100vw - 40px); }
+
+/* Navigation + content pages (Dec 5) */
+.nav-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; }
+.site-nav a { color: var(--ink); text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+.site-nav .nav-cta { color: var(--accent); font-weight: 700; }
+main.wrap h2 { font-size: 22px; margin: 34px 0 10px; }
+main.wrap h3 { font-size: 17px; margin: 0 0 6px; }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 10px; }
+.btn-inline { display: inline-block; width: auto; text-decoration: none; padding: 12px 26px; }
+.offers { display: grid; gap: 14px; }
+.offers .card p { margin: 0; font-size: 16px; }
+.small { font-size: 14px; color: var(--muted); }
+main.wrap ul { padding-left: 22px; }
