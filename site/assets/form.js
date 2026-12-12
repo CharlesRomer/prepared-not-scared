@@ -4,7 +4,7 @@
  * - Both boxes unchecked by default and never required. Registration works with both empty.
  * - SMS box for US numbers, WhatsApp box for non-US numbers, both when the country can't be detected.
  * - Store with each registration: sms_consent / whatsapp_consent (true/false), consent timestamp, page URL,
- *   the exact checkbox text and its version (sms_v2 / whatsapp_v1). Netlify Forms records the IP itself.
+ *   the exact checkbox text and its version (sms_v3 / whatsapp_v2). Netlify Forms records the IP itself.
  *
  * Until the new GHL account exists, submissions go to Netlify Forms only (form name "registration").
  */
@@ -13,7 +13,7 @@
   var form = document.getElementById('reg-form');
   if (!form) return;
 
-  var CONSENT_VERSION = { sms: 'sms_v2', whatsapp: 'whatsapp_v1' };
+  var CONSENT_VERSION = { sms: 'sms_v3', whatsapp: 'whatsapp_v2' };
   // Countries that get the SMS box: the US and US territories on +1. Everything else (incl. Canada) gets WhatsApp,
   // because the A2P campaign says texts go to US numbers only.
   var SMS_COUNTRIES = ['us', 'pr', 'vi', 'gu', 'as', 'mp'];
