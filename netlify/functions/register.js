@@ -121,6 +121,15 @@ async function pnsChain(r, env, deadline) {
       .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : []);
     const jobs = [api.addTags(c.id, tags)];
 
+    // First sign-up for this contact (no pns2027-registered tag yet): also store its ad in the pns_first_* fields,
+    // which later sign-ups never overwrite. Ads are judged on buyers, joined to purchases by email.
+    if (!c.tags.includes('pns2027-registered')) {
+      jobs.push(api.updateFields(c.id, ghl.customFields(ids, {
+        pns_first_utm_source: r.utm_source, pns_first_utm_medium: r.utm_medium, pns_first_utm_campaign: r.utm_campaign,
+        pns_first_utm_content: r.utm_content, pns_first_utm_term: r.utm_term, pns_first_registered_at: r.registered_at,
+      })));
+    }
+
     // Confirmation email: once per contact, ever (tag), plus a same-container guard against double taps.
     const last = recentEmails.get(r.email);
     if (env.SEND_CONFIRMATION_EMAIL === '1' && !c.tags.includes('pns2027-confirmation-sent') && !(last && Date.now() - last < 10 * 60e3)) {

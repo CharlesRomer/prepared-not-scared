@@ -11,6 +11,9 @@ const FIELD_KEYS = [
   'pns_phone_raw', 'pns_phone_country',
   'pns_utm_source', 'pns_utm_medium', 'pns_utm_campaign', 'pns_utm_content', 'pns_utm_term', 'pns_fbclid',
   'pns_landing_page', 'pns_registered_at', 'pns_hero_variant',
+  // The ad behind the contact's FIRST sign-up. Written once; the pns_utm_* fields above follow the latest sign-up.
+  'pns_first_utm_source', 'pns_first_utm_medium', 'pns_first_utm_campaign', 'pns_first_utm_content', 'pns_first_utm_term',
+  'pns_first_registered_at',
 ];
 const LARGE_TEXT_KEYS = ['pns_sms_consent_text', 'pns_whatsapp_consent_text', 'pns_landing_page'];
 
@@ -63,6 +66,9 @@ function client({ token, locationId, deadline }) {
       const id = c.id || c._id;
       if (!id) throw new GhlError('GHL upsert: no contact id in response');
       return { id, isNew: !!j.new, tags: Array.isArray(c.tags) ? c.tags.map(t => String(t).toLowerCase()) : [] };
+    },
+    updateFields(contactId, customFields) {
+      return customFields.length ? call('PUT', `/contacts/${encodeURIComponent(contactId)}`, { customFields }) : Promise.resolve({});
     },
     addTags(contactId, tags) { return call('POST', `/contacts/${encodeURIComponent(contactId)}/tags`, { tags }); },
     sendEmail(contactId, { from, subject, html, text }) {

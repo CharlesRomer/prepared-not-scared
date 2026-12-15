@@ -28,11 +28,15 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       { id: prefix + 'f_sms_v', fieldKey: 'contact.pns_sms_consent_version' },
       { id: prefix + 'f_utm', fieldKey: 'contact.pns_utm_source' },
       { id: prefix + 'f_page', fieldKey: 'contact.pns_landing_page' },
+      { id: prefix + 'f_utm_content', fieldKey: 'contact.pns_utm_content' },
+      { id: prefix + 'f_first_content', fieldKey: 'contact.pns_first_utm_content' },
+      { id: prefix + 'f_first_at', fieldKey: 'contact.pns_first_registered_at' },
     ] } })],
     [['POST', /\/contacts\/upsert$/], ({ body }) => (upsertStatus === 200
       ? { json: { new: isNew, contact: { id: prefix + 'c1', tags: existingTags, locationId: body.locationId } } }
       : { status: upsertStatus, json: { message: 'boom' } })],
     [['POST', /\/contacts\/[^/]+\/tags$/], () => ({ json: { tags: [] } })],
+    [['PUT', /\/contacts\/[^/?]+$/], () => ({ json: { succeded: true } })],
     [['POST', /\/conversations\/messages$/], () => ({ status: emailStatus, json: { messageId: 'm1' } })],
     [['POST', /graph\.facebook\.com/], () => ({ json: { events_received: 1 } })],
   ];

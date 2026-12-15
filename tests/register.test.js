@@ -280,3 +280,23 @@ test('single-word and non-ASCII names register fine', async () => {
   assert.equal(up.body.phone, '+2348031234567');
   assert.equal(up.body.country, 'NG');
 });
+
+test('ad attribution: first sign-up writes pns_first_* once; utm fields on the upsert', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ utm_content: 'ad_123', utm_campaign: 'pns_reg_us', utm_term: 'us' }));
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.ok(up.body.customFields.some(x => x.id === 'f_utm_content' && x.field_value === 'ad_123'), 'latest ad on the upsert');
+  const put = f.calls.filter(c => c.method === 'PUT');
+  assert.equal(put.length, 1);
+  assert.ok(put[0].url.endsWith('/contacts/c1'));
+  assert.deepEqual(put[0].body.customFields.map(x => x.id).sort(), ['f_first_at', 'f_first_content']);
+  assert.equal(put[0].body.customFields.find(x => x.id === 'f_first_content').field_value, 'ad_123');
+});
+
+test('ad attribution: a repeat sign-up (already tagged) never overwrites pns_first_*', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027', 'pns2027-registered'] }));
+  await post(handler, reg({ utm_content: 'ad_999' }));
+  assert.equal(f.calls.filter(c => c.method === 'PUT').length, 0);
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.ok(up.body.customFields.some(x => x.id === 'f_utm_content' && x.field_value === 'ad_999'), 'latest ad still updated');
+});

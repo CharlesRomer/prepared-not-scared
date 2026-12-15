@@ -49,6 +49,11 @@ The function answers `200 {ok, ghl, meta, cdr}` (each `ok` / `skipped` / `failed
 
 Tests: `node --test tests/*.test.js` (mocked fetch; no network).
 
+### Ad attribution (ads are judged on buyers)
+- Every funnel page remembers the last ad click (`utm_source/medium/campaign/content/term` + `fbclid`) in localStorage `pns_attr` for 45 days, so a visitor who clicks an ad, leaves and comes back later still counts for that ad. A URL with UTMs always replaces the stored click.
+- The sign-up sends those values to GHL: `pns_utm_*` = the latest sign-up's ad; `pns_first_utm_*` + `pns_first_registered_at` = the contact's FIRST sign-up's ad, written once and never overwritten. `utm_content` is the ad (Viktor sets `{{ad.name}}` / `{{ad.id}}`).
+- Checkout links (VIP `vipCheckoutUrl`, the `/live` buy button `liveBuyUrl`, later the Prepare Pack) get `?email=` plus the same UTMs. Whop may not keep UTMs from a hosted link, so the dependable join is **purchase email → GHL contact → `pns_first_utm_content`**. When Whop is live: create checkouts through Whop's API with `metadata` (email + utm_content) and add a Whop `payment.succeeded` webhook → GHL purchase tag + server-side Meta Purchase.
+
 ## Other pages (A2P / legal)
 | URL | File | Purpose |
 |---|---|---|

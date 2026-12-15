@@ -21,7 +21,33 @@
   function b64url(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64url(s) { return decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))); }
 
-  // ---- Registrant handoff between pages: #r= fragment, then sessionStorage, then localStorage (3 days) ----
+  // ---- Ad attribution. Ads are judged on buyers, so every sign-up and checkout carries the ad it came from.
+  // The last ad click (utm_* / fbclid in the URL) is remembered for 45 days on this device (through cart close), so someone who
+  // clicks an ad, leaves, and comes back by typing the address still counts for that ad.
+  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
+  var attr = (function () {
+    var qs = new URLSearchParams(location.search), now = Date.now(), fromUrl = {}, any = false;
+    ATTR_KEYS.forEach(function (k) { var v = qs.get(k); if (v) { fromUrl[k] = String(v).slice(0, 300); any = true; } });
+    if (any) {
+      fromUrl.at = now;
+      try { localStorage.setItem('pns_attr', JSON.stringify(fromUrl)); } catch (e) {}
+      return fromUrl;
+    }
+    try { var s = JSON.parse(localStorage.getItem('pns_attr') || 'null'); if (s && s.at && now - s.at < 45 * 864e5) return s; } catch (e) {}
+    return {};
+  })();
+  // Any checkout link (VIP, /live buy button, later the Prepare Pack): email prefill + the ad's UTMs.
+  // Whop may ignore the UTMs on a hosted link; the purchase email always matches the GHL contact that holds them.
+  function checkoutUrl(base, email) {
+    if (!base) return '';
+    var u;
+    try { u = new URL(base, location.href); } catch (e) { return base; }
+    if (C.emailParam && email) u.searchParams.set(C.emailParam, email);
+    ATTR_KEYS.forEach(function (k) { if (k !== 'fbclid' && attr[k] && !u.searchParams.has(k)) u.searchParams.set(k, attr[k]); });
+    return u.toString();
+  }
+
+  // ---- Registrant handoff between pages: #r= fragment, then sessionStorage, then localStorage (45 days, through cart close, so /live can prefill the checkout email) ----
   function saveReg(r) {
     var v = JSON.stringify(r);
     try { sessionStorage.setItem('pns_reg', v); } catch (e) {}
@@ -32,7 +58,7 @@
     var m = location.hash.match(/(?:^#|&)r=([A-Za-z0-9_-]+)/);
     if (m) { try { r = JSON.parse(unb64url(m[1])); } catch (e) { r = {}; } }
     if (!r.email) { try { r = JSON.parse(sessionStorage.getItem('pns_reg') || '{}'); } catch (e) { r = {}; } }
-    if (!r.email) { try { var l = JSON.parse(localStorage.getItem('pns_reg') || '{}'); if (l.at && Date.now() - l.at < 3 * 864e5) r = l; } catch (e) {} }
+    if (!r.email) { try { var l = JSON.parse(localStorage.getItem('pns_reg') || '{}'); if (l.at && Date.now() - l.at < 45 * 864e5) r = l; } catch (e) {} }
     r = { first_name: clean(r.first_name), email: clean(r.email).toLowerCase(), sms: r.sms === true, at: r.at || Date.now() };
     if (r.email) saveReg(r);
     if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } // strip the fragment
@@ -217,7 +243,6 @@
       if (!e164) { smsYes = false; waYes = false; }
 
       var now = new Date().toISOString();
-      var qs = new URLSearchParams(location.search);
       var data = {
         first_name: name.first, last_name: name.last, full_name: fullName, email: email,
         phone_raw: phoneRaw, phone: e164, phone_country: country,
@@ -228,11 +253,11 @@
         hero_variant: window.PNS_HERO || '',
         meta_event_id: 'reg_' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2)),
         fbp: cookie('_fbp'),
-        fbc: cookie('_fbc') || (qs.get('fbclid') ? 'fb.1.' + Date.now() + '.' + qs.get('fbclid') : ''),
+        fbc: cookie('_fbc') || (attr.fbclid ? 'fb.1.' + (attr.at || Date.now()) + '.' + attr.fbclid : ''),
         internal: !!window.PNS_INTERNAL,
         company: form.company ? form.company.value : '',
       };
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(function (k) { data[k] = qs.get(k) || ''; });
+      ATTR_KEYS.forEach(function (k) { data[k] = attr[k] || ''; }); // this URL's ad, else the last ad click (45 days)
 
       submitting = true;
       btn.disabled = true;
@@ -353,8 +378,7 @@
     var handoff = '#r=' + b64url(JSON.stringify(reg));
     $$('[data-vip-decline]').forEach(function (a) { a.href = '/confirmed' + handoff; });
 
-    var url = C.vipCheckoutUrl;
-    if (url && C.emailParam && reg.email) url += (url.indexOf('?') === -1 ? '?' : '&') + encodeURIComponent(C.emailParam) + '=' + encodeURIComponent(reg.email);
+    var url = checkoutUrl(C.vipCheckoutUrl, reg.email);
     var sent = false;
     $$('[data-vip-buy]').forEach(function (a) {
       if (!url) { // checkout not ready: the button can't be used
@@ -391,7 +415,7 @@
         var buy = $('#live-buy');
         buy.hidden = false;
         var a = $('a', buy);
-        a.href = C.liveBuyUrl;
+        a.href = checkoutUrl(C.liveBuyUrl, (readReg() || {}).email);
         a.textContent = C.liveBuyLabel || a.textContent;
       }
     }
