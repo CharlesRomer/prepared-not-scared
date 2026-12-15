@@ -54,6 +54,7 @@
   if (page === 'register') initRegister();
   else if (page === 'confirmed') initConfirmed();
   else if (page === 'live') initLive();
+  else if (page === 'vip') initVip();
 
   // =====================================================================
   // Registration page
@@ -291,6 +292,7 @@
       $$('[data-noname-h1]').forEach(function (el) { el.hidden = true; });
     }
     fillCalendar(document, vip);
+    if (vip) trackVipPurchase(reg);
 
     // Step 2: Readiness Score. Launch-day version (no button) until config.scoreUrl is set.
     var live = !!C.scoreUrl;
@@ -324,6 +326,54 @@
         else window.prompt('Copy this message:', text);
       });
     }
+  }
+
+  // Meta Purchase ($47) on /confirmed?vip=1 (the checkout's after-payment redirect). Browser only; once per buyer.
+  function trackVipPurchase(reg) {
+    if (!window.fbq || window.PNS_INTERNAL) return;
+    var qs = new URLSearchParams(location.search);
+    var pid = '';
+    (C.purchaseIdParams || []).some(function (k) { pid = qs.get(k) || ''; return !!pid; });
+    var id = pid ? 'vip_' + pid : (reg.email ? 'vip_' + reg.email : 'vip_anon');
+    var key = 'pns_vip_purchase_' + id;
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, String(Date.now())); } catch (e) {}
+    try { window.fbq('track', 'Purchase', { value: C.vipPrice, currency: 'USD', content_name: 'pns2027_vip' }, { eventID: id.slice(0, 99) }); } catch (e) {}
+  }
+
+  // =====================================================================
+  // VIP offer page (/vip). Only reached when config.vipLive is true.
+  // =====================================================================
+  function initVip() {
+    var reg = readReg();
+    if (reg.first_name) {
+      $$('[data-name-h1]').forEach(function (el) { el.hidden = false; $('[data-fill="first-name"]', el).textContent = reg.first_name; });
+      $$('[data-noname-h1]').forEach(function (el) { el.hidden = true; });
+    }
+    wistia($('#vip-vsl'), C.vipVslWistiaId);
+    var handoff = '#r=' + b64url(JSON.stringify(reg));
+    $$('[data-vip-decline]').forEach(function (a) { a.href = '/confirmed' + handoff; });
+
+    var url = C.vipCheckoutUrl;
+    if (url && C.emailParam && reg.email) url += (url.indexOf('?') === -1 ? '?' : '&') + encodeURIComponent(C.emailParam) + '=' + encodeURIComponent(reg.email);
+    var sent = false;
+    $$('[data-vip-buy]').forEach(function (a) {
+      if (!url) { // checkout not ready: the button can't be used
+        a.setAttribute('aria-disabled', 'true');
+        a.removeAttribute('href');
+        a.innerHTML = '<span class="ph-copy">Checkout opens soon</span>';
+        return;
+      }
+      a.href = url;
+      a.addEventListener('click', function () {
+        if (sent || !reg.email) return;
+        sent = true;
+        // Tells GHL the checkout started (tag only, never a second registration). keepalive survives the page change.
+        try {
+          fetch('/.netlify/functions/register', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event: 'vip_checkout_started', email: reg.email, first_name: reg.first_name, internal: !!window.PNS_INTERNAL }) }).catch(function () {});
+        } catch (e) {}
+      });
+    });
   }
 
   // =====================================================================

@@ -225,3 +225,32 @@ html[data-hero="variant"] .hv-control { display: none; }
 .live-cal { margin: 18px 0 8px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
 .live-cal .cal-alt { margin: 0; }
 @media (max-width: 480px) { .live-cal .btn { display: block; width: 100%; } }
+
+/* VIP page ($47). Champagne accent scoped to this page only (Charles: gold is OK as the VIP accent, muted, no shine). */
+[data-page="vip"] { --vip: #b99a5b; --vip-soft: #f6efe1; --vip-ink: #231c0f; }
+.vip-bar { position: fixed; top: 0; left: 0; right: 0; height: 8px; background: #ece6da; z-index: 30; }
+.vip-bar span { display: block; height: 100%; width: 0; background: var(--vip); animation: vipFill 2.8s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes vipFill { to { width: 88%; } }
+@media (prefers-reduced-motion: reduce) { .vip-bar span { animation: none; width: 88%; } }
+.vip-top { padding-top: 48px; }
+.vip-offer-sec { padding-top: 32px; }
+.vip-lead { font-family: var(--head); font-weight: 700; font-size: 18px; color: var(--ink); margin: 0 0 10px; }
+[data-page="vip"] .vsl { box-shadow: 0 0 0 1px var(--vip); }
+.offer-box { background: var(--paper); border: 1px solid var(--vip); border-radius: 12px; padding: 24px; }
+@media (max-width: 380px) { .offer-box { padding: 18px 14px; } }
+.offer-box h2 { font-size: 22px; line-height: 1.25; margin: 0 0 14px; }
+.offer-items p { font-size: 17px; margin: 0 0 12px; }
+.offer-items strong { display: block; color: var(--ink); }
+.price { font-size: 18px; margin: 16px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.price strong { font-family: var(--head); font-size: 26px; color: var(--ink); }
+.btn-vip { background: var(--vip); border-color: var(--vip); color: var(--vip-ink); }
+.btn-vip:hover { background: #ab8c4e; border-color: #ab8c4e; color: var(--vip-ink); }
+.btn-vip[aria-disabled="true"] { opacity: .65; cursor: default; }
+.no-thanks { text-align: center; margin: 14px 0 4px; font-size: 17px; }
+.no-thanks a { color: var(--body); }
+.either-way { text-align: center; font-size: 15px; color: var(--muted); margin: 0; }
+.moneyback { border-left: 4px solid var(--vip); padding: 4px 0 4px 20px; }
+.moneyback h2 { font-size: clamp(24px, 3.4vw, 32px); }
+.vip-bottom { text-align: center; }
+.vip-bottom h2 { max-width: 720px; margin: 0 auto 22px; }
+@media (max-width: 640px) { .vip-bottom .btn, .sec-cta.left .btn-vip { display: block; width: 100%; } }
