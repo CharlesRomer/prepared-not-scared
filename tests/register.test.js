@@ -138,13 +138,30 @@ test('GHL rejects the phone (422): retried once without the phone, lead kept', a
   assert.equal(ups[1].body.phone, undefined);
 });
 
-test('GHL 400 is not retried', async () => {
+test('GHL 4xx on a bare contact (nothing optional to drop) is not retried', async () => {
   const restore = quiet();
   const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ upsertStatus: 422 }));
-  const r = await post(handler, reg({ phone: '' }));
+  const r = await post(handler, reg({ phone: '', timezone: '', phone_country: '' }));
   restore();
   assert.equal(r.body.ghl, 'failed');
   assert.equal(f.calls.filter(c => c.url.endsWith('/contacts/upsert')).length, 1);
+});
+
+test('GHL rejects an optional value (no phone, odd time zone): retried once without time zone + country', async () => {
+  const restore = quiet();
+  let n = 0;
+  const routes = ghlRoutes();
+  routes.unshift([['POST', /\/contacts\/upsert$/], () => (++n === 1 ? { status: 422, json: { message: 'invalid timezone' } } : { json: { new: true, contact: { id: 'c8', tags: [] } } })]);
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, routes);
+  const r = await post(handler, reg({ phone: '', timezone: 'Etc/Bogus', phone_country: 'ng' }));
+  restore();
+  assert.equal(r.body.ghl, 'ok');
+  const ups = f.calls.filter(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(ups.length, 2);
+  assert.equal(ups[0].body.timezone, 'Etc/Bogus');
+  assert.equal(ups[1].body.timezone, undefined);
+  assert.equal(ups[1].body.country, undefined);
+  assert.equal(ups[1].body.email, 'test@example.com');
 });
 
 test('email failure -> ghl failed, no sent tag', async () => {
