@@ -26,3 +26,30 @@
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Content-Type-Options = "nosniff"
+
+# Calendar files (Apple / Outlook "add to calendar"). Built by scripts/build-ics.js from site/funnel/config.js.
+[[headers]]
+  for = "/*.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Cache-Control = "public, max-age=300"
+
+# Funnel settings change often (VSL id, pixel id, VIP switch): never cache them for long.
+[[headers]]
+  for = "/funnel/*"
+  [headers.values]
+    Cache-Control = "public, max-age=60, must-revalidate"
+
+# Vanity link for Bishop Tomi's YouTube interview (Dec 28). 302 so it can be changed later.
+# Keep these above any catch-all redirect.
+[[redirects]]
+  from = "/tomi"
+  to = "/?utm_source=youtube&utm_medium=organic&utm_campaign=tomi_interview"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/tomi/"
+  to = "/?utm_source=youtube&utm_medium=organic&utm_campaign=tomi_interview"
+  status = 302
+  force = true

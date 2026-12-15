@@ -3,57 +3,293 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Prepared, Not Scared 2027 — free live family-preparedness event</title>
-  <meta name="description" content="A free 4-day live online event on practical family preparedness, hosted by Dr. Stella Immanuel. January 19–22, 2027." />
-  <link rel="stylesheet" href="/assets/site.css" />
+  <title>Prepared, Not Scared 2027 · A free online event with Dr. Stella Immanuel</title>
+  <meta name="description" content="Prepared, Not Scared 2027 is a free online event with Dr. Stella Immanuel. 4 nights live, Jan 19 to 22, 6 PM Central. You watch from home." />
+  <meta property="og:title" content="Prepared, Not Scared 2027 · A free online event" />
+  <meta property="og:description" content="4 nights live with Dr. Stella Immanuel. Jan 19 to 22, 6 PM Central. You watch from home." />
+  <meta property="og:url" content="https://preparednotscared.org/" />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://preparednotscared.org/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="/funnel/funnel.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" media="print" onload="this.media='all'" />
+  <script src="/funnel/config.js"></script>
+  <script src="/funnel/head.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="wrap nav-wrap">
+<!-- Copy: Copy & Scripts funnel copy v1.0 (ook_agents pns/work/copy/funnel/01_registration_page.md), word for word. Not approved yet. -->
+<body data-page="register">
+  <header class="topbar">
+    <div class="wrap">
       <a class="wordmark" href="/">Prepared, Not Scared 2027</a>
-      <nav class="site-nav" aria-label="Main">
-        <a href="/">Home</a>
-        <a href="/about">About</a>
-        <a href="/contact">Contact</a>
-        <a class="nav-cta" href="/sms">Register free</a>
+      <nav class="topnav" aria-label="Main">
+        <span class="navlinks"><a href="/about">About</a><a href="/contact">Contact</a></span>
+        <a class="btn btn-sm" href="#register" data-to-form="nav">Save my free seat</a>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <p class="eyebrow">Free live online event · January 19–22, 2027 · 6 PM Central</p>
-    <h1>Prepared, Not Scared 2027</h1>
-    <p class="lede">A free 4-day live online event on practical family preparedness, hosted by Dr. Stella Immanuel. Calm, practical steps to get your household ready for disruptions, grounded in faith, without fear or hype.</p>
-    <p><a class="btn btn-inline" href="/sms">Register free</a></p>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow"><span class="eb-long">A free online event · 4 nights live with Dr. Stella Immanuel · Jan 19 to 22 · 6&nbsp;PM Central</span><span class="eb-short">A free online event · Jan 19 to 22 · 6&nbsp;PM Central</span></p>
+        <!-- Headline A = control (default). B = the hv-variant arm, only shown when PNS_CONFIG.heroTest is on (or ?hero=variant). -->
+        <div class="hv-control">
+          <h1>If Something Crazy Happens In 2027, Will Your Family Be Okay?</h1>
+          <p class="sub">Get your house ready, step by step, in four free nights with Dr. Stella Immanuel. Live online. Food, water, power, and a plan for your family.</p>
+        </div>
+        <div class="hv-variant">
+          <h1>You've Had The Warnings. You Never Had The Plan.</h1>
+          <p class="sub">Get the plan to get your house ready for an emergency. Free, live online, over four nights with Dr. Stella Immanuel.</p>
+        </div>
 
-    <h2>What the event covers</h2>
-    <p>Four evening sessions on getting a household ready for power outages, supply shortages, severe weather and financial shocks: what to do first, second and third, on any budget. Topics include:</p>
-    <ul>
-      <li>Power and communication when the grid goes down</li>
-      <li>Food and water storage</li>
-      <li>Home security and situational awareness</li>
-      <li>Financial readiness</li>
-      <li>Family roles and a written household plan</li>
-    </ul>
+        <div class="hero-grid">
+          <div class="hero-media">
+            <div class="vsl" id="reg-vsl" data-wistia-key="regVslWistiaId">
+              <div class="vsl-empty"><strong>Video coming</strong></div>
+            </div>
+            <div class="facts" aria-label="Event details">
+              <div><b>When:</b><span>Tue Jan 19 to Fri Jan 22, 2027</span></div>
+              <div><b>Time:</b><span>6&nbsp;PM Central (US time), every night</span></div>
+              <div><b>Where:</b><span>Online. You watch from home.</span></div>
+              <div><b>Cost:</b><span>Free</span></div>
+            </div>
+          </div>
 
-    <h2>Programs</h2>
-    <div class="offers">
-      <div class="card"><h3>Free live event</h3><p>All four live sessions, January 19–22, 2027 at 6 PM Central.</p></div>
-      <div class="card"><h3>VIP pass (paid)</h3><p>A VIP hour before each session at 5 PM Central, live Q&amp;A, a workbook and replays.</p></div>
-      <div class="card"><h3>Prepare Pack - 90 Day Plan (paid)</h3><p>A step-by-step training program that turns what you learn at the event into a complete household readiness plan, with a printed resource package mailed to you.</p></div>
-    </div>
-    <p class="small">Prices are shown at checkout. See our <a href="/terms">Terms</a> for refunds.</p>
+          <div class="form-card" id="register">
+            <h2>Save your free seat</h2>
+            <!-- Registration form. Netlify Forms keeps a backup copy of every submission (form name "funnel-registration");
+                 /funnel/funnel.js also sends it to the register function (GHL + Meta CAPI). -->
+            <form id="reg-form" name="funnel-registration" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="company" novalidate>
+              <input type="hidden" name="form-name" value="funnel-registration" />
+              <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
 
-    <h2>Event updates by text</h2>
-    <p>When you register, you can choose to get event reminders and access links by text message. We only text people who tick the SMS box on the <a href="/sms">registration form</a> or opt in on our <a href="/text">text updates page</a>. Message frequency varies; message and data rates may apply. Reply STOP to opt out or HELP for help at any time. See our <a href="/privacy">Privacy Policy</a>.</p>
+              <div class="field">
+                <label for="f-name">Full name</label>
+                <input id="f-name" name="full_name" type="text" autocomplete="name" autocapitalize="words" required maxlength="120" />
+              </div>
+              <div class="field">
+                <label for="f-email">Email</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="200" />
+              </div>
+              <div class="field">
+                <label for="f-phone">Mobile number<span class="opt" data-phone-optional hidden> (optional)</span></label>
+                <input id="f-phone" name="phone_raw" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="f-phone-help" />
+                <p class="field-hint" id="f-phone-help">For text reminders before each night, if you tick the box below.</p>
+              </div>
+
+              <!-- ===== CONSENT WORDING: the ONE place to change it. =====
+                   Each box's label text is what gets stored as proof of consent (funnel.js reads it from the page),
+                   and data-consent-version on the same element is the version stored with it. To switch wording
+                   (e.g. sms_v4), edit the label text AND the version on that element, nothing else.
+                   Live wording = sms_v3 / whatsapp_v2, identical to /sms. Unchecked by default, never required. -->
+              <div class="optin" data-channel="sms" data-consent-version="sms_v3">
+                <input id="f-sms" type="checkbox" name="sms_consent" value="true" />
+                <label for="f-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+              </div>
+              <div class="optin" data-channel="whatsapp" data-consent-version="whatsapp_v2">
+                <input id="f-whatsapp" type="checkbox" name="whatsapp_consent" value="true" />
+                <label for="f-whatsapp"><strong>Yes, message me on WhatsApp.</strong> I agree to receive messages from Prepared, Not Scared 2027 on WhatsApp at the number provided, including event reminders, access links and offers. Consent is not a condition of purchase. You can opt out at any time by replying STOP. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+              </div>
+
+              <!-- Filled in by /funnel/funnel.js. Listed here so Netlify Forms stores them. -->
+              <input type="hidden" name="first_name" />
+              <input type="hidden" name="last_name" />
+              <input type="hidden" name="phone" />
+              <input type="hidden" name="phone_country" />
+              <input type="hidden" name="sms_consent_at" />
+              <input type="hidden" name="sms_consent_version" />
+              <input type="hidden" name="sms_consent_text" />
+              <input type="hidden" name="whatsapp_consent_at" />
+              <input type="hidden" name="whatsapp_consent_version" />
+              <input type="hidden" name="whatsapp_consent_text" />
+              <input type="hidden" name="consent_boxes_shown" />
+              <input type="hidden" name="utm_source" />
+              <input type="hidden" name="utm_medium" />
+              <input type="hidden" name="utm_campaign" />
+              <input type="hidden" name="utm_content" />
+              <input type="hidden" name="utm_term" />
+              <input type="hidden" name="fbclid" />
+              <input type="hidden" name="fbp" />
+              <input type="hidden" name="fbc" />
+              <input type="hidden" name="page_url" />
+              <input type="hidden" name="timezone" />
+              <input type="hidden" name="registered_at" />
+              <input type="hidden" name="meta_event_id" />
+              <input type="hidden" name="hero_variant" />
+              <input type="hidden" name="internal" />
+
+              <div class="form-error" role="alert" aria-live="polite"></div>
+              <button type="submit" class="btn btn-block">Save my free seat</button>
+              <p class="reassure">Free. No card needed. We email you the link to watch.</p>
+              <p class="disclosure">By registering, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. We'll email you your access details and event reminders; you can unsubscribe at any time. Text and WhatsApp messages are sent only if you tick the box above. We never sell or share your mobile number or text-messaging consent with third parties for their marketing.</p>
+            </form>
+            <script>
+              // Early-submit guard: holds a tap that comes before /funnel/funnel.js is ready (funnel.js then sends it).
+              // A <script>, not an inline onsubmit (Netlify rewrites inline form handlers). If funnel.js never
+              // arrives (blocked/offline), the form falls back to a plain Netlify Forms post after 8 s.
+              (function () {
+                var f = document.getElementById('reg-form');
+                f.addEventListener('submit', function (e) {
+                  if (window.__pnsReady) return;
+                  e.preventDefault();
+                  if (f.getAttribute('data-pending') === '1') return;
+                  f.setAttribute('data-pending', '1');
+                  var b = f.querySelector('button[type="submit"]'); b.disabled = true; b.textContent = 'Saving your seat...';
+                  setTimeout(function () { if (!window.__pnsReady && f.getAttribute('data-pending') === '1') { f.removeAttribute('data-pending'); HTMLFormElement.prototype.submit.call(f); } }, 8000);
+                });
+              })();
+            </script>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="why">
+      <div class="wrap narrow">
+        <h2>Nobody knows what 2027 will bring.</h2>
+        <p>A storm. The power out for days. Empty shelves at the store. The economy collapsing. War. A night when you have ten minutes to leave your house.</p>
+        <p>You can't control any of that. You can control whether your house is ready.</p>
+        <p>Prepared, Not Scared 2027 is a free online event. Four nights, live, with Dr. Stella Immanuel. You watch from home, on your phone or your computer.</p>
+        <p>She shows you what to do first, then what to do next. Food. Water. Power. A plan your whole family knows. By Friday night, you are not guessing anymore.</p>
+        <div class="sec-cta left"><a class="btn" href="#register" data-to-form="why">Save my free seat</a></div>
+      </div>
+    </section>
+
+    <section class="sec cream" id="tried">
+      <div class="wrap narrow">
+        <h2>You already know you should be ready. So what happened?</h2>
+        <div class="rows">
+          <p><strong>You bought a few cases of water and some cans.</strong> A few cases of water is not a plan. And you know it.</p>
+          <p><strong>You watched the videos and saved the lists.</strong> Every list said something different. Nobody told you what to do first.</p>
+          <p><strong>You bought food to store.</strong> Then nobody in the house would eat it.</p>
+          <p><strong>You looked at generators and solar.</strong> The prices were high, and you could not tell what your home really needs.</p>
+          <p><strong>You said "I'll start tomorrow."</strong> That was a long time ago.</p>
+        </div>
+        <p class="closer">You've had the warnings. What you never had is the plan. Somebody to sit down with you and say: do this first, then this, then this.</p>
+        <p class="ourline">You're not behind because you're lazy or faithless. Nobody ever gave you the plan.</p>
+        <div class="sec-cta left"><a class="btn" href="#register" data-to-form="tried">Save my free seat</a></div>
+      </div>
+    </section>
+
+    <section class="sec" id="nights">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Four nights. One plan for your house.</h2>
+          <p class="sec-intro">Every night is live at 6&nbsp;PM Central. Every night you leave with something done.</p>
+        </div>
+        <div class="nights">
+          <div class="night">
+            <div class="night-when">Night 1 <span>Tuesday, January 19</span></div>
+            <div><h3>Why We Prepare</h3><p>Joseph didn't store grain because he was afraid. He stored it because he was wise. You leave knowing this is not about fear, and you see honestly where your house stands tonight.</p></div>
+          </div>
+          <div class="night">
+            <div class="night-when">Night 2 <span>Wednesday, January 20</span></div>
+            <div><h3>Your First 72 Hours</h3><p>You build your family's 72-hour plan with Dr. Stella, live. It is done before you log off.</p>
+              <ul>
+                <li>What goes in the bag you grab if you have to leave fast (a bug-out bag)</li>
+                <li>Where your family meets if the phones are down and you are not together</li>
+                <li>What your house needs to get through the first three days</li>
+              </ul></div>
+          </div>
+          <div class="night">
+            <div class="night-when">Night 3 <span>Thursday, January 21</span></div>
+            <div><h3>Water And Power</h3><p>What water and backup power look like for your home. In a house or in an apartment. Even if everything you own runs on electricity.</p></div>
+          </div>
+          <div class="night">
+            <div class="night-when">Night 4 <span>Friday, January 22</span></div>
+            <div><h3>Every Step After That</h3><p>Three days first. Then two weeks. Then a month. Then three months. You see the whole path, which step you are on today, and what to do next.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec cream" id="free">
+      <div class="wrap narrow">
+        <h2>Free when you save your seat</h2>
+        <div class="rows">
+          <p><strong>All four nights, live.</strong> Tuesday to Friday, 6&nbsp;PM Central. You watch from home.</p>
+          <p><strong>Dr. Stella's Readiness Score test.</strong> When you register, you get her test. It shows how ready your family would be in an emergency, so you know where you are starting from.</p>
+          <p><strong>A workbook for every night.</strong> You get the password to open each one at the end of that night. So come, and stay to the end.</p>
+          <p><strong>A free replay of every night.</strong> If you are working one evening, you can still catch up.</p>
+        </div>
+        <div class="sec-cta left"><a class="btn" href="#register" data-to-form="free">Save my free seat</a></div>
+      </div>
+    </section>
+
+    <section class="sec" id="host">
+      <div class="wrap">
+        <div class="host">
+          <div class="host-photo" id="host-photo">Photo of Dr. Stella Immanuel coming</div>
+          <div>
+            <h2>Your host: Dr. Stella Immanuel</h2>
+            <p>Dr. Stella Immanuel is a pastor. She has been preparing her own house since about 2015. In 2021, when the power went out across Texas for days, her house had power.</p>
+            <p>She got there the hard way. Mice got into her rice and beans. She bought food her family would not eat. She paid a solar company more than $50,000 and still did not have the power she needed.</p>
+            <p>In these four nights she shows you what to do first.</p>
+            <p style="margin-top:22px"><a class="btn" href="#register" data-to-form="host">Save my free seat</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec cream" id="home">
+      <div class="wrap narrow">
+        <h2>Will this work for my home?</h2>
+        <div class="rows">
+          <p><strong>"I live in an apartment."</strong> Yes. You don't need land. Night three covers water and power for apartments.</p>
+          <p><strong>"I don't have a lot to spend."</strong> Preparedness is not buying the most expensive survival kit. You start where you are, and you build steadily.</p>
+          <p><strong>"I'm starting from zero."</strong> Good. Night two is for you. Your first 72 hours get planned in one evening.</p>
+          <p><strong>"I already have supplies."</strong> Night four shows you the whole path, so you can see what is done and what is missing.</p>
+          <p><strong>"My family thinks I'm overdoing it."</strong> Bring them to night one. It starts with Joseph, and it is about wisdom, not fear.</p>
+        </div>
+        <div class="sec-cta left"><a class="btn" href="#register" data-to-form="home">Save my free seat</a></div>
+      </div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="wrap">
+        <div class="sec-head"><h2>Questions</h2></div>
+        <div class="faq">
+          <details><summary>Is it really free?</summary><p>Yes. All four nights are free. You don't need a card to save your seat.</p></details>
+          <details><summary>What is it, exactly?</summary><p>A free online event. Four live classes with Dr. Stella Immanuel, one each night. She teaches, and you follow along at home.</p></details>
+          <details><summary>When is it?</summary><p>Tuesday, January 19 to Friday, January 22, 2027. Every night starts at 6&nbsp;PM Central. That is US Central time. Your calendar link shows it in your own time zone.</p></details>
+          <details><summary>How do I join?</summary><p>You watch online, on your phone or your computer. After you save your seat, we email you the link. You don't go anywhere.</p></details>
+          <details><summary>Do I need to be there live?</summary><p>Come live if you can. On night two you build your 72-hour plan together with Dr. Stella. Each night's workbook password is given at the end of that night. If you are working, every night has a free replay.</p></details>
+          <details><summary>What do I need?</summary><p>A pen and paper, and a phone or a computer. You don't need to buy anything before you come.</p></details>
+          <details><summary>Is this about fear?</summary><p>No. Nobody knows what 2027 will bring, and nobody here will tell you they do. This is about having a plan for your house, so you are prepared and not scared.</p></details>
+          <!-- Shown only when PNS_CONFIG.showOfferFaq is true (pending Charles: Dec 12 rule says registration assets say nothing about an offer). -->
+          <details data-offer-faq hidden><summary>Is there an offer?</summary><p>Yes. On the last night, Dr. Stella will tell you about a paid program for people who want her help doing the full plan at home. It is optional. The four nights are free, and you will know what to do first whether you buy anything or not.</p></details>
+          <details><summary>Will you text me?</summary><p>Only if you tick the box on the form. You get reminders before each night. Reply STOP at any time to end them.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec final">
+      <div class="wrap">
+        <h2>Don't wait till something happens to find out you weren't ready.</h2>
+        <p>Four nights. Live online. Free. Tuesday, January 19, 6&nbsp;PM Central.</p>
+        <a class="btn" href="#register" data-to-form="final">Save my free seat</a>
+        <p class="under">Be prepared, not scared.</p>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="foot">
     <div class="wrap">
       <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
       <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
+      <p>Prepared, Not Scared 2027 is a free online event about getting your household ready for an emergency. It makes no predictions about what will happen in 2027.</p>
+      <p class="biz-line">We run free live online events and paid educational programs on household preparedness.</p>
       <p>Educational content only. Not medical, legal or financial advice.</p>
+      <p>This site is not part of Facebook or Meta Platforms, Inc.</p>
     </div>
   </footer>
+
+  <div class="m-cta" id="m-cta"><a class="btn" href="#register" data-to-form="sticky">Save my free seat · Jan 19 to 22</a></div>
+
+  <script src="/funnel/calendar.js"></script>
+  <script src="/funnel/form-helpers.js"></script>
+  <script src="/funnel/funnel.js"></script>
 </body>
 </html>

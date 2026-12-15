@@ -1,0 +1,155 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Prepared Not Scared 2027//Funnel//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Prepared\, Not Scared 2027 (VIP)
+BEGIN:VEVENT
+UID:pns2027-night1@preparednotscared.org
+DTSTAMP:20261215T000000Z
+DTSTART:20270120T000000Z
+DTEND:20270120T013000Z
+SUMMARY:Prepared\, Not Scared 2027 · Night 1: Why We Prepare (Dr. Stella\,
+  live online)
+DESCRIPTION:Dr. Stella Immanuel's free online event. Watch here: https://pr
+ eparednotscared.org/live\nStarts at 6 PM Central. Bring a pen and paper. S
+ tay to the end for the password to tonight's workbook.
+LOCATION:https://preparednotscared.org/live
+URL:https://preparednotscared.org/live
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prepared\, Not Scared 2027 · Night 1: Why We Prepare (Dr. Stel
+ la\, live online)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pns2027-night2@preparednotscared.org
+DTSTAMP:20261215T000000Z
+DTSTART:20270121T000000Z
+DTEND:20270121T013000Z
+SUMMARY:Prepared\, Not Scared 2027 · Night 2: Your First 72 Hours (Dr. Ste
+ lla\, live online)
+DESCRIPTION:Dr. Stella Immanuel's free online event. Watch here: https://pr
+ eparednotscared.org/live\nStarts at 6 PM Central. Bring a pen and paper. S
+ tay to the end for the password to tonight's workbook.
+LOCATION:https://preparednotscared.org/live
+URL:https://preparednotscared.org/live
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prepared\, Not Scared 2027 · Night 2: Your First 72 Hours (Dr.
+  Stella\, live online)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pns2027-night3@preparednotscared.org
+DTSTAMP:20261215T000000Z
+DTSTART:20270122T000000Z
+DTEND:20270122T013000Z
+SUMMARY:Prepared\, Not Scared 2027 · Night 3: Water And Power (Dr. Stella\
+ , live online)
+DESCRIPTION:Dr. Stella Immanuel's free online event. Watch here: https://pr
+ eparednotscared.org/live\nStarts at 6 PM Central. Bring a pen and paper. S
+ tay to the end for the password to tonight's workbook.
+LOCATION:https://preparednotscared.org/live
+URL:https://preparednotscared.org/live
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prepared\, Not Scared 2027 · Night 3: Water And Power (Dr. Ste
+ lla\, live online)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pns2027-night4@preparednotscared.org
+DTSTAMP:20261215T000000Z
+DTSTART:20270123T000000Z
+DTEND:20270123T013000Z
+SUMMARY:Prepared\, Not Scared 2027 · Night 4: Every Step After That (Dr. S
+ tella\, live online)
+DESCRIPTION:Dr. Stella Immanuel's free online event. Watch here: https://pr
+ eparednotscared.org/live\nStarts at 6 PM Central. Bring a pen and paper. S
+ tay to the end for the password to tonight's workbook.
+LOCATION:https://preparednotscared.org/live
+URL:https://preparednotscared.org/live
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prepared\, Not Scared 2027 · Night 4: Every Step After That (D
+ r. Stella\, live online)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pns2027-vip1@preparednotscared.org
+DTSTAMP:20261215T000000Z
+DTSTART:20270119T230000Z
+DTEND:20270120T000000Z
+SUMMARY:Prepared\, Not Scared 2027 · VIP hour\, Night 1 (Dr. Stella\, live
+  online)
+DESCRIPTION:Dr. Stella Immanuel's VIP hour\, 5 PM Central\, one hour before
+  each night. Watch here: https://preparednotscared.org/live
+LOCATION:https://preparednotscared.org/live
+URL:https://preparednotscared.org/live
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prepared\, Not Scared 2027 · VIP hour\, Night 1 (Dr. Stella\, 
+ live online)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pns2027-vip2@preparednotscared.org
+DTSTAMP:20261215T000000Z
+DTSTART:20270120T230000Z
+DTEND:20270121T000000Z
+SUMMARY:Prepared\, Not Scared 2027 · VIP hour\, Night 2 (Dr. Stella\, live
+  online)
+DESCRIPTION:Dr. Stella Immanuel's VIP hour\, 5 PM Central\, one hour before
+  each night. Watch here: https://preparednotscared.org/live
+LOCATION:https://preparednotscared.org/live
+URL:https://preparednotscared.org/live
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prepared\, Not Scared 2027 · VIP hour\, Night 2 (Dr. Stella\, 
+ live online)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pns2027-vip3@preparednotscared.org
+DTSTAMP:20261215T000000Z
+DTSTART:20270121T230000Z
+DTEND:20270122T000000Z
+SUMMARY:Prepared\, Not Scared 2027 · VIP hour\, Night 3 (Dr. Stella\, live
+  online)
+DESCRIPTION:Dr. Stella Immanuel's VIP hour\, 5 PM Central\, one hour before
+  each night. Watch here: https://preparednotscared.org/live
+LOCATION:https://preparednotscared.org/live
+URL:https://preparednotscared.org/live
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prepared\, Not Scared 2027 · VIP hour\, Night 3 (Dr. Stella\, 
+ live online)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pns2027-vip4@preparednotscared.org
+DTSTAMP:20261215T000000Z
+DTSTART:20270122T230000Z
+DTEND:20270123T000000Z
+SUMMARY:Prepared\, Not Scared 2027 · VIP hour\, Night 4 (Dr. Stella\, live
+  online)
+DESCRIPTION:Dr. Stella Immanuel's VIP hour\, 5 PM Central\, one hour before
+  each night. Watch here: https://preparednotscared.org/live
+LOCATION:https://preparednotscared.org/live
+URL:https://preparednotscared.org/live
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prepared\, Not Scared 2027 · VIP hour\, Night 4 (Dr. Stella\, 
+ live online)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

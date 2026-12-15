@@ -1,0 +1,265 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { mockFetch, ghlRoutes, reg, post } = require('./helpers');
+
+const ENV_KEYS = ['GHL_PIT', 'GHL_PIT_PNS', 'GHL_LOCATION_ID', 'SEND_CONFIRMATION_EMAIL', 'META_DATASET_ID', 'META_CAPI_TOKEN', 'META_TEST_EVENT_CODE', 'CDR_SYNC_ENABLED', 'GHL_PIT_CDR', 'GHL_CDR_LOCATION_ID'];
+let handler, mod;
+function fresh(env = {}, routes = ghlRoutes()) {
+  ENV_KEYS.forEach(k => delete process.env[k]);
+  Object.assign(process.env, env);
+  delete require.cache[require.resolve('../netlify/functions/register')];
+  delete require.cache[require.resolve('../netlify/functions/lib/ghl')];
+  mod = require('../netlify/functions/register');
+  handler = mod.handler;
+  global.fetch = mockFetch(routes);
+  return global.fetch;
+}
+const quiet = () => { const e = console.error, l = console.log; console.error = () => {}; console.log = () => {}; return () => { console.error = e; console.log = l; }; };
+
+test('rejects non-POST and bad JSON', async () => {
+  fresh();
+  assert.equal((await handler({ httpMethod: 'GET' })).statusCode, 405);
+  assert.equal((await handler({ httpMethod: 'POST', body: '{nope' })).statusCode, 400);
+});
+
+test('honeypot: 200 and nothing sent', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok', META_DATASET_ID: 'd', META_CAPI_TOKEN: 't' });
+  const r = await post(handler, reg({ company: 'Acme' }));
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body, { ok: true });
+  assert.equal(f.calls.length, 0);
+});
+
+test('bad email / missing name / unknown event -> 400', async () => {
+  fresh();
+  assert.equal((await post(handler, reg({ email: 'nope' }))).statusCode, 400);
+  assert.equal((await post(handler, reg({ first_name: '', full_name: '' }))).statusCode, 400);
+  assert.equal((await post(handler, reg({ event: 'hack' }))).statusCode, 400);
+});
+
+test('no env -> 200 with everything skipped, no network', async () => {
+  const f = fresh();
+  const r = await post(handler, reg());
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body, { ok: true, ghl: 'skipped', meta: 'skipped', cdr: 'skipped' });
+  assert.equal(f.calls.length, 0);
+});
+
+test('GHL: upsert (no tags), custom fields, tags, confirmation email once, sent tag', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1' });
+  const r = await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-15T10:00:00Z', sms_consent_version: 'sms_v3', sms_consent_text: 'Yes, text me. I agree…' }));
+  assert.equal(r.body.ghl, 'ok');
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(up.headers.Authorization, 'Bearer tok');
+  assert.equal(up.headers.Version, '2021-07-28');
+  assert.equal(up.body.locationId, 'TVXBIkNqrQ4ZS0UvnoKk');
+  assert.equal(up.body.email, 'test@example.com');
+  assert.equal(up.body.phone, '+15550100101');
+  assert.equal(up.body.firstName, 'Test');
+  assert.equal(up.body.lastName, 'Person');
+  assert.equal(up.body.tags, undefined, 'upsert must not send tags (it would replace them)');
+  assert.deepEqual(up.body.customFields.sort((a, b) => a.id.localeCompare(b.id)), [
+    { id: 'f_page', field_value: 'https://preparednotscared.org/?utm_source=meta' },
+    { id: 'f_sms', field_value: 'true' },
+    { id: 'f_sms_v', field_value: 'sms_v3' },
+    { id: 'f_utm', field_value: 'meta' },
+  ]);
+  const tagCalls = f.calls.filter(c => /\/contacts\/c1\/tags$/.test(c.url)).map(c => c.body.tags);
+  assert.deepEqual(tagCalls[0], ['pns2027', 'pns2027-registered', 'pns2027-sms-optin']);
+  assert.deepEqual(tagCalls[1], ['pns2027-confirmation-sent']);
+  const mail = f.calls.find(c => c.url.endsWith('/conversations/messages'));
+  assert.equal(mail.body.type, 'Email');
+  assert.equal(mail.body.contactId, 'c1');
+  assert.equal(mail.body.emailFrom, 'Dr. Stella Immanuel <stella@preparednotscared.org>');
+  assert.equal(mail.body.subject, "You're in. Your 4 nights start Jan 19");
+  assert.match(mail.body.html, /Hi Test,/);
+  assert.match(mail.body.html, /https:\/\/preparednotscared\.org\/live/);
+});
+
+test('GHL_PIT fallback works when GHL_PIT_PNS is not set', async () => {
+  const f = fresh({ GHL_PIT: 'old', GHL_LOCATION_ID: 'LOC2' });
+  const r = await post(handler, reg());
+  assert.equal(r.body.ghl, 'ok');
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(up.headers.Authorization, 'Bearer old');
+  assert.equal(up.body.locationId, 'LOC2');
+});
+
+test('email not sent when the flag is off, or the contact already has the sent tag', async () => {
+  let f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg());
+  assert.equal(f.calls.filter(c => c.url.endsWith('/conversations/messages')).length, 0);
+
+  f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1' }, ghlRoutes({ existingTags: ['PNS2027-Confirmation-Sent'], isNew: false }));
+  const r = await post(handler, reg());
+  assert.equal(r.body.ghl, 'ok');
+  assert.equal(f.calls.filter(c => c.url.endsWith('/conversations/messages')).length, 0);
+});
+
+test('double tap in the same container sends one email', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1' });
+  await Promise.all([post(handler, reg()), post(handler, reg())]);
+  assert.equal(f.calls.filter(c => c.url.endsWith('/conversations/messages')).length, 1);
+});
+
+test('no phone / invalid phone: consent dropped, phone_raw kept, no phone sent', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ phone: '5550100', phone_raw: '555 0100', sms_consent: true, sms_consent_version: 'sms_v3' }));
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(up.body.phone, undefined);
+  assert.ok(!up.body.customFields.some(x => x.id === 'f_sms'));
+  const tags = f.calls.find(c => /\/tags$/.test(c.url)).body.tags;
+  assert.ok(!tags.includes('pns2027-sms-optin'));
+});
+
+test('GHL 500 (after retry) -> still 200, ghl failed', async () => {
+  const restore = quiet();
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ upsertStatus: 500 }));
+  const r = await post(handler, reg());
+  restore();
+  assert.equal(r.statusCode, 200);
+  assert.equal(r.body.ok, true);
+  assert.equal(r.body.ghl, 'failed');
+  assert.equal(f.calls.filter(c => c.url.endsWith('/contacts/upsert')).length, 2, 'one retry on 5xx');
+});
+
+test('GHL rejects the phone (422): retried once without the phone, lead kept', async () => {
+  const restore = quiet();
+  let n = 0;
+  const routes = ghlRoutes();
+  routes.unshift([['POST', /\/contacts\/upsert$/], ({ body }) => (++n === 1 ? { status: 422, json: { message: 'invalid phone' } } : { json: { new: true, contact: { id: 'c9', tags: [] } } })]);
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, routes);
+  const r = await post(handler, reg());
+  restore();
+  assert.equal(r.body.ghl, 'ok');
+  const ups = f.calls.filter(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(ups.length, 2);
+  assert.equal(ups[0].body.phone, '+15550100101');
+  assert.equal(ups[1].body.phone, undefined);
+});
+
+test('GHL 400 is not retried', async () => {
+  const restore = quiet();
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ upsertStatus: 422 }));
+  const r = await post(handler, reg({ phone: '' }));
+  restore();
+  assert.equal(r.body.ghl, 'failed');
+  assert.equal(f.calls.filter(c => c.url.endsWith('/contacts/upsert')).length, 1);
+});
+
+test('email failure -> ghl failed, no sent tag', async () => {
+  const restore = quiet();
+  const f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1' }, ghlRoutes({ emailStatus: 400 }));
+  const r = await post(handler, reg());
+  restore();
+  assert.equal(r.body.ghl, 'failed');
+  assert.ok(!f.calls.some(c => c.body && c.body.tags && c.body.tags.includes('pns2027-confirmation-sent')));
+});
+
+test('internal registration gets the internal tag', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ internal: true }));
+  assert.ok(f.calls.find(c => /\/tags$/.test(c.url)).body.tags.includes('pns2027-internal'));
+});
+
+test('Meta CAPI: hashed user data, shared event id, IP/UA, test code', async () => {
+  const f = fresh({ META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret', META_TEST_EVENT_CODE: 'TEST1' });
+  const restore = quiet();
+  const r = await post(handler, reg({ fbp: 'fb.1.1.2', fbc: 'fb.1.1.abc' }));
+  restore();
+  assert.equal(r.body.meta, 'ok');
+  const c = f.calls.find(x => x.url.includes('graph.facebook.com'));
+  assert.match(c.url, /\/v21\.0\/123\/events\?access_token=sekret$/);
+  const ev = c.body.data[0];
+  const { sha256 } = require('../netlify/functions/lib/meta');
+  assert.equal(c.body.test_event_code, 'TEST1');
+  assert.equal(ev.event_name, 'CompleteRegistration');
+  assert.equal(ev.event_id, 'reg_abc');
+  assert.equal(ev.action_source, 'website');
+  assert.equal(ev.event_source_url, 'https://preparednotscared.org/?utm_source=meta');
+  assert.deepEqual(ev.user_data.em, [sha256('test@example.com')]);
+  assert.deepEqual(ev.user_data.ph, [sha256('15550100101')]);
+  assert.deepEqual(ev.user_data.fn, [sha256('test')]);
+  assert.deepEqual(ev.user_data.ln, [sha256('person')]);
+  assert.equal(ev.user_data.client_ip_address, '1.2.3.4');
+  assert.equal(ev.user_data.client_user_agent, 'UA');
+  assert.equal(ev.user_data.fbp, 'fb.1.1.2');
+  assert.equal(ev.user_data.fbc, 'fb.1.1.abc');
+  assert.deepEqual(ev.custom_data, { content_name: 'pns2027' });
+});
+
+test('Meta: internal browser and missing event id skip CAPI', async () => {
+  let f = fresh({ META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret' });
+  let r = await post(handler, reg({ internal: true }));
+  assert.equal(r.body.meta, 'skipped');
+  r = await post(handler, reg({ meta_event_id: '' }));
+  assert.equal(r.body.meta, 'skipped');
+  assert.equal(f.calls.length, 0);
+});
+
+test('CDR sync: skipped for sms_v3 even with flag + token', async () => {
+  const f = fresh({ CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr' });
+  const r = await post(handler, reg({ sms_consent: true, sms_consent_version: 'sms_v3', sms_consent_text: 'x' }));
+  assert.equal(r.body.cdr, 'skipped');
+  assert.equal(f.calls.length, 0);
+});
+
+test('CDR sync: skipped without the flag, without the token, or without consent', async () => {
+  let f = fresh({ GHL_PIT_CDR: 'cdr' });
+  assert.equal((await post(handler, reg({ sms_consent: true, sms_consent_version: 'sms_v4' }))).body.cdr, 'skipped');
+  f = fresh({ CDR_SYNC_ENABLED: '1' });
+  assert.equal((await post(handler, reg({ sms_consent: true, sms_consent_version: 'sms_v4' }))).body.cdr, 'skipped');
+  f = fresh({ CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr' });
+  assert.equal((await post(handler, reg({ sms_consent: false, sms_consent_version: 'sms_v4' }))).body.cdr, 'skipped');
+  assert.equal(f.calls.length, 0);
+});
+
+test('CDR sync: runs for sms_v4 + flag + token, in the CDR location, only the opt-in tag, no email', async () => {
+  const f = fresh({ CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr', SEND_CONFIRMATION_EMAIL: '1' }, ghlRoutes({ prefix: '' }));
+  const r = await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-15T10:00:00Z', sms_consent_version: 'sms_v4', sms_consent_text: 'CDR wording' }));
+  assert.equal(r.body.cdr, 'ok');
+  assert.equal(r.body.ghl, 'skipped'); // no PNS token in this test
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(up.headers.Authorization, 'Bearer cdr');
+  assert.equal(up.body.locationId, 'DFP2ZxMAUJBlGkoQlwyI');
+  assert.equal(up.body.phone, '+15550100101');
+  const ids = up.body.customFields.map(x => x.id).sort();
+  assert.deepEqual(ids, ['f_page', 'f_sms', 'f_sms_v']); // consent + landing page; no UTMs
+  const tags = f.calls.filter(c => /\/tags$/.test(c.url)).map(c => c.body.tags);
+  assert.deepEqual(tags, [['pns2027-sms-optin']]);
+  assert.equal(f.calls.filter(c => c.url.endsWith('/conversations/messages')).length, 0);
+});
+
+test('vip_checkout_started: tag only, no email, no CAPI', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1', META_DATASET_ID: '1', META_CAPI_TOKEN: 't' });
+  const r = await post(handler, { event: 'vip_checkout_started', email: 'a@b.co' });
+  assert.deepEqual(r.body, { ok: true, ghl: 'ok', meta: 'skipped', cdr: 'skipped' });
+  assert.deepEqual(f.calls.find(c => /\/tags$/.test(c.url)).body.tags, ['pns2027-vip-checkout-started']);
+  assert.equal(f.calls.filter(c => /messages|facebook/.test(c.url)).length, 0);
+});
+
+test('a token never appears in logs', async () => {
+  const logs = [];
+  const e = console.error, l = console.log;
+  console.error = (...a) => logs.push(a.join(' ')); console.log = (...a) => logs.push(a.join(' '));
+  fresh({ GHL_PIT_PNS: 'SECRET-PIT', META_DATASET_ID: '1', META_CAPI_TOKEN: 'SECRET-CAPI' }, ghlRoutes({ upsertStatus: 500 }));
+  await post(handler, reg());
+  console.error = e; console.log = l;
+  assert.ok(logs.length > 0);
+  assert.ok(!logs.some(x => x.includes('SECRET')));
+});
+
+test('single-word and non-ASCII names register fine', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  let r = await post(handler, reg({ first_name: 'Chiamaka', last_name: '', full_name: 'Chiamaka' }));
+  assert.equal(r.statusCode, 200);
+  let up = f.calls.filter(c => c.url.endsWith('/contacts/upsert')).pop();
+  assert.equal(up.body.firstName, 'Chiamaka');
+  assert.equal(up.body.lastName, undefined);
+  r = await post(handler, reg({ first_name: 'Adébáyọ̀', last_name: 'Ọláòlúwa', full_name: 'Adébáyọ̀ Ọláòlúwa', phone: '+2348031234567', phone_country: 'ng' }));
+  assert.equal(r.statusCode, 200);
+  up = f.calls.filter(c => c.url.endsWith('/contacts/upsert')).pop();
+  assert.equal(up.body.firstName, 'Adébáyọ̀');
+  assert.equal(up.body.phone, '+2348031234567');
+  assert.equal(up.body.country, 'NG');
+});

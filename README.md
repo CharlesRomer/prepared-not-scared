@@ -14,11 +14,45 @@ Main domain: preparednotscared.org. Pattern cloned from the Order of Kings event
 | `site/` | Everything that gets published (Netlify publish directory). `docs/` is never deployed. |
 | `netlify.toml` | Netlify settings: publish `site`, functions, the `/sms` rewrite, headers. Leave the build settings blank in the Netlify UI. |
 | `netlify/functions/geo.js` | Returns the visitor's country (Netlify's own geolocation) so the phone field preselects the right flag. |
+| `netlify/functions/register.js` | Registration → GHL (PNS) + confirmation email + Meta CAPI (+ gated CDR copy). See below. |
+| `site/funnel/` | Funnel config, CSS, JS, calendar helper. |
+| `scripts/`, `tests/` | .ics builder, GHL custom-field setup, unit tests. Not deployed. |
 
-## Pages (placeholder phase, for the SMS carrier / A2P 10DLC review)
+## Registration funnel (v1)
+| URL | File | What |
+|---|---|---|
+| `/` | `site/index.html` | Registration page (Copy & Scripts funnel copy v1.0). Form → `/confirmed` (or `/vip` once `vipLive` is on). |
+| `/confirmed` | `site/confirmed.html` | Thank-you: calendar (Google + .ics), Readiness Score step, email/text notes, "Send the link". `?vip=1` = VIP view (display only). |
+| `/live` | `site/live.html` | Where people watch. Holding message until `liveYoutubeId` is set, then the YouTube embed (+ `liveBuyUrl` button). Every calendar entry and email links here. |
+| `/prepared-not-scared-2027.ics`, `/prepared-not-scared-2027-vip.ics` | `site/*.ics` | Apple/Outlook calendar files (4 nights; VIP adds the 4 VIP hours). Generated: `node scripts/build-ics.js`. |
+
+Everything you'd change is in **`site/funnel/config.js`**: session times, VSL Wistia IDs, Meta pixel ID, `vipLive` + VIP checkout URL, Readiness Score URL, `/live` YouTube ID, headline A/B (`heroTest`), offer FAQ (`showOfferFaq`), phone required. Times are said as **6 PM Central only** on every page and email.
+
+**Consent wording** (SMS sms_v3 / WhatsApp whatsapp_v2) lives in ONE place: the `.optin` blocks in `site/index.html` (label text + `data-consent-version` on the same element). The browser sends that exact text + version; the server stores what it receives.
+
+**Submit flow** (`site/funnel/funnel.js`): the form posts to the `register` function (GHL + Meta CAPI) and, in parallel, a Netlify Forms backup (form `funnel-registration`). Then the Meta pixel `CompleteRegistration` (same event ID as the server copy) and the redirect, with `{first_name, email, sms}` in the `#fragment`. `?internal=1` marks a team browser (no pixel, no CAPI, GHL tag `pns2027-internal`); `?internal=0` undoes it. `?hero=control|variant` forces a headline.
+
+### `netlify/functions/register.js`: what each env var turns on
+Set in Netlify → Site configuration → Environment variables (secret, scope Functions), then redeploy. Nothing is sent anywhere while they're blank; the Netlify Forms backup always works.
+| Env var | Effect |
+|---|---|
+| `GHL_PIT_PNS` (fallback `GHL_PIT`) | PNS sub-account Private Integration token: upsert contact + `pns_*` custom fields, tags `pns2027`, `pns2027-registered`, `pns2027-sms-optin` / `pns2027-whatsapp-optin` (when ticked), `pns2027-internal` |
+| `GHL_LOCATION_ID` | default `TVXBIkNqrQ4ZS0UvnoKk` |
+| `SEND_CONFIRMATION_EMAIL=1` | sends the confirmation email (`lib/confirmation-email.js`) from "Dr. Stella Immanuel" <stella@preparednotscared.org>, once per contact ever (tag `pns2027-confirmation-sent`) |
+| `META_DATASET_ID` + `META_CAPI_TOKEN` | Conversions API `CompleteRegistration`, deduplicated with the pixel |
+| `META_TEST_EVENT_CODE` | only while testing in Events Manager; delete + redeploy afterwards |
+| `CDR_SYNC_ENABLED=1` + `GHL_PIT_CDR` (+ `GHL_CDR_LOCATION_ID`, default `DFP2ZxMAUJBlGkoQlwyI`) | copies SMS opt-ins to the CDR sub-account (backup texting number). Runs ONLY when the consent version is not `sms_v3` (sms_v3 names PRGN only) |
+
+GHL token scopes: contacts.write, contacts.readonly, conversations/message.write, locations/customFields.readonly (+ .write for the setup script).
+Custom fields: `node scripts/ghl-setup-fields.js --location <id> [--token-env GHL_PIT_PNS] [--apply]` (dry run by default; never prints the token).
+The function answers `200 {ok, ghl, meta, cdr}` (each `ok` / `skipped` / `failed`) and never fails a registration because GHL or Meta failed. Logs: Netlify → Logs → Functions → `register`.
+
+Tests: `node --test tests/*.test.js` (mocked fetch; no network).
+
+## Other pages (A2P / legal)
 | URL | File | Purpose |
 |---|---|---|
-| `/` and `/sms` | `site/index.html` | Opt-in form: first name, email, mobile (optional), SMS box (US numbers), WhatsApp box (other countries), Register. `/sms` is the opt-in URL given to the carriers. |
+| `/sms` | `site/sms.html` | Opt-in form: first name, email, mobile (optional), SMS box (US numbers), WhatsApp box (other countries), Register. `/sms` is the opt-in URL given to the carriers. |
 | `/privacy` | `site/privacy.html` | Privacy Policy (Viktor's draft v1, Part 2A, word for word) |
 | `/terms` | `site/terms.html` | Terms and Conditions (draft v1, Part 2B, word for word) |
 | `/thanks` | `site/thanks.html` | Success page when the form is sent without JavaScript |
