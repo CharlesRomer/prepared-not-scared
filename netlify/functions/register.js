@@ -107,11 +107,13 @@ async function pnsChain(r, env, deadline) {
     try {
       c = await api.upsert(contact);
     } catch (e) {
-      // A phone GHL won't accept must never cost us the lead: retry once without it (kept in pns_phone_raw).
-      if (!contact.phone || !(e.status >= 400 && e.status < 500 && e.status !== 429)) throw e;
-      console.error('register: GHL rejected the contact with its phone, retrying without it -', e.message);
-      delete contact.phone;
-      contact.customFields = ghl.customFields(ids, Object.assign({}, values, { pns_phone_raw: r.phone }));
+      // A value GHL won't accept (phone, time zone, country) must never cost us the lead:
+      // retry once with only name + email + our fields (the phone is kept in pns_phone_raw).
+      const optional = ['phone', 'timezone', 'country'].filter(k => contact[k]);
+      if (!optional.length || !(e.status >= 400 && e.status < 500 && e.status !== 429)) throw e;
+      console.error('register: GHL rejected the contact, retrying without', optional.join('/'), '-', e.message);
+      optional.forEach(k => { delete contact[k]; });
+      contact.customFields = ghl.customFields(ids, Object.assign({}, values, { pns_phone_raw: r.phone || r.phone_raw }));
       c = await api.upsert(contact);
     }
 
