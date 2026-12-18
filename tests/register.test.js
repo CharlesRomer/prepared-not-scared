@@ -63,6 +63,8 @@ test('GHL: upsert (no tags), custom fields, tags, confirmation email once, sent 
     { id: 'f_sms', field_value: 'true' },
     { id: 'f_sms_v', field_value: 'sms_v3' },
     { id: 'f_utm', field_value: 'meta' },
+    { id: 'f_utm_campaign', field_value: '' }, // ad set is written whole: missing ones blanked
+    { id: 'f_utm_content', field_value: '' },
   ]);
   const tagCalls = f.calls.filter(c => /\/contacts\/c1\/tags$/.test(c.url)).map(c => c.body.tags);
   assert.deepEqual(tagCalls[0], ['pns2027', 'pns2027-registered', 'pns2027-sms-optin']);
@@ -355,4 +357,14 @@ test('score: unknown band or area -> 400; bad email -> 400; honeypot -> 200 and 
   const r = await post(handler, score());
   assert.deepEqual(r.body, { ok: true, ghl: 'skipped', meta: 'skipped', cdr: 'skipped' });
   assert.equal(f.calls.length, 0);
+});
+
+test('ad set is written whole: a sign-up with fewer UTMs blanks the rest (no mixing two ads)', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ utm_source: 'meta', utm_content: 'ad_2', utm_campaign: '', utm_medium: '', utm_term: '', fbclid: '' }));
+  const fields = f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields;
+  assert.equal(fields.find(x => x.id === 'f_utm').field_value, 'meta');
+  assert.equal(fields.find(x => x.id === 'f_utm_content').field_value, 'ad_2');
+  assert.equal(fields.find(x => x.id === 'f_utm_campaign').field_value, '', 'missing campaign is sent blank');
+  assert.ok(!fields.some(x => x.id === 'f_sms'), 'other empty fields (consent) are still left alone');
 });

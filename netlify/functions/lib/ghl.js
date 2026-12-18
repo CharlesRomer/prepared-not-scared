@@ -83,10 +83,16 @@ function client({ token, locationId, deadline }) {
 const fieldCache = new Map();
 
 // { key: value } -> [{ id, field_value }] for the fields that exist in this location (unknown keys are skipped).
-function customFields(ids, values) {
+// Empty values are left out (GHL keeps whatever is there), EXCEPT keys listed in `clear`, which are sent as ''
+// so GHL blanks them: used for the ad set, which must always come from one visit.
+function customFields(ids, values, clear = []) {
   return Object.keys(values)
-    .filter(k => values[k] !== '' && values[k] != null && ids['contact.' + k])
-    .map(k => ({ id: ids['contact.' + k], field_value: String(values[k]) }));
+    .filter(k => ids['contact.' + k] && ((values[k] !== '' && values[k] != null) || clear.includes(k)))
+    .map(k => ({ id: ids['contact.' + k], field_value: values[k] == null ? '' : String(values[k]) }));
 }
 
-module.exports = { client, customFields, FIELD_KEYS, LARGE_TEXT_KEYS, GhlError, BASE, VERSION, _fieldCache: fieldCache };
+// The latest sign-up's ad. Written as one set every time (missing ones blanked), so utm_campaign and
+// utm_content can never come from two different ads (Accounts' check, Dec 18).
+const AD_SET_KEYS = ['pns_utm_source', 'pns_utm_medium', 'pns_utm_campaign', 'pns_utm_content', 'pns_utm_term', 'pns_fbclid'];
+
+module.exports = { client, customFields, AD_SET_KEYS, FIELD_KEYS, LARGE_TEXT_KEYS, GhlError, BASE, VERSION, _fieldCache: fieldCache };

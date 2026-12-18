@@ -29,6 +29,7 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       { id: prefix + 'f_utm', fieldKey: 'contact.pns_utm_source' },
       { id: prefix + 'f_page', fieldKey: 'contact.pns_landing_page' },
       { id: prefix + 'f_utm_content', fieldKey: 'contact.pns_utm_content' },
+      { id: prefix + 'f_utm_campaign', fieldKey: 'contact.pns_utm_campaign' },
       { id: prefix + 'f_first_content', fieldKey: 'contact.pns_first_utm_content' },
       { id: prefix + 'f_first_at', fieldKey: 'contact.pns_first_registered_at' },
       { id: prefix + 'f_band', fieldKey: 'contact.pns_score_band' },

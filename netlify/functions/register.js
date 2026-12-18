@@ -127,7 +127,7 @@ async function pnsChain(r, env, deadline) {
       pns_utm_content: r.utm_content, pns_utm_term: r.utm_term, pns_fbclid: r.fbclid,
       pns_landing_page: r.page_url, pns_registered_at: r.registered_at, pns_hero_variant: r.hero_variant,
     });
-    const contact = Object.assign(contactBase(r), { customFields: ghl.customFields(ids, values) }); // no tags here: upsert would replace them
+    const contact = Object.assign(contactBase(r), { customFields: ghl.customFields(ids, values, ghl.AD_SET_KEYS) }); // no tags here: upsert would replace them
     let c;
     try {
       c = await api.upsert(contact);
@@ -138,7 +138,7 @@ async function pnsChain(r, env, deadline) {
       if (!optional.length || !(e.status >= 400 && e.status < 500 && e.status !== 429)) throw e;
       console.error('register: GHL rejected the contact, retrying without', optional.join('/'), '-', e.message);
       optional.forEach(k => { delete contact[k]; });
-      contact.customFields = ghl.customFields(ids, Object.assign({}, values, { pns_phone_raw: r.phone || r.phone_raw }));
+      contact.customFields = ghl.customFields(ids, Object.assign({}, values, { pns_phone_raw: r.phone || r.phone_raw }), ghl.AD_SET_KEYS);
       c = await api.upsert(contact);
     }
 
