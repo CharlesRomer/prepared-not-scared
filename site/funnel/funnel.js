@@ -203,8 +203,12 @@
     var countryKnown = !!tzCountry;
     var mode = 'both';
     // The consent box(es) stay out of sight until the visitor starts typing a mobile number (Charles, Dec 18:
-    // too much text on the form). Once shown they stay shown. Pages without the gate attribute show them at once.
+    // too much text on the form). Pages without the gate attribute show them at once.
+    // Accounts' conditions (Dec 18): a box NEVER starts ticked (incl. autofill / back button); an unticked box never
+    // blocks submit; if the phone field is cleared the box hides AND is unticked, so it can't be submitted.
     var gated = form.hasAttribute('data-optin-on-phone');
+    function untickAll() { boxes.sms.input.checked = false; boxes.whatsapp.input.checked = false; }
+    untickAll();
     var phoneTyped = !gated;
     function setMode(next) {
       mode = next;
@@ -217,11 +221,16 @@
     var modeFor = F.consentMode;
     setMode(modeFor(tzCountry));
     if (gated && phoneEl) {
-      var reveal = function () { if (!phoneTyped && /\d/.test(phoneEl.value)) { phoneTyped = true; setMode(mode); } };
+      var reveal = function () {
+        var has = /\d/.test(phoneEl.value);
+        if (has !== phoneTyped) { phoneTyped = has; setMode(mode); } // hiding unticks (setMode)
+      };
       phoneEl.addEventListener('input', reveal);
       phoneEl.addEventListener('change', reveal); // autofill
       reveal(); // a value restored by the browser (back button)
     }
+    // Back/forward cache restores the page as it was left: untick again so a box never comes back ticked.
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted) untickAll(); });
 
     // Phone widget (flag + dial code), loaded after this file so a slow CDN never blocks registration.
     var iti = null;
