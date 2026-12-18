@@ -25,7 +25,7 @@
   --tile: url("/assets/lp/paper_tile.jpg");
 }
 body { font-size: 18px; line-height: 1.55; color: var(--body); }
-h1, h2, h3 { font-weight: 900; letter-spacing: -0.025em; color: var(--ink); }
+h1, h2, h3 { font-weight: 900; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
 a { color: var(--ink); }
 
 /* Buttons: square red, white 800, hard darker bottom edge so it reads as pressable. No gradient, glow, soft shadow. */
@@ -72,7 +72,7 @@ a { color: var(--ink); }
 /* ---------- Marker marks (one red mark per screen) ---------- */
 .mk { position: relative; white-space: nowrap; z-index: 0; }
 .mk::before { content: ""; position: absolute; z-index: -1; pointer-events: none; background-repeat: no-repeat; background-size: 100% 100%; }
-.mk-ring { display: inline-block; padding: .3em .5em .26em; margin: -.3em -.42em -.26em; }
+.mk-ring { display: inline-block; padding: .3em .5em .26em; margin: -.3em -.5em -.26em; }
 .mk-ring::before { inset: 0; background-image: url("/assets/lp/ring_wide.webp"); }
 .mk-swipe { display: inline-block; color: #fff; padding: 0 .12em; margin-right: .2em; }
 .mk-swipe::before { inset: -0.1em -0.42em -0.16em -0.2em; background-image: url("/assets/lp/swipe_2.webp"); }
