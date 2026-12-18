@@ -339,3 +339,66 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
   .hero .l { min-width: 0; }
   .hero .facts { grid-template-columns: 1fr 1fr; gap: 16px 14px; }
 }
+
+/* =====================================================================
+   PART 4 = Brand's section pictures, drop 1 (pns/work/brand/visuals/handoff/visuals.css @ 940367f), pasted as is.
+   ===================================================================== */
+/* =====================================================================
+   SECTION PICTURES, drop 1 (Brand & Style). Load after landing.css + the hero wall part, or paste at the very end.
+   Four pictures, each a real shot of the same wall / table as the hero. Markup: visuals.html. Pictures: img/ -> /assets/lp/vis/.
+   New classes: .shot, .tagwall, .gov (+ -h, -strip, -s). Rules it overrides in page.css: .fear padding-bottom, .fear .txt
+   padding-bottom, .fear .line margin, .tags (now read by screen readers only), .host .photo (the cut-out and its back sheet go).
+   ===================================================================== */
+
+/* a photo print lying on the page */
+.shot { position: relative; background: #fff; padding: 7px; box-shadow: 0 1px 2px rgba(30, 18, 8, .3), 0 16px 26px -12px rgba(30, 18, 8, .5); }
+.shot img { display: block; width: 100%; height: auto; }
+
+/* 1 WALK-AWAY: the table, under the headline */
+.walk .shot { margin: 26px 0 30px; transform: rotate(-1.1deg); }
+
+/* A THE FEAR, NAMED: the seven tags are real paper now. The list stays in the page for screen readers; the picture's alt is empty. */
+.fear { padding-bottom: 60px; }
+.fear .tags { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fear .txt > h2, .fear .txt > .line { position: relative; z-index: 1; }
+.fear .line { margin-top: 10px; }
+.fear .tagwall { position: relative; margin: 16px -20px 4px; }
+.fear .tagwall img { display: block; width: 100%; height: auto; }
+/* the wall runs out into the section's ink at the top and bottom (and at the sides on desktop), so the picture has no edge */
+.fear .tagwall::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, var(--ink) 0, rgba(24, 21, 19, 0) 6%, rgba(24, 21, 19, 0) 94%, var(--ink) 100%); }
+
+/* 2 THE WARNINGS: six government papers on one red string, above "You've had the warnings." */
+.gov { margin: 0 0 54px; }
+.gov-h { font-size: 26px; font-weight: 900; letter-spacing: -.022em; line-height: 1.12; }
+.gov-strip { margin-top: 20px; overflow: hidden; background: #8c8372; }
+.gov-strip img { display: block; width: 100%; max-width: none; height: auto; }
+.gov-s { margin-top: 12px; font-size: 14.5px; font-weight: 600; color: var(--grey); }
+
+/* 4 DR. STELLA: her prints on the wall, with the Texas clipping. The name label stays. */
+.host .photo.shot { transform: rotate(-1deg); margin-bottom: 52px; }
+.host .photo.shot .name { bottom: -34px; }   /* hangs off the print's bottom border, so it covers none of the papers */
+
+@media (min-width: 600px) {
+  /* 600 to 1199: zoomed a little, so the six papers nearly span the window (the picture has spare wall at both sides) */
+  .gov-strip img { width: 120%; margin-left: -10%; }
+}
+@media (min-width: 900px) {
+  .walk .shot { margin: 40px 0 0; }
+  .fear { padding-bottom: 108px; } .fear .wrap { min-height: 600px; } .fear .txt { padding-bottom: 0; max-width: 520px; padding-top: 40px; }
+  .fear .line { margin-top: 36px; }
+  /* 900 to 1279: the tall picture (same file as the phone), in the room right of the headline. From 1280: the wide one. */
+  .fear .tagwall { position: absolute; right: 0; top: 50%; width: min(44vw - 56px, 480px); margin: 0; transform: translateY(-50%); }
+  .fear .tagwall::after { background: linear-gradient(to bottom, var(--ink) 0, rgba(24, 21, 19, 0) 6%, rgba(24, 21, 19, 0) 94%, var(--ink) 100%),
+    linear-gradient(to right, var(--ink) 0, rgba(24, 21, 19, 0) 5%, rgba(24, 21, 19, 0) 95%, var(--ink) 100%); }
+  .gov { margin-bottom: 88px; } .gov-h { font-size: 38px; } .gov-strip { margin-top: 28px; } .gov-s { font-size: 16px; margin-top: 16px; }
+}
+@media (min-width: 1200px) {
+  /* same rule as the hero: 1440 CSS px wide, centred, grows with the window from 1440 up */
+  .gov-strip img { width: max(100%, 1440px); margin-left: 50%; transform: translateX(-50%); }
+}
+@media (min-width: 1280px) {
+  .fear .tagwall { right: -100px; width: 730px; }
+  .fear .tagwall::after { background: linear-gradient(to bottom, var(--ink) 0, rgba(24, 21, 19, 0) 10%, rgba(24, 21, 19, 0) 90%, var(--ink) 100%),
+    linear-gradient(to right, var(--ink) 0, rgba(24, 21, 19, 0) 5%, rgba(24, 21, 19, 0) 95%, var(--ink) 100%); }
+}
