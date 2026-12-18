@@ -5,20 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dr. Stella's Readiness Score · Prepared, Not Scared 2027</title>
   <meta name="robots" content="noindex" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="/funnel/funnel.css" />
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/funnel/landing.css" />
+  <link rel="stylesheet" href="/funnel/after.css" />
   <script src="/funnel/config.js"></script>
   <script src="/funnel/head.js"></script>
 </head>
 <!-- Readiness Score v1.1 (rs_v1_pack20: the Prepare Pack's own statements). Every word is in /funnel/score-content.js (ours show in yellow with ?marks=1).
      Who she is: #r= (our pages + the confirmation email) or #e=<email>&n=<first name> (GHL campaign emails), else stored
-     on the device; if none, a name + email gate before the result. The result is words only: never a number. -->
-<body data-page="score">
-  <header class="topbar">
+     on the device; if none, a name + email gate before the result. The result is words only: never a number.
+     Look: Brand & Style, landing v2 look (ook_agents pns/work/brand/pages_after/). Only the stylesheet links, the body class and
+     the header changed; everything from the main block down is Funnel's markup, untouched. The look is all in after.css. -->
+<body data-page="score" class="after">
+  <header class="top">
     <div class="wrap">
-      <a class="wordmark" href="/">Prepared, Not Scared 2027</a>
+      <div>
+        <a class="wm" href="/">Prepared, Not Scared 2027</a>
+      </div>
     </div>
   </header>
 

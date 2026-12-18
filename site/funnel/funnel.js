@@ -94,9 +94,8 @@
   }
 
   // ---- Shared: video embeds, calendar links ----
-  // Player colour follows the page: Brand's red on pages in the new look (they load landing.css: /, /confirmed, /vip),
-  // the v1 green on /score and /live until those are restyled (Brand, Dec 18).
-  var PLAYER_COLOR = document.querySelector('link[href="/funnel/landing.css"]') ? 'D6281B' : '1f4d3a';
+  // Player colour: Brand's red. Every page with a player (/, /vip, /score) is in the new look (Brand, Dec 18).
+  var PLAYER_COLOR = 'D6281B';
   function wistia(box, id) {
     if (!box || !id) return;
     box.innerHTML = '<iframe src="https://fast.wistia.net/embed/iframe/' + encodeURIComponent(id) + '?playerColor=' + PLAYER_COLOR + '" title="Video" allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>';
