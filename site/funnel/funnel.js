@@ -202,16 +202,26 @@
 
     var countryKnown = !!tzCountry;
     var mode = 'both';
+    // The consent box(es) stay out of sight until the visitor starts typing a mobile number (Charles, Dec 18:
+    // too much text on the form). Once shown they stay shown. Pages without the gate attribute show them at once.
+    var gated = form.hasAttribute('data-optin-on-phone');
+    var phoneTyped = !gated;
     function setMode(next) {
       mode = next;
       ['sms', 'whatsapp'].forEach(function (ch) {
-        var show = mode === 'both' || mode === ch;
+        var show = phoneTyped && (mode === 'both' || mode === ch);
         boxes[ch].wrap.hidden = !show;
         if (!show) boxes[ch].input.checked = false; // never submit consent from a box the visitor can't see
       });
     }
     var modeFor = F.consentMode;
     setMode(modeFor(tzCountry));
+    if (gated && phoneEl) {
+      var reveal = function () { if (!phoneTyped && /\d/.test(phoneEl.value)) { phoneTyped = true; setMode(mode); } };
+      phoneEl.addEventListener('input', reveal);
+      phoneEl.addEventListener('change', reveal); // autofill
+      reveal(); // a value restored by the browser (back button)
+    }
 
     // Phone widget (flag + dial code), loaded after this file so a slow CDN never blocks registration.
     var iti = null;

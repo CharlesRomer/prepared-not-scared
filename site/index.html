@@ -74,7 +74,7 @@
           <h2>Save your free seat</h2>
             <!-- Registration form. Netlify Forms keeps a backup copy of every submission (form name "funnel-registration");
                  /funnel/funnel.js also sends it to the register function (GHL + Meta CAPI). -->
-            <form id="reg-form" name="funnel-registration" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="company" novalidate>
+            <form id="reg-form" name="funnel-registration" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="company" novalidate data-optin-on-phone>
               <input type="hidden" name="form-name" value="funnel-registration" />
               <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
 
@@ -88,15 +88,15 @@
               </div>
               <div class="field">
                 <label for="f-phone">Mobile number<span class="opt" data-phone-optional hidden> (optional)</span></label>
-                <input id="f-phone" name="phone_raw" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="f-phone-help" />
-                <p class="field-hint" id="f-phone-help">For reminders before each night, if you tick the box below.</p>
+                <input id="f-phone" name="phone_raw" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" />
               </div>
 
               <!-- ===== CONSENT WORDING: the ONE place to change it. =====
                    Each box's label text is what gets stored as proof of consent (funnel.js reads it from the page),
                    and data-consent-version on the same element is the version stored with it. To switch wording
                    (e.g. sms_v4), edit the label text AND the version on that element, nothing else.
-                   Live wording = sms_v3 / whatsapp_v2, identical to /sms. Unchecked by default, never required. -->
+                   Live wording = sms_v3 / whatsapp_v2, identical to /sms. Unchecked by default, never required.
+                   The box(es) appear once the visitor starts typing a mobile number (funnel.js), so the first look is short. -->
               <div class="optin" data-channel="sms" data-consent-version="sms_v3">
                 <input id="f-sms" type="checkbox" name="sms_consent" value="true" />
                 <label for="f-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
@@ -135,8 +135,8 @@
 
               <div class="form-error" role="alert" aria-live="polite"></div>
               <button type="submit" class="btn btn-block">Save my free seat</button>
-              <p class="reassure">Free. No card needed. We email you the link to watch.</p>
-              <p class="disclosure">By registering, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. We'll email you your access details and event reminders; you can unsubscribe at any time. Text and WhatsApp messages are sent only if you tick the box above. We never sell or share your mobile number or text-messaging consent with third parties for their marketing.</p>
+              <p class="reassure">Free. We email you the link to watch.</p>
+              <p class="disclosure">By registering, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
             </form>
             <script>
               // Early-submit guard: holds a tap that comes before /funnel/funnel.js is ready (funnel.js then sends it).
