@@ -19,7 +19,10 @@ const email = require('./lib/confirmation-email');
 
 const PNS_LOCATION_DEFAULT = 'TVXBIkNqrQ4ZS0UvnoKk';
 const CDR_LOCATION_DEFAULT = 'DFP2ZxMAUJBlGkoQlwyI';
-const ALLOWED_EVENTS = ['registration', 'vip_checkout_started'];
+const ALLOWED_EVENTS = ['registration', 'vip_checkout_started', 'score_completed'];
+// Readiness Score codes (site/funnel/score-data.js). Anything else is refused, so tags stay a known set.
+const SCORE_BANDS = ['just_starting', 'partway', 'well_on_way'];
+const SCORE_AREAS = ['plan', 'water', 'power', 'food', 'money', 'people'];
 const E164 = /^\+[1-9]\d{7,14}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CHAIN_BUDGET_MS = 8000;
@@ -51,6 +54,13 @@ function normalize(d) {
     internal: truthy(d.internal),
   };
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(k => { out[k] = str(d[k], 300); });
+  if (out.event === 'score_completed') {
+    out.score = {
+      version: str(d.score_version, 20), band: str(d.score_band, 20), start: str(d.score_start_area, 20),
+      areas: str(d.score_areas, 200), answers: str(d.score_answers, 2000), at: str(d.score_at, 40) || new Date().toISOString(),
+      home_type: str(d.home_type, 40), household_size: str(d.household_size, 20), dependents: str(d.dependents, 120), prep_budget: str(d.prep_budget, 20),
+    };
+  }
   // Messaging consent needs a usable number; otherwise it is recorded as not given.
   for (const ch of ['sms', 'whatsapp']) {
     const yes = truthy(d[ch + '_consent']) && !!phone;
@@ -95,6 +105,21 @@ async function pnsChain(r, env, deadline) {
       await api.addTags(c.id, ['pns2027-vip-checkout-started']);
       return 'ok';
     }
+    if (r.event === 'score_completed') {
+      // Readiness Score: email (+ first name) and the score fields only. No phone, no email, no Meta, no CDR.
+      const sc = r.score;
+      const ids = await safeFieldIds(api);
+      const contact = { email: r.email, customFields: ghl.customFields(ids, {
+        pns_score_version: sc.version, pns_score_band: sc.band, pns_score_start_area: sc.start, pns_score_areas: sc.areas,
+        pns_score_answers: sc.answers, pns_home_type: sc.home_type, pns_household_size: sc.household_size,
+        pns_dependents: sc.dependents, pns_prep_budget: sc.prep_budget, pns_score_at: sc.at,
+      }) };
+      if (r.first_name) contact.firstName = r.first_name;
+      const c = await api.upsert(contact);
+      await api.addTags(c.id, ['pns2027-score-done', 'pns2027-score-' + sc.band.replace(/_/g, '-'), 'pns2027-start-' + sc.start]
+        .concat(r.internal ? ['pns2027-internal'] : []));
+      return 'ok';
+    }
     const ids = await safeFieldIds(api);
     const values = Object.assign(consentValues(r), {
       pns_phone_raw: r.phone ? '' : r.phone_raw, pns_phone_country: r.phone_country,
@@ -134,7 +159,7 @@ async function pnsChain(r, env, deadline) {
     const last = recentEmails.get(r.email);
     if (env.SEND_CONFIRMATION_EMAIL === '1' && !c.tags.includes('pns2027-confirmation-sent') && !(last && Date.now() - last < 10 * 60e3)) {
       recentEmails.set(r.email, Date.now());
-      jobs.push(api.sendEmail(c.id, email.render({ first_name: r.first_name }))
+      jobs.push(api.sendEmail(c.id, email.render({ first_name: r.first_name, email: r.email }))
         .then(() => api.addTags(c.id, ['pns2027-confirmation-sent']))
         .catch(e => { recentEmails.delete(r.email); throw e; }));
     }
@@ -181,6 +206,7 @@ exports.handler = async function (event) {
   if (!ALLOWED_EVENTS.includes(r.event)) return json(400, { ok: false, error: 'event' });
   if (!EMAIL_RE.test(r.email)) return json(400, { ok: false, error: 'email' });
   if (r.event === 'registration' && !r.first_name) return json(400, { ok: false, error: 'name' });
+  if (r.event === 'score_completed' && (!SCORE_BANDS.includes(r.score.band) || !SCORE_AREAS.includes(r.score.start))) return json(400, { ok: false, error: 'score' });
 
   const env = process.env;
   const deadline = Date.now() + CHAIN_BUDGET_MS;

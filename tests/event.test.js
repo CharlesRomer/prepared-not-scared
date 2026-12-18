@@ -57,6 +57,18 @@ test('confirmation email: greeting, slots, plain text, footer', () => {
   assert.match(a.html, /PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203/);
   assert.match(email.render({}).text, /^Hi Family,/);
   assert.match(email.render({ first_name: '<b>x</b>' }).html, /Hi &lt;b&gt;x&lt;\/b&gt;,/);
+  // Step 2 = the Readiness Score with her own #r= link; the names step follows as "one thing to do tonight"
+  const b = email.render({ first_name: 'Angela', email: 'Angela@Example.com' });
+  assert.match(b.text, /2\. Take your Readiness Score\. It shows where your house stands today\.\nhttps:\/\/preparednotscared\.org\/score#r=/);
+  const link = b.text.match(/https:\/\/preparednotscared\.org\/score#r=([A-Za-z0-9_-]+)/);
+  assert.deepEqual(JSON.parse(Buffer.from(link[1], 'base64url').toString('utf8')), { first_name: 'Angela', email: 'angela@example.com' });
+  assert.ok(b.html.includes('href="https://preparednotscared.org/score#r=' + link[1] + '"'));
+  assert.match(b.text, /One thing to do tonight: write down every person/);
+  assert.ok(b.text.indexOf('Take your Readiness Score') < b.text.indexOf('One thing to do tonight'));
+  assert.equal(email.render({}).text.match(/https:\/\/preparednotscared\.org\/score\S*/)[0], 'https://preparednotscared.org/score');
+  // Accented names survive the round trip
+  const n = email.scoreLink('Adébáyọ̀', 'a@b.co').split('#r=')[1];
+  assert.equal(JSON.parse(Buffer.from(n, 'base64url').toString('utf8')).first_name, 'Adébáyọ̀');
   // No health words anywhere in the email
   assert.ok(!/covid|vaccin|ivermectin|supplement|cure|detox|immune|health/i.test(a.text));
 });

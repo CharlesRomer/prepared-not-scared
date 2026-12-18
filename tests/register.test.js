@@ -300,3 +300,55 @@ test('ad attribution: a repeat sign-up (already tagged) never overwrites pns_fir
   const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
   assert.ok(up.body.customFields.some(x => x.id === 'f_utm_content' && x.field_value === 'ad_999'), 'latest ad still updated');
 });
+
+// ---- Readiness Score (event score_completed) ----
+const score = (over = {}) => Object.assign({
+  event: 'score_completed', email: 'Score@Example.com', first_name: '', score_version: 'rs_v1', score_band: 'partway',
+  score_start_area: 'water', score_areas: 'plan:good;water:start;power:next;food:next;money:good;people:good',
+  score_answers: 'p1=house;p2=3_4;p3=children,pets;p4=100_500;plan1=3;water1=0', home_type: 'house', household_size: '3_4',
+  dependents: 'children,pets', prep_budget: '100_500', score_at: '2026-12-18T10:00:00.000Z', internal: false,
+}, over);
+
+test('score: PNS upsert with score fields + tags only; no email, no Meta, no CDR, no first-ad write; name optional', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1', META_DATASET_ID: 'd', META_CAPI_TOKEN: 't', CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr' });
+  const r = await post(handler, score());
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body, { ok: true, ghl: 'ok', meta: 'skipped', cdr: 'skipped' });
+  const ups = f.calls.filter(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(ups.length, 1, 'PNS only');
+  assert.equal(ups[0].headers.Authorization, 'Bearer tok');
+  assert.equal(ups[0].body.email, 'score@example.com');
+  assert.equal(ups[0].body.phone, undefined);
+  assert.equal(ups[0].body.firstName, undefined, 'no name sent -> none written');
+  const cf = Object.fromEntries(ups[0].body.customFields.map(x => [x.id, x.field_value]));
+  assert.equal(cf.f_band, 'partway');
+  assert.equal(cf.f_answers, 'p1=house;p2=3_4;p3=children,pets;p4=100_500;plan1=3;water1=0');
+  assert.equal(cf.f_home, 'house');
+  assert.equal(cf.f_utm, undefined, 'no registration fields');
+  const tags = f.calls.filter(c => /\/tags$/.test(c.url)).map(c => c.body.tags);
+  assert.deepEqual(tags, [['pns2027-score-done', 'pns2027-score-partway', 'pns2027-start-water']]);
+  assert.equal(f.calls.filter(c => c.url.endsWith('/conversations/messages')).length, 0, 'no email');
+  assert.equal(f.calls.filter(c => /graph\.facebook\.com/.test(c.url)).length, 0, 'no CAPI');
+  assert.equal(f.calls.filter(c => c.method === 'PUT').length, 0, 'no pns_first_* write');
+});
+
+test('score: first name written when given; band tag uses hyphens; internal tag', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, score({ first_name: 'Angela', score_band: 'well_on_way', score_start_area: 'people', internal: true }));
+  assert.equal(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.firstName, 'Angela');
+  assert.deepEqual(f.calls.find(c => /\/tags$/.test(c.url)).body.tags, ['pns2027-score-done', 'pns2027-score-well-on-way', 'pns2027-start-people', 'pns2027-internal']);
+});
+
+test('score: unknown band or area -> 400; bad email -> 400; honeypot -> 200 and nothing sent; no env -> skipped', async () => {
+  let f = fresh({ GHL_PIT_PNS: 'tok' });
+  assert.equal((await post(handler, score({ score_band: 'hacker' }))).statusCode, 400);
+  assert.equal((await post(handler, score({ score_start_area: 'faith' }))).statusCode, 400);
+  assert.equal((await post(handler, score({ email: 'nope' }))).statusCode, 400);
+  const hp = await post(handler, score({ company: 'bot' }));
+  assert.deepEqual(hp.body, { ok: true });
+  assert.equal(f.calls.length, 0);
+  f = fresh();
+  const r = await post(handler, score());
+  assert.deepEqual(r.body, { ok: true, ghl: 'skipped', meta: 'skipped', cdr: 'skipped' });
+  assert.equal(f.calls.length, 0);
+});

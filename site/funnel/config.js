@@ -38,9 +38,10 @@ window.PNS_CONFIG = {
   regVslWistiaId: '',
   vipVslWistiaId: '',
 
-  // Readiness Score (built in-house, v1.1). Blank = the step is hidden on the thank-you page.
-  scoreUrl: '',
-  scoreMinutes: 5,
+  // Readiness Score (built in-house, v1.1: /score, words in /funnel/score-data.js). Blank = the thank-you page
+  // shows the "we're sending it to your email" version of step 2 instead of the button.
+  scoreUrl: '/score',
+  scoreMinutes: 3,       // honest estimate: reading every question at ~200 wpm + ~2 s per tap (see the PR)
 
   supportEmail: 'support@preparednotscared.org',
 

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dr. Stella's Readiness Score · Prepared, Not Scared 2027</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="/funnel/funnel.css" />
+  <script src="/funnel/config.js"></script>
+  <script src="/funnel/head.js"></script>
+</head>
+<!-- Readiness Score v1.1 (rs_v1). Every word is in /funnel/score-data.js (drafts show in yellow with ?marks=1).
+     Who she is: #r= (our pages + the confirmation email) or #e=<email>&n=<first name> (GHL campaign emails), else stored
+     on the device; if none, a name + email gate before the result. The result is words only: never a number. -->
+<body data-page="score">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="wordmark" href="/">Prepared, Not Scared 2027</a>
+    </div>
+  </header>
+
+  <main class="score">
+    <div class="wrap sc-wrap" id="score-app">
+      <div class="sc-progress" aria-hidden="true" hidden><span></span></div>
+
+      <section id="sc-intro">
+        <h1 data-sc="title">Dr. Stella's Readiness Score</h1>
+        <div class="sc-lines" data-sc="lines"></div>
+        <p class="sc-time" data-sc="time"></p>
+        <button type="button" class="btn btn-block" data-sc="start">Start</button>
+        <noscript><p>Please turn on JavaScript to take the Readiness Score.</p></noscript>
+      </section>
+
+      <section id="sc-q" hidden>
+        <p class="sc-backrow"><a href="#" class="sc-back">Back</a></p>
+        <h1 class="sc-qtext" tabindex="-1"></h1>
+        <div class="sc-opts" role="group"></div>
+        <button type="button" class="btn btn-block sc-next" hidden disabled>Next</button>
+      </section>
+
+      <section id="sc-gate" hidden>
+        <p class="sc-backrow"><a href="#" class="sc-back">Back</a></p>
+        <h1 data-sc="gate-title"></h1>
+        <p class="sub" data-sc="gate-line"></p>
+        <form id="sc-gate-form" novalidate>
+          <div class="field">
+            <label for="sc-first" data-sc="gate-first">First name</label>
+            <input id="sc-first" name="first_name" type="text" autocomplete="given-name" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="sc-email" data-sc="gate-email">Email</label>
+            <input id="sc-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" />
+          </div>
+          <div class="form-error" role="alert" aria-live="polite"></div>
+          <button type="submit" class="btn btn-block" data-sc="gate-button">See my result</button>
+          <p class="field-hint" data-sc="gate-note"></p>
+        </form>
+      </section>
+
+      <section id="sc-result" hidden aria-live="polite"></section>
+    </div>
+
+    <!-- Netlify Forms detection: backup copy of every completed score (funnel.js posts it). Never shown. -->
+    <form name="readiness-score" data-netlify="true" netlify-honeypot="company" hidden>
+      <input type="hidden" name="form-name" value="readiness-score" />
+      <input name="company" /><input name="event" /><input name="email" /><input name="first_name" />
+      <input name="score_version" /><input name="score_band" /><input name="score_start_area" /><input name="score_areas" />
+      <input name="score_answers" /><input name="home_type" /><input name="household_size" /><input name="dependents" />
+      <input name="prep_budget" /><input name="score_at" /><input name="internal" />
+    </form>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
+      <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
+      <p>Prepared, Not Scared 2027 is a free online event about getting your household ready for an emergency. It makes no predictions about what will happen in 2027.</p>
+      <p class="biz-line">We run free live online events and paid educational programs on household preparedness.</p>
+      <p>Educational content only. Not medical, legal or financial advice.</p>
+      <p>This site is not part of Facebook or Meta Platforms, Inc.</p>
+    </div>
+  </footer>
+
+  <script src="/funnel/calendar.js"></script>
+  <script src="/funnel/score-data.js"></script>
+  <script src="/funnel/score-core.js"></script>
+  <script src="/funnel/funnel.js"></script>
+</body>
+</html>

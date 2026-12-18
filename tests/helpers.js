@@ -31,6 +31,9 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       { id: prefix + 'f_utm_content', fieldKey: 'contact.pns_utm_content' },
       { id: prefix + 'f_first_content', fieldKey: 'contact.pns_first_utm_content' },
       { id: prefix + 'f_first_at', fieldKey: 'contact.pns_first_registered_at' },
+      { id: prefix + 'f_band', fieldKey: 'contact.pns_score_band' },
+      { id: prefix + 'f_answers', fieldKey: 'contact.pns_score_answers' },
+      { id: prefix + 'f_home', fieldKey: 'contact.pns_home_type' },
     ] } })],
     [['POST', /\/contacts\/upsert$/], ({ body }) => (upsertStatus === 200
       ? { json: { new: isNew, contact: { id: prefix + 'c1', tags: existingTags, locationId: body.locationId } } }

@@ -53,15 +53,43 @@
     try { sessionStorage.setItem('pns_reg', v); } catch (e) {}
     try { localStorage.setItem('pns_reg', v); } catch (e) {}
   }
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // "#e=<email>&n=<first name>" (GHL campaign emails, which can't build base64). Values are URL-decoded; a literal
+  // "+" is kept (GHL doesn't encode merge fields, and plus-addressed emails must survive).
+  function hashParams() {
+    var out = {};
+    location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) { try { out[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { out[kv.slice(0, i)] = kv.slice(i + 1); } }
+    });
+    return out;
+  }
+  // Who this is: #r=<base64url JSON> (our pages, the confirmation email), then #e=&n= (GHL campaign emails),
+  // then sessionStorage, then localStorage (45 days). A link always wins over what's stored on the device.
   function readReg() {
     var r = {};
     var m = location.hash.match(/(?:^#|&)r=([A-Za-z0-9_-]+)/);
+    var hp = hashParams();
+    var fromLink = !!m || hp.e != null;
     if (m) { try { r = JSON.parse(unb64url(m[1])); } catch (e) { r = {}; } }
-    if (!r.email) { try { r = JSON.parse(sessionStorage.getItem('pns_reg') || '{}'); } catch (e) { r = {}; } }
-    if (!r.email) { try { var l = JSON.parse(localStorage.getItem('pns_reg') || '{}'); if (l.at && Date.now() - l.at < 45 * 864e5) r = l; } catch (e) {} }
+    if (!r.email && hp.e != null) {
+      var em = clean(hp.e).toLowerCase();
+      var nm = clean(hp.n);
+      if (/[{}]/.test(nm)) nm = ''; // the merge failed ("{{contact.first_name}}"): treat as no name
+      if (EMAIL_RE.test(em)) r = { first_name: nm, email: em };
+    }
+    var stored = {};
+    try { stored = JSON.parse(sessionStorage.getItem('pns_reg') || '{}'); } catch (e) { stored = {}; }
+    if (!stored.email) { try { var l = JSON.parse(localStorage.getItem('pns_reg') || '{}'); if (l.at && Date.now() - l.at < 45 * 864e5) stored = l; } catch (e) {} }
+    if (!r.email) r = stored;
+    else if (stored.email && clean(stored.email).toLowerCase() === clean(r.email).toLowerCase()) {
+      // Same person: keep what the device already knew (texts opt-in, name if the link had none, first-seen time)
+      r = { first_name: r.first_name || stored.first_name, email: r.email, sms: r.sms === true || stored.sms === true, at: stored.at || r.at };
+    }
     r = { first_name: clean(r.first_name), email: clean(r.email).toLowerCase(), sms: r.sms === true, at: r.at || Date.now() };
+    if (!EMAIL_RE.test(r.email)) r.email = '';
     if (r.email) saveReg(r);
-    if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } // strip the fragment
+    if (fromLink) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } // strip the fragment
     return r;
   }
 
@@ -81,6 +109,7 @@
   else if (page === 'confirmed') initConfirmed();
   else if (page === 'live') initLive();
   else if (page === 'vip') initVip();
+  else if (page === 'score') initScore();
 
   // =====================================================================
   // Registration page
@@ -325,13 +354,10 @@
     $$('[data-score="live"]').forEach(function (el) { el.hidden = !live; });
     var scoreBtn = $('#score-btn');
     if (live && scoreBtn) {
-      scoreBtn.addEventListener('click', function () {
-        // Built at click time; personal details go in the #fragment, never the query string
-        var f = new URLSearchParams({ email: reg.email || '', first_name: reg.first_name || '' });
-        scoreBtn.href = C.scoreUrl + '#' + f.toString();
-      });
-      scoreBtn.href = C.scoreUrl;
+      // Who she is travels in the #fragment (never the query string), so /score doesn't ask again
+      scoreBtn.href = C.scoreUrl + (reg.email ? '#r=' + b64url(JSON.stringify({ first_name: reg.first_name, email: reg.email, sms: reg.sms })) : '');
     }
+    $$('[data-fill="score-minutes"]').forEach(function (el) { el.textContent = C.scoreMinutes; });
 
     // SMS line only for people who ticked the SMS box
     $$('[data-sms-line]').forEach(function (el) { el.hidden = !reg.sms; });
@@ -419,5 +445,187 @@
         a.textContent = C.liveBuyLabel || a.textContent;
       }
     }
+  }
+  // =====================================================================
+  // Readiness Score (/score). Every word comes from /funnel/score-data.js; scoring from /funnel/score-core.js.
+  // One question per screen, tap = next. The result is shown in WORDS only (never a number).
+  // =====================================================================
+  function initScore() {
+    var D = window.PNS_SCORE_DATA, S = window.PNSScore;
+    var app = $('#score-app');
+    if (!D || !S || !app) return;
+    var reg = readReg();
+    var steps = D.profile.map(function (q) { return { kind: 'profile', q: q }; })
+      .concat(D.questions.map(function (q) { return { kind: 'scored', q: q }; }));
+    var i = -1, profile = {}, answers = {}, busy = false;
+    var sec = { intro: $('#sc-intro', app), q: $('#sc-q', app), gate: $('#sc-gate', app), result: $('#sc-result', app) };
+    var bar = $('.sc-progress span', app);
+
+    function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    // A string, or {text, draft}: drafts are wrapped so ?marks=1 shows them in yellow.
+    function txt(x, draft) {
+      var t = typeof x === 'string' ? x : x.text;
+      return (draft || (x && x.draft)) ? '<span class="ph-copy">' + esc(t) + '</span>' : esc(t);
+    }
+    function put(el, x, draft) { if (el) el.innerHTML = txt(x, draft); }
+    function show(name) {
+      Object.keys(sec).forEach(function (k) { sec[k].hidden = k !== name; });
+      $('.sc-progress', app).hidden = name !== 'q';
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+    function isDraftQ(q) { return !!q.draft || /trim|ours/.test(q.src || ''); }
+
+    // ---- Intro ----
+    put($('[data-sc="title"]', sec.intro), D.intro.title);
+    $('[data-sc="lines"]', sec.intro).innerHTML = D.intro.lines.map(function (l) { return '<p>' + txt(l) + '</p>'; }).join('');
+    put($('[data-sc="time"]', sec.intro), D.intro.time);
+    var startBtn = $('[data-sc="start"]', sec.intro);
+    put(startBtn, D.intro.start);
+    startBtn.addEventListener('click', function () { i = 0; renderStep(); });
+    put($('.sc-back', sec.q), D.back);
+    put($('.sc-back', sec.gate), D.back);
+
+    // ---- Questions ----
+    function renderStep() {
+      var st = steps[i], q = st.q;
+      busy = false;
+      bar.style.width = Math.round(100 * i / steps.length) + '%';
+      var qText = $('.sc-qtext', sec.q);
+      put(qText, q.text, st.kind === 'profile' ? q.draft : isDraftQ(q));
+      var opts = $('.sc-opts', sec.q);
+      var nextBtn = $('.sc-next', sec.q);
+      var list = st.kind === 'profile' ? q.options.map(function (o) { return { val: o.code, label: o.label, exclusive: o.exclusive }; })
+        : D.scale.map(function (o) { return { val: o.v, label: o.label }; });
+      var current = st.kind === 'profile' ? profile[q.code] : answers[q.code];
+      opts.innerHTML = list.map(function (o) {
+        var on = q.multi ? (current || []).indexOf(o.val) !== -1 : current === o.val;
+        return '<button type="button" class="sc-opt" aria-pressed="' + (on ? 'true' : 'false') + '" data-val="' + esc(o.val) + '"' + (o.exclusive ? ' data-exclusive="1"' : '') + '>' + txt(o.label, st.kind === 'profile' && q.draft) + '</button>';
+      }).join('');
+      nextBtn.hidden = !q.multi;
+      if (q.multi) { put(nextBtn, q.next || 'Next'); nextBtn.disabled = !(current && current.length); }
+      $$('.sc-opt', opts).forEach(function (b, n) {
+        b.addEventListener('click', function () {
+          if (busy) return;
+          var val = list[n].val;
+          if (q.multi) {
+            var sel = (profile[q.code] || []).slice();
+            var at = sel.indexOf(val);
+            if (at !== -1) sel.splice(at, 1);
+            else if (list[n].exclusive) sel = [val];
+            else { sel = sel.filter(function (v) { return !list.some(function (o) { return o.exclusive && o.val === v; }); }); sel.push(val); }
+            profile[q.code] = sel;
+            $$('.sc-opt', opts).forEach(function (x, k) { x.setAttribute('aria-pressed', sel.indexOf(list[k].val) !== -1 ? 'true' : 'false'); });
+            nextBtn.disabled = !sel.length;
+            return;
+          }
+          busy = true;
+          if (st.kind === 'profile') profile[q.code] = val; else answers[q.code] = val;
+          $$('.sc-opt', opts).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          setTimeout(advance, 150);
+        });
+      });
+      show('q');
+      try { qText.focus({ preventScroll: true }); } catch (e) {}
+    }
+    $('.sc-next', sec.q).addEventListener('click', function () { if ((profile[steps[i].q.code] || []).length) advance(); });
+    function advance() {
+      i++;
+      if (i < steps.length) return renderStep();
+      if (reg.email) return finish();
+      renderGate();
+    }
+    $('.sc-back', sec.q).addEventListener('click', function (e) {
+      e.preventDefault();
+      if (i <= 0) { i = -1; show('intro'); return; }
+      i--; renderStep();
+    });
+
+    // ---- Gate (only when we don't know who this is) ----
+    function renderGate() {
+      put($('[data-sc="gate-title"]', sec.gate), D.gate.title);
+      put($('[data-sc="gate-line"]', sec.gate), D.gate.line);
+      put($('[data-sc="gate-first"]', sec.gate), D.gate.firstName);
+      put($('[data-sc="gate-email"]', sec.gate), D.gate.email);
+      put($('[data-sc="gate-button"]', sec.gate), D.gate.button);
+      put($('[data-sc="gate-note"]', sec.gate), D.gate.note);
+      show('gate');
+    }
+    $('.sc-back', sec.gate).addEventListener('click', function (e) { e.preventDefault(); i = steps.length - 1; renderStep(); });
+    var gateForm = $('#sc-gate-form', sec.gate);
+    gateForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('.form-error', gateForm);
+      var first = clean(gateForm.first_name.value), email = clean(gateForm.email.value).toLowerCase();
+      err.textContent = '';
+      if (!first) { err.textContent = D.gate.errName; gateForm.first_name.focus(); return; }
+      if (!EMAIL_RE.test(email)) { err.textContent = D.gate.errEmail; gateForm.email.focus(); return; }
+      reg = { first_name: first, email: email, sms: false, at: Date.now() };
+      saveReg(reg);
+      finish();
+    });
+
+    // ---- Save + result ----
+    function finish() {
+      var res = S.compute(answers, D);
+      save(res);
+      renderResult(res);
+    }
+    function save(res) {
+      var data = {
+        event: 'score_completed', email: reg.email, first_name: reg.first_name || '',
+        score_version: D.version, score_band: res.band, score_start_area: res.start, score_areas: res.areas,
+        score_answers: S.answerString(profile, answers, D), score_at: new Date().toISOString(),
+        internal: !!window.PNS_INTERNAL, company: '',
+      };
+      D.profile.forEach(function (p) { var v = profile[p.code]; data[p.field] = Array.isArray(v) ? v.join(',') : (v || ''); });
+      try {
+        fetch('/.netlify/functions/register', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(function () {});
+      } catch (e) {}
+      // Netlify Forms backup copy (form "readiness-score")
+      var nf = new URLSearchParams();
+      nf.set('form-name', 'readiness-score');
+      Object.keys(data).forEach(function (k) { nf.set(k, data[k] === true ? 'true' : data[k] === false ? 'false' : String(data[k])); });
+      try { fetch('/', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: nf.toString() }).catch(function () {}); } catch (e) {}
+      if (window.fbq && !window.PNS_INTERNAL) { try { window.fbq('trackCustom', 'ReadinessScoreCompleted', { band: res.band }); } catch (e) {} }
+    }
+    function areaOf(code) { return D.areas.filter(function (a) { return a.code === code; })[0]; }
+    function nightDate(n) {
+      try { return new Date(C.sessions[n - 1]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' }).replace(',', ''); } catch (e) { return ''; }
+    }
+    function renderResult(res) {
+      var band = D.bands.filter(function (b) { return b.code === res.band; })[0];
+      var start = areaOf(res.start);
+      var R = D.result;
+      var h = '';
+      h += '<h1 class="sc-band-h" tabindex="-1">' + txt(R.heading) + ' <span class="k">' + esc(band.name) + '</span></h1>';
+      h += '<p class="sub">' + txt(band.message, band.draft) + '</p>';
+      h += '<div class="step sc-start"><h2>' + txt(R.startHere) + ' ' + txt(start.name, start.draft) + '</h2>';
+      if (res.gaps.length) {
+        h += '<ul class="sc-todo">' + res.gaps.map(function (c) {
+          var q = D.questions.filter(function (x) { return x.code === c; })[0];
+          return '<li>' + txt(q.todo, true) + '</li>';
+        }).join('') + '</ul>';
+      } else h += '<p>' + txt(R.noGaps) + '</p>';
+      var nl = (typeof R.nightLine === 'string' ? R.nightLine : R.nightLine.text)
+        .replace('{n}', start.night).replace('{title}', C.nightTitles[start.night - 1]).replace('{date}', nightDate(start.night));
+      h += '<p class="sc-night">' + txt({ text: nl, draft: R.nightLine.draft }) + '</p></div>';
+      if (res.next.length) h += '<h3>' + txt(R.next) + '</h3><ul class="sc-areas">' + res.next.map(function (c) { var a = areaOf(c); return '<li>' + txt(a.name, a.draft) + '</li>'; }).join('') + '</ul>';
+      if (res.good.length) h += '<h3>' + txt(R.good) + '</h3><ul class="sc-areas">' + res.good.map(function (c) { var a = areaOf(c); return '<li>' + txt(a.name, a.draft) + '</li>'; }).join('') + '</ul>';
+      h += '<div class="sc-cal"><h2>' + txt(R.calendarTitle) + '</h2>'
+        + '<a class="btn btn-block" data-cal="google" href="#">' + txt(R.calendarButton) + '</a>'
+        + '<p class="cal-alt"><a data-cal="ics" href="/prepared-not-scared-2027.ics">' + txt(R.calendarAlt) + '</a></p></div>';
+      h += '<p class="sc-bring">' + txt(R.bring) + '</p>';
+      h += '<p class="sc-retake"><a href="#" data-sc="retake">' + txt(R.retake) + '</a></p>';
+      sec.result.innerHTML = h;
+      fillCalendar(sec.result, false);
+      $('[data-sc="retake"]', sec.result).addEventListener('click', function (e) {
+        e.preventDefault();
+        profile = {}; answers = {}; i = -1; show('intro');
+      });
+      show('result');
+      try { $('.sc-band-h', sec.result).focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    show('intro');
   }
 })();

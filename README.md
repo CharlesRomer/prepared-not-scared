@@ -54,6 +54,13 @@ Tests: `node --test tests/*.test.js` (mocked fetch; no network).
 - The sign-up sends those values to GHL: `pns_utm_*` = the latest sign-up's ad; `pns_first_utm_*` + `pns_first_registered_at` = the contact's FIRST sign-up's ad, written once and never overwritten. `utm_content` is the ad (Viktor sets `{{ad.name}}` / `{{ad.id}}`).
 - Checkout links (VIP `vipCheckoutUrl`, the `/live` buy button `liveBuyUrl`, later the Prepare Pack) get `?email=` plus the same UTMs. Whop may not keep UTMs from a hosted link, so the dependable join is **purchase email → GHL contact → `pns_first_utm_content`**. When Whop is live: create checkouts through Whop's API with `metadata` (email + utm_content) and add a Whop `payment.succeeded` webhook → GHL purchase tag + server-side Meta Purchase.
 
+### Readiness Score (`/score`, v1.1, `rs_v1`)
+- Built from Dr. Stella's own 30-question assessment: 4 profile questions (home, household size, who depends on you, 3-month budget), then 15 scored questions in 6 areas (first 72 hours, water, power, food, money, people), her 5-point scale.
+- Result in WORDS only: "Just starting" (< 40%), "Partway there" (< 75%), "Well on your way". Plus "Start here" (lowest area, its gaps, the night that covers it), "Next", "In good shape". Never a number.
+- Every word is in `site/funnel/score-data.js` (drafts show in yellow with `?marks=1`); scoring is in `site/funnel/score-core.js` (unit-tested).
+- Who she is: `#r=` (thank-you button, confirmation email), `#e=<email>&n=<first name>` (GHL campaign emails), or stored on the device; otherwise a name + email gate before the result. The fragment is stripped at once.
+- Saved via the register function (`event: score_completed`) → GHL `pns_score_*`, `pns_home_type`, `pns_household_size`, `pns_dependents`, `pns_prep_budget` + tags `pns2027-score-done`, `pns2027-score-<band>`, `pns2027-start-<area>`; Netlify Forms backup `readiness-score`. No email, no Meta CAPI, no CDR. Pixel: `trackCustom ReadinessScoreCompleted {band}`.
+
 ## Other pages (A2P / legal)
 | URL | File | Purpose |
 |---|---|---|

@@ -23,7 +23,10 @@ function paragraphs(greeting) {
     ['This is your link to watch. Keep this email:', '{live_link}'],
     ['Now do two things.'],
     ['1. Put all four nights on your calendar.', 'Google Calendar: {google_calendar_link}', 'Apple or Outlook: {ics_link}'],
-    ['2. Tonight, write down every person who would come to your house if something crazy happens. Just the names. Bring that list to night one.'],
+    // Step 2 = the Readiness Score (Copy's note in 03 §1, for when the score is live). The names step moves under it.
+    ['2. Take your Readiness Score. It shows where your house stands today.', '{readiness_score_link}'],
+    // DRAFT wording (ours): Copy's note says "move the names step under it as 'one thing to do tonight'".
+    ['One thing to do tonight: write down every person who would come to your house if something crazy happens. Just the names. Bring that list to night one.'],
     ['Every night has a workbook. I give you the password to open it at the end of that night. So come, and stay with me to the end.'],
     ["I'll see you Tuesday the 19th."],
     ['God bless,', 'Dr. Stella'],
@@ -32,10 +35,18 @@ function paragraphs(greeting) {
 }
 const FOOTER = 'You are getting this email because you signed up for Prepared, Not Scared 2027 at preparednotscared.org. Presented by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.';
 
-function render({ first_name } = {}) {
+// Her own link to the Readiness Score: who she is rides in the #fragment (base64url JSON, the same #r= handoff the
+// pages use), so /score doesn't ask for her email again. The fragment never reaches a server.
+function scoreLink(first, email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) return EVENT.siteUrl + '/score';
+  return EVENT.siteUrl + '/score#r=' + Buffer.from(JSON.stringify({ first_name: first, email: e })).toString('base64url');
+}
+
+function render({ first_name, email } = {}) {
   const first = String(first_name || '').trim();
   const greeting = first ? `Hi ${first},` : 'Hi Family,';
-  const slots = { live_link: EVENT.liveUrl, google_calendar_link: EVENT.googleCalendarLink, ics_link: EVENT.icsLink };
+  const slots = { live_link: EVENT.liveUrl, google_calendar_link: EVENT.googleCalendarLink, ics_link: EVENT.icsLink, readiness_score_link: scoreLink(first, email) };
   const unsubscribe = `mailto:${EVENT.supportEmail}?subject=Unsubscribe`;
   const paras = paragraphs(greeting);
 
@@ -60,4 +71,4 @@ function render({ first_name } = {}) {
   return { from: FROM, subject: SUBJECT, preheader: PREHEADER, html, text };
 }
 
-module.exports = { render, SUBJECT, PREHEADER, FROM };
+module.exports = { render, scoreLink, SUBJECT, PREHEADER, FROM };
