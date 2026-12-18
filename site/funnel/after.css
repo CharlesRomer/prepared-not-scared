@@ -79,6 +79,7 @@
 
 .a-top.vip-top { padding: 52px 0 0; }
 .a-top.vip-top h1 { font-size: 38px; max-width: 14em; }
+.a-top.vip-top h1 .l2 { display: inline-block; }   /* "Your free seat is saved." keeps together and starts its own line */
 .vip-offer-sec { background: #0b0a09; color: #fff; padding: 34px 0 74px; }
 .after .hero-grid { display: grid; gap: 28px; }
 .after .vip-lead { font-size: 22px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 12px; }
