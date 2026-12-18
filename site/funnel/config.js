@@ -36,6 +36,9 @@ window.PNS_CONFIG = {
 
   // Wistia media IDs. Blank = a neutral "video coming" box.
   regVslWistiaId: '',
+  // While regVslWistiaId is blank: true = her photo + the red play square + "Video coming" (fine for previews);
+  // false = her photo only. MUST be false (or the ID set) the day ads start (Copy + Brand, Dec 18).
+  regVslComingSoon: true,
   vipVslWistiaId: '',
 
   // Readiness Score (built in-house, v1.1: /score, words in /funnel/score-content.js). Blank = the thank-you page

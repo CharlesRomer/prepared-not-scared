@@ -116,6 +116,7 @@
   // =====================================================================
   function initRegister() {
     wistia($('#reg-vsl'), C.regVslWistiaId);
+    if (!C.regVslWistiaId && C.regVslComingSoon === false) $$('#reg-vsl .play, #reg-vsl .soon').forEach(function (el) { el.remove(); });
     if (C.showOfferFaq) $$('[data-offer-faq]').forEach(function (el) { el.hidden = false; });
 
     // "Save my free seat" buttons: focus Full name INSIDE the tap (iPhone Safari and the Facebook/Instagram in-app
