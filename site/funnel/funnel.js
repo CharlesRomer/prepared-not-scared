@@ -94,9 +94,12 @@
   }
 
   // ---- Shared: video embeds, calendar links ----
+  // Player colour follows the page: Brand's red on pages in the new look (they load landing.css: /, /confirmed, /vip),
+  // the v1 green on /score and /live until those are restyled (Brand, Dec 18).
+  var PLAYER_COLOR = document.querySelector('link[href="/funnel/landing.css"]') ? 'D6281B' : '1f4d3a';
   function wistia(box, id) {
     if (!box || !id) return;
-    box.innerHTML = '<iframe src="https://fast.wistia.net/embed/iframe/' + encodeURIComponent(id) + '?playerColor=1f4d3a" title="Video" allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>';
+    box.innerHTML = '<iframe src="https://fast.wistia.net/embed/iframe/' + encodeURIComponent(id) + '?playerColor=' + PLAYER_COLOR + '" title="Video" allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>';
   }
   function fillCalendar(root, vip) {
     if (!cal) return;

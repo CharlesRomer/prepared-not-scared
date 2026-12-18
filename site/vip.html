@@ -5,29 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Your free seat is saved · Prepared, Not Scared 2027</title>
   <meta name="robots" content="noindex" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="/funnel/funnel.css" />
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/funnel/landing.css" />
+  <link rel="stylesheet" href="/funnel/after.css" />
   <script src="/funnel/config.js"></script>
   <script src="/funnel/head.js"></script>
 </head>
 <!-- $47 VIP offer, shown right after sign-up ONLY when PNS_CONFIG.vipLive is true (until then sign-ups go to /confirmed).
      Copy: Copy & Scripts VIP page copy v1.0 (ook_agents pns/work/copy/funnel/04_vip_page.md), word for word. Not approved yet.
-     No menu (Copy §1). Upsell never shown side by side with the free registration. -->
-<body data-page="vip">
+     No menu (Copy §1). Upsell never shown side by side with the free registration.
+     Look: Brand & Style, landing v2 look (ook_agents pns/work/brand/pages_after/). Same words, same hooks; this page loads
+     landing.css + after.css and no longer loads funnel.css or the Google fonts. -->
+<body data-page="vip" class="after">
   <div class="vip-bar" aria-hidden="true"><span></span></div>
 
   <main>
-    <section class="page-top vip-top">
+    <section class="a-top vip-top">
       <div class="wrap">
-        <h1 data-name-h1 hidden>You're in, <span data-fill="first-name"></span>. Your free seat is saved.</h1>
-        <h1 data-noname-h1>You're in. Your free seat is saved.</h1>
+        <h1 data-name-h1 hidden>You're in, <span data-fill="first-name"></span>. <span class="nb"><span class="mk mk-swipe" data-mk>Your free seat</span></span> is saved.</h1>
+        <h1 data-noname-h1>You're in. <span class="nb"><span class="mk mk-swipe" data-mk>Your free seat</span></span> is saved.</h1>
         <p class="sub">Before you close this page: do you want an extra hour with Dr. Stella every night?</p>
       </div>
     </section>
 
-    <section class="sec vip-offer-sec">
+    <section class="vip-offer-sec">
       <div class="wrap">
         <div class="hero-grid">
           <div>
@@ -50,16 +51,16 @@
       </div>
     </section>
 
-    <section class="sec cream">
+    <div class="lift"><section class="sec paper">
       <div class="wrap narrow">
         <div class="moneyback">
           <h2>Come to the first one</h2>
           <p>If the VIP hour is not what you wanted, ask for your money back. You have until the last night ends, on Friday, January 22. Email <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a> and we will send it back.</p>
         </div>
       </div>
-    </section>
+    </section></div>
 
-    <section class="sec">
+    <section class="sec vip-why">
       <div class="wrap narrow">
         <h2>"What about my house?"</h2>
         <p>Every time Dr. Stella teaches preparedness, people ask about their own home. The apartment with no storage. The house where everything runs on electricity. The husband who thinks it is too much.</p>
@@ -68,8 +69,8 @@
       </div>
     </section>
 
-    <section class="sec cream">
-      <div class="wrap">
+    <div class="lift"><section class="sec paper vip-faq">
+      <div class="wrap narrow">
         <div class="sec-head"><h2>Questions</h2></div>
         <div class="faq">
           <details><summary>Is the VIP hour the same as the main night?</summary><p>No. The main night is at 6&nbsp;PM Central, and it is the teaching. The VIP hour is at 5&nbsp;PM Central, and it is for questions.</p></details>
@@ -81,9 +82,9 @@
           <details><summary>Is my free seat still saved if I say no?</summary><p>Yes. Your free seat is saved either way.</p></details>
         </div>
       </div>
-    </section>
+    </section></div>
 
-    <section class="sec vip-bottom">
+    <section class="sec ink vip-bottom">
       <div class="wrap">
         <h2>An extra hour with Dr. Stella, and the replays to keep.</h2>
         <a class="btn btn-vip" href="#" data-vip-buy="bottom">Yes, add the VIP hour for $47</a>
