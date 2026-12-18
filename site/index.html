@@ -11,7 +11,6 @@
   <meta property="og:type" content="website" />
   <link rel="canonical" href="https://preparednotscared.org/" />
   <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/lp/poster.jpg" as="image" />
   <link rel="stylesheet" href="/funnel/landing.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" media="print" onload="this.media='all'" />
   <script src="/funnel/config.js"></script>
@@ -34,6 +33,18 @@
   <main>
     <!-- 0 HERO: layout kept (headline, video + facts left, form right). Red mark: the ring on the date, on the first phone screen. -->
     <section class="hero">
+      <!-- Hero wall B (Brand, hero_wall.html @ 9ac1bc3): a real <img>, phones get the 780 px picture only. -->
+      <div class="wall" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 599px)" type="image/avif" srcset="/assets/lp/wall/wall_phone_780.avif" />
+          <source media="(max-width: 599px)" type="image/webp" srcset="/assets/lp/wall/wall_phone_780.webp" />
+          <source media="(max-width: 899px)" type="image/avif" srcset="/assets/lp/wall/wall_phone_1560.avif" />
+          <source media="(max-width: 899px)" type="image/webp" srcset="/assets/lp/wall/wall_phone_1560.webp" />
+          <source type="image/avif" srcset="/assets/lp/wall/wall_1920.avif 1920w, /assets/lp/wall/wall_2880.avif 2880w" sizes="max(100vw, 1440px)" />
+          <source type="image/webp" srcset="/assets/lp/wall/wall_1920.webp 1920w, /assets/lp/wall/wall_2880.webp 2880w" sizes="max(100vw, 1440px)" />
+          <img src="/assets/lp/wall/wall_1920.jpg" width="1920" height="1920" alt="" fetchpriority="high" decoding="async" />
+        </picture>
+      </div>
       <div class="wrap">
         <div class="head">
           <p class="eyebrow">A free online event<span class="long"> · 4 nights live with Dr. Stella Immanuel</span> <span class="mk mk-ring date" data-mk>Jan 19 to 22 · 6&nbsp;PM Central</span></p>
@@ -51,7 +62,7 @@
         <div class="l">
           <!-- Wistia VSL (config.regVslWistiaId) replaces the poster when set. Until then: poster + play square + "Video coming"
                (previews), or her photo alone when config.regVslComingSoon is false (if ads start before the VSL is in). -->
-          <div class="video" id="reg-vsl" data-wistia-key="regVslWistiaId"><img src="/assets/lp/poster.jpg" width="1280" height="853" alt="Dr. Stella Immanuel" fetchpriority="high" /><span class="play" aria-hidden="true"></span><span class="soon">Video coming</span></div>
+          <div class="video" id="reg-vsl" data-wistia-key="regVslWistiaId"><img src="/assets/lp/poster.jpg" width="1280" height="853" alt="Dr. Stella Immanuel" /><span class="play" aria-hidden="true"></span><span class="soon">Video coming</span></div>
           <div class="facts sheet" aria-label="Event details">
             <div>When<b>Jan 19 to 22</b>Tuesday to Friday</div>
             <div>Time<b>6&nbsp;PM Central</b>US time, every night</div>

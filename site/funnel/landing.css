@@ -276,3 +276,61 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
 /* Footer: the existing compliance footer (Accounts), in Brand's ink */
 .foot a { color: #f1ece2; }
 @media (prefers-reduced-motion: reduce) { #m-cta { transition: none; } html { scroll-behavior: auto; } }
+
+
+/* =====================================================================
+   PART 3: Brand's hero wall B (ook_agents pns/work/brand/hero_board/handoff/hero_wall.css @ 9ac1bc3), pasted AS IS.
+   To take a new version, paste over everything below this comment.
+   ===================================================================== */
+/* =====================================================================
+   HERO ON THE EVIDENCE WALL (picture B, sun through the blinds)
+   Brand & Style. Hero + header only. Load it AFTER landing.css (PART 1 + PART 2), or paste it at the very end.
+   It overrides these rules of page.css, nothing else:
+     .top (border, ground) · .top .wm · .top nav · .hero (padding, ground) · .eyebrow (colour, rule, .long)
+     .hero h1 · .hero .sub · .four li · .video / .form (shadow only)
+   The facts strip stays paper, the form card stays white with its ink border, the ring stays red.
+   Markup it needs: one <div class="wall"> as the FIRST child of <section class="hero"> (see hero_wall.html).
+   ===================================================================== */
+
+.top { position: relative; z-index: 5; background: #0b0a09; border-bottom: 0; }
+.top .wm { color: #fff; }
+.top nav, .top nav a { color: #d8d1c2; }
+
+.hero { position: relative; background: #0b0a09; padding-top: 0; }
+.hero .wrap { z-index: 2; }                       /* the page sits over the picture (phone-country list included) */
+.hero .eyebrow { color: #fff; border-top-color: #fff; }
+.hero h1 { color: #fff; }
+.hero .sub { color: #fff; }
+.hero .four li { color: #fff; border-color: #fff; background: rgba(10, 9, 8, .4); }
+.hero .video, .hero .form { box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
+
+/* ---- phone + tablet (under 900): header on ink, then the wall as a band, then the words on ink ---- */
+.hero .wall { position: relative; overflow: hidden; height: min(71.8vw, 400px); margin-bottom: -24px; pointer-events: none; }
+.hero .wall img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.hero .wall::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: linear-gradient(to bottom, #0b0a09 0, rgba(11, 10, 9, 0) 22px, rgba(11, 10, 9, 0) calc(100% - 58px), #0b0a09 100%); }
+
+/* ---- desktop (900 and up): the wall runs behind the header and the whole first screen ---- */
+@media (min-width: 900px) {
+  .top { position: absolute; left: 0; right: 0; top: 0; background: none; }
+  .hero { padding-top: 112px; }                   /* header (about 66) + the old 44 */
+  /* The picture is square, 1440 CSS px wide and centred, so every piece of evidence keeps its place against the 1120 column.
+     From 1440 up it grows with the window. Its box is the hero itself (top to bottom), never taller than the picture,
+     and the last quarter fades into the ground: no hard edge, and the dark ground just carries on under a tall form. */
+  .hero .wall { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; height: auto; max-height: max(1440px, 100vw); margin: 0; }
+  .hero .wall img, .hero .wall::after { position: absolute; top: 0; left: 50%; width: max(100%, 1440px); max-width: none; height: 100%; transform: translateX(-50%); }
+  .hero .wall img { object-position: 50% 0; }
+  .hero .wall::after {
+    background:
+      linear-gradient(to bottom, rgba(11, 10, 9, .4) 0, rgba(11, 10, 9, 0) 96px, rgba(11, 10, 9, 0) 74%, #0b0a09 100%),
+      linear-gradient(90deg, rgba(8, 7, 6, .5) 0, rgba(8, 7, 6, .36) 40%, rgba(8, 7, 6, 0) 58%); }
+  .hero .eyebrow .long { display: none; }         /* short eyebrow: "A free online event" + the ringed date */
+  /* three lines on the shadow side; smaller under 1300 so the last word never reaches the lit wall */
+  .hero h1 { font-size: clamp(46px, 4.62vw, 60px); max-width: 10.9em; text-shadow: 0 2px 28px rgba(0, 0, 0, .8), 0 0 2px rgba(0, 0, 0, .5); }
+  .hero .sub { max-width: 520px; text-shadow: 0 1px 14px rgba(0, 0, 0, .85); }
+}
+/* 900 to 1023: the four facts go two by two, or the strip pushes the form off the right edge (it did before the wall too) */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .hero .l { min-width: 0; }
+  .hero .facts { grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+}
