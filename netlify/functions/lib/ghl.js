@@ -14,9 +14,10 @@ const FIELD_KEYS = [
   // The ad behind the contact's FIRST sign-up. Written once; the pns_utm_* fields above follow the latest sign-up.
   'pns_first_utm_source', 'pns_first_utm_medium', 'pns_first_utm_campaign', 'pns_first_utm_content', 'pns_first_utm_term',
   'pns_first_registered_at',
-  // Readiness Score (rs_v1). The result is words only; the answers string is for analysis, never shown to her.
+  // Readiness Score (rs_v1_pack20). The result is words only. pns_score_answers is keyed by the Prepare Pack's
+  // statement IDs ("w1a=2;w1b=0;...") so a buyer's first Pack score carries over; never shown to her as a number.
   'pns_score_version', 'pns_score_band', 'pns_score_start_area', 'pns_score_areas', 'pns_score_answers',
-  'pns_home_type', 'pns_household_size', 'pns_dependents', 'pns_prep_budget', 'pns_score_at',
+  'pns_home_type', 'pns_adults', 'pns_children', 'pns_household_ticks', 'pns_prep_budget', 'pns_score_at',
 ];
 const LARGE_TEXT_KEYS = ['pns_sms_consent_text', 'pns_whatsapp_consent_text', 'pns_landing_page', 'pns_score_answers'];
 

@@ -17,9 +17,10 @@
     return out;
   }
 
-  // Share of the maximum, 0..1: mean of all scored answers / 4.
+  function maxValue(data) { return Math.max.apply(null, data.scale.map(function (s) { return s.v; })); }
+  // Share of the maximum, 0..1: sum of all answers / (top answer x number of statements).
   function overall(answers, data) {
-    return mean(data.questions.map(function (q) { return Number(answers[q.code]) || 0; })) / 4;
+    return mean(data.questions.map(function (q) { return Number(answers[q.code]) || 0; })) / maxValue(data);
   }
 
   // Band code for a share: first band whose `below` is above it.
@@ -35,9 +36,9 @@
     return best;
   }
 
-  // Questions in an area answered 0 or 1, in question order.
+  // Statements in an area answered at or below data.gapMax ("Not yet" / "Partly"), in statement order.
   function gaps(answers, data, area) {
-    return data.questions.filter(function (q) { return q.area === area && (Number(answers[q.code]) || 0) <= 1; }).map(function (q) { return q.code; });
+    return data.questions.filter(function (q) { return q.area === area && (Number(answers[q.code]) || 0) <= data.gapMax; }).map(function (q) { return q.code; });
   }
 
   // Everything the result screen and the GHL record need.
@@ -61,15 +62,11 @@
     };
   }
 
-  // Compact answer string for GHL / Netlify Forms: "p1=house;p2=3_4;p3=children,pets;p4=100_500;plan1=2;..."
-  function answerString(profile, answers, data) {
-    var parts = data.profile.map(function (p) {
-      var v = profile[p.code];
-      return p.code + '=' + (Array.isArray(v) ? v.join(',') : (v == null ? '' : v));
-    });
-    data.questions.forEach(function (q) { parts.push(q.code + '=' + (answers[q.code] == null ? '' : answers[q.code])); });
-    return parts.join(';');
+  // Statement answers keyed by their Pack IDs, for GHL / Netlify Forms: "w1a=2;w1b=0;w2a=1;..."
+  // (profile answers have their own fields). The Pack reads this to carry a buyer's first score over.
+  function answerString(answers, data) {
+    return data.questions.map(function (q) { return q.code + '=' + (answers[q.code] == null ? '' : answers[q.code]); }).join(';');
   }
 
-  return { mean: mean, areaMeans: areaMeans, overall: overall, bandFor: bandFor, startArea: startArea, gaps: gaps, compute: compute, answerString: answerString };
+  return { mean: mean, maxValue: maxValue, areaMeans: areaMeans, overall: overall, bandFor: bandFor, startArea: startArea, gaps: gaps, compute: compute, answerString: answerString };
 });

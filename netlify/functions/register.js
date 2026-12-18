@@ -20,9 +20,9 @@ const email = require('./lib/confirmation-email');
 const PNS_LOCATION_DEFAULT = 'TVXBIkNqrQ4ZS0UvnoKk';
 const CDR_LOCATION_DEFAULT = 'DFP2ZxMAUJBlGkoQlwyI';
 const ALLOWED_EVENTS = ['registration', 'vip_checkout_started', 'score_completed'];
-// Readiness Score codes (site/funnel/score-data.js). Anything else is refused, so tags stay a known set.
+// Readiness Score codes (site/funnel/score-content.js). Anything else is refused, so tags stay a known set.
 const SCORE_BANDS = ['just_starting', 'partway', 'well_on_way'];
-const SCORE_AREAS = ['plan', 'water', 'power', 'food', 'money', 'people'];
+const SCORE_AREAS = ['plan', 'water', 'power', 'food'];
 const E164 = /^\+[1-9]\d{7,14}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CHAIN_BUDGET_MS = 8000;
@@ -58,7 +58,7 @@ function normalize(d) {
     out.score = {
       version: str(d.score_version, 20), band: str(d.score_band, 20), start: str(d.score_start_area, 20),
       areas: str(d.score_areas, 200), answers: str(d.score_answers, 2000), at: str(d.score_at, 40) || new Date().toISOString(),
-      home_type: str(d.home_type, 40), household_size: str(d.household_size, 20), dependents: str(d.dependents, 120), prep_budget: str(d.prep_budget, 20),
+      home_type: str(d.home_type, 40), adults: str(d.adults, 10), children: str(d.children, 10), household_ticks: str(d.household_ticks, 120), prep_budget: str(d.prep_budget, 20),
     };
   }
   // Messaging consent needs a usable number; otherwise it is recorded as not given.
@@ -111,8 +111,8 @@ async function pnsChain(r, env, deadline) {
       const ids = await safeFieldIds(api);
       const contact = { email: r.email, customFields: ghl.customFields(ids, {
         pns_score_version: sc.version, pns_score_band: sc.band, pns_score_start_area: sc.start, pns_score_areas: sc.areas,
-        pns_score_answers: sc.answers, pns_home_type: sc.home_type, pns_household_size: sc.household_size,
-        pns_dependents: sc.dependents, pns_prep_budget: sc.prep_budget, pns_score_at: sc.at,
+        pns_score_answers: sc.answers, pns_home_type: sc.home_type, pns_adults: sc.adults, pns_children: sc.children,
+        pns_household_ticks: sc.household_ticks, pns_prep_budget: sc.prep_budget, pns_score_at: sc.at,
       }) };
       if (r.first_name) contact.firstName = r.first_name;
       const c = await api.upsert(contact);

@@ -447,7 +447,7 @@
     }
   }
   // =====================================================================
-  // Readiness Score (/score). Every word comes from /funnel/score-data.js; scoring from /funnel/score-core.js.
+  // Readiness Score (/score). Every word comes from /funnel/score-content.js; scoring from /funnel/score-core.js.
   // One question per screen, tap = next. The result is shown in WORDS only (never a number).
   // =====================================================================
   function initScore() {
@@ -473,7 +473,6 @@
       $('.sc-progress', app).hidden = name !== 'q';
       try { window.scrollTo(0, 0); } catch (e) {}
     }
-    function isDraftQ(q) { return !!q.draft || /trim|ours/.test(q.src || ''); }
 
     // ---- Intro ----
     put($('[data-sc="title"]', sec.intro), D.intro.title);
@@ -491,7 +490,7 @@
       busy = false;
       bar.style.width = Math.round(100 * i / steps.length) + '%';
       var qText = $('.sc-qtext', sec.q);
-      put(qText, q.text, st.kind === 'profile' ? q.draft : isDraftQ(q));
+      put(qText, q.text, !!q.draft);
       var opts = $('.sc-opts', sec.q);
       var nextBtn = $('.sc-next', sec.q);
       var list = st.kind === 'profile' ? q.options.map(function (o) { return { val: o.code, label: o.label, exclusive: o.exclusive }; })
@@ -574,7 +573,7 @@
       var data = {
         event: 'score_completed', email: reg.email, first_name: reg.first_name || '',
         score_version: D.version, score_band: res.band, score_start_area: res.start, score_areas: res.areas,
-        score_answers: S.answerString(profile, answers, D), score_at: new Date().toISOString(),
+        score_answers: S.answerString(answers, D), score_at: new Date().toISOString(),
         internal: !!window.PNS_INTERNAL, company: '',
       };
       D.profile.forEach(function (p) { var v = profile[p.code]; data[p.field] = Array.isArray(v) ? v.join(',') : (v || ''); });
@@ -603,7 +602,7 @@
       if (res.gaps.length) {
         h += '<ul class="sc-todo">' + res.gaps.map(function (c) {
           var q = D.questions.filter(function (x) { return x.code === c; })[0];
-          return '<li>' + txt(q.todo, true) + '</li>';
+          return '<li>' + esc(q.text) + '</li>'; // the statement as written (Pack wording)
         }).join('') + '</ul>';
       } else h += '<p>' + txt(R.noGaps) + '</p>';
       var nl = (typeof R.nightLine === 'string' ? R.nightLine : R.nightLine.text)

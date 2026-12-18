@@ -12,7 +12,7 @@
   <script src="/funnel/config.js"></script>
   <script src="/funnel/head.js"></script>
 </head>
-<!-- Readiness Score v1.1 (rs_v1). Every word is in /funnel/score-data.js (drafts show in yellow with ?marks=1).
+<!-- Readiness Score v1.1 (rs_v1_pack20: the Prepare Pack's own statements). Every word is in /funnel/score-content.js (ours show in yellow with ?marks=1).
      Who she is: #r= (our pages + the confirmation email) or #e=<email>&n=<first name> (GHL campaign emails), else stored
      on the device; if none, a name + email gate before the result. The result is words only: never a number. -->
 <body data-page="score">
@@ -68,8 +68,8 @@
       <input type="hidden" name="form-name" value="readiness-score" />
       <input name="company" /><input name="event" /><input name="email" /><input name="first_name" />
       <input name="score_version" /><input name="score_band" /><input name="score_start_area" /><input name="score_areas" />
-      <input name="score_answers" /><input name="home_type" /><input name="household_size" /><input name="dependents" />
-      <input name="prep_budget" /><input name="score_at" /><input name="internal" />
+      <input name="score_answers" /><input name="home_type" /><input name="adults" /><input name="children" />
+      <input name="household_ticks" /><input name="prep_budget" /><input name="score_at" /><input name="internal" />
     </form>
   </main>
 
@@ -85,7 +85,7 @@
   </footer>
 
   <script src="/funnel/calendar.js"></script>
-  <script src="/funnel/score-data.js"></script>
+  <script src="/funnel/score-content.js"></script>
   <script src="/funnel/score-core.js"></script>
   <script src="/funnel/funnel.js"></script>
 </body>
