@@ -26,6 +26,10 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
     [['GET', /\/locations\/[^/]+\/customFields/], () => ({ json: { customFields: [
       { id: prefix + 'f_sms', fieldKey: 'contact.pns_sms_consent' },
       { id: prefix + 'f_sms_v', fieldKey: 'contact.pns_sms_consent_version' },
+      { id: prefix + 'f_sms_page', fieldKey: 'contact.pns_sms_consent_page' },
+      { id: prefix + 'f_wa', fieldKey: 'contact.pns_whatsapp_consent' },
+      { id: prefix + 'f_wa_page', fieldKey: 'contact.pns_whatsapp_consent_page' },
+      { id: prefix + 'f_raw', fieldKey: 'contact.pns_phone_raw' },
       { id: prefix + 'f_utm', fieldKey: 'contact.pns_utm_source' },
       { id: prefix + 'f_page', fieldKey: 'contact.pns_landing_page' },
       { id: prefix + 'f_utm_content', fieldKey: 'contact.pns_utm_content' },

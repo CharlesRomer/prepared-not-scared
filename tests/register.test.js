@@ -61,6 +61,7 @@ test('GHL: upsert (no tags), custom fields, tags, confirmation email once, sent 
   assert.deepEqual(up.body.customFields.sort((a, b) => a.id.localeCompare(b.id)), [
     { id: 'f_page', field_value: 'https://preparednotscared.org/?utm_source=meta' },
     { id: 'f_sms', field_value: 'true' },
+    { id: 'f_sms_page', field_value: 'https://preparednotscared.org/?utm_source=meta' }, // the page the consent was given on
     { id: 'f_sms_v', field_value: 'sms_v3' },
     { id: 'f_utm', field_value: 'meta' },
     { id: 'f_utm_campaign', field_value: '' }, // ad set is written whole: missing ones blanked
@@ -367,4 +368,71 @@ test('ad set is written whole: a sign-up with fewer UTMs blanks the rest (no mix
   assert.equal(fields.find(x => x.id === 'f_utm_content').field_value, 'ad_2');
   assert.equal(fields.find(x => x.id === 'f_utm_campaign').field_value, '', 'missing campaign is sent blank');
   assert.ok(!fields.some(x => x.id === 'f_sms'), 'other empty fields (consent) are still left alone');
+});
+
+// ---- messaging_optin: the second chance for texts on /confirmed (Accounts, Dec 18) ----
+const optin = (over = {}) => Object.assign({
+  event: 'messaging_optin', email: 'Test@Example.com', phone: '+15550100101', phone_country: 'us',
+  sms_consent: true, sms_consent_at: '2026-12-18T23:00:00.000Z', sms_consent_version: 'sms_v3', sms_consent_text: 'Yes, text me. I agree…',
+  page_url: 'https://preparednotscared.org/confirmed', internal: false, company: '',
+}, over);
+
+test('optin: consent fields + its own page, opt-in tags; no ad fields, no email, no Meta, no CDR', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1', META_DATASET_ID: 'd', META_CAPI_TOKEN: 't', CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr' });
+  const r = await post(handler, optin());
+  assert.deepEqual(r.body, { ok: true, ghl: 'ok', meta: 'skipped', cdr: 'skipped' });
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(up.body.email, 'test@example.com');
+  assert.equal(up.body.phone, '+15550100101');
+  assert.equal(up.body.firstName, undefined);
+  const cf = Object.fromEntries(up.body.customFields.map(x => [x.id, x.field_value]));
+  assert.deepEqual(cf, { f_sms: 'true', f_sms_v: 'sms_v3', f_sms_page: 'https://preparednotscared.org/confirmed' });
+  const tags = f.calls.find(c => c.url.endsWith('/tags')).body.tags;
+  assert.deepEqual(tags, ['pns2027-sms-optin', 'pns2027-optin-thankyou']);
+  assert.equal(f.calls.filter(c => c.url.endsWith('/tags')).length, 1);
+  assert.ok(!f.calls.some(c => /conversations\/messages|graph\.facebook\.com/.test(c.url)), 'no email, no Meta');
+  assert.ok(!f.calls.some(c => c.method === 'PUT'), 'no first-sign-up write');
+  assert.ok(!f.calls.some(c => c.body && c.body.locationId && c.body.locationId !== 'TVXBIkNqrQ4ZS0UvnoKk'), 'nothing to CDR');
+});
+
+test('optin: WhatsApp gets its own fields + tag; internal tag', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  const r = await post(handler, optin({ phone: '+447700900123', phone_country: 'gb', sms_consent: false, whatsapp_consent: true, whatsapp_consent_version: 'whatsapp_v2', whatsapp_consent_text: 'Yes, message me on WhatsApp…', internal: true }));
+  assert.equal(r.body.ghl, 'ok');
+  const cf = Object.fromEntries(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.map(x => [x.id, x.field_value]));
+  assert.deepEqual(cf, { f_wa: 'true', f_wa_page: 'https://preparednotscared.org/confirmed' });
+  assert.deepEqual(f.calls.find(c => c.url.endsWith('/tags')).body.tags, ['pns2027-whatsapp-optin', 'pns2027-optin-thankyou', 'pns2027-internal']);
+});
+
+test('optin: no consent, no usable phone, or bad email -> 400; honeypot -> 200 and nothing sent', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  assert.equal((await post(handler, optin({ sms_consent: false }))).statusCode, 400);
+  assert.equal((await post(handler, optin({ phone: '555' }))).statusCode, 400);
+  assert.equal((await post(handler, optin({ email: 'nope' }))).statusCode, 400);
+  const hp = await post(handler, optin({ company: 'Acme' }));
+  assert.deepEqual(hp.body, { ok: true });
+  assert.equal(f.calls.length, 0);
+});
+
+test('optin: GHL rejects the phone (422) -> retried once without it, number kept in pns_phone_raw', async () => {
+  let n = 0;
+  const routes = ghlRoutes();
+  routes.unshift([['POST', /\/contacts\/upsert$/], ({ body }) => (n++ === 0 ? { status: 422, json: { message: 'bad phone' } } : { json: { contact: { id: 'c1', tags: [] } } })]);
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, routes);
+  const restore = quiet();
+  const r = await post(handler, optin());
+  restore();
+  assert.equal(r.body.ghl, 'ok');
+  const ups = f.calls.filter(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(ups.length, 2);
+  assert.equal(ups[1].body.phone, undefined);
+  assert.ok(ups[1].body.customFields.some(x => x.id === 'f_raw' && x.field_value === '+15550100101'));
+});
+
+test('registration: each consent keeps the page it was given on', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-18T10:00:00Z', sms_consent_version: 'sms_v3', sms_consent_text: 'Yes, text me.' }));
+  const cf = Object.fromEntries(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.map(x => [x.id, x.field_value]));
+  assert.equal(cf.f_sms_page, 'https://preparednotscared.org/?utm_source=meta');
+  assert.equal(cf.f_wa_page, undefined);
 });

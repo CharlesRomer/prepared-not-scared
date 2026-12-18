@@ -357,6 +357,14 @@
         }
         var reg = { first_name: data.first_name, email: data.email, sms: smsYes, at: Date.now() };
         saveReg(reg);
+        // Second chance for reminders on /confirmed (Accounts, Dec 18), only if no box was ticked. This tab only
+        // (sessionStorage), never in a URL: the number must not reach the page address the pixel reports.
+        try {
+          var och = F.consentMode(country);
+          if (!smsYes && !waYes && data.phone && (och === 'sms' || och === 'whatsapp')) {
+            sessionStorage.setItem('pns_optin', JSON.stringify({ email: data.email, phone: data.phone, cc: data.phone_country, ch: och, internal: !!data.internal, at: Date.now() }));
+          } else sessionStorage.removeItem('pns_optin');
+        } catch (x) {}
         var wait = 0;
         if (window.fbq && !data.internal) {
           try { window.fbq('track', 'CompleteRegistration', { content_name: 'pns2027' }, { eventID: data.meta_event_id }); } catch (x) {}
@@ -404,6 +412,7 @@
 
     // SMS line only for people who ticked the SMS box
     $$('[data-sms-line]').forEach(function (el) { el.hidden = !reg.sms; });
+    if (!vip) initOptinAgain(reg);
 
     // "Send the link"
     var shareBtn = $('#share-btn');
@@ -420,6 +429,70 @@
         else window.prompt('Copy this message:', text);
       });
     }
+  }
+
+  // Second chance for text / WhatsApp reminders on /confirmed (Accounts, Dec 18). Shown only when THIS tab has just
+  // registered without ticking a box (sessionStorage pns_optin from the form on /), same email, within 2 hours.
+  // One channel (SMS for US numbers, WhatsApp otherwise), unticked, optional. Sent as event messaging_optin.
+  function initOptinAgain(reg) {
+    var box = $('#optin-again');
+    if (!box) return;
+    var o = null;
+    try { o = JSON.parse(sessionStorage.getItem('pns_optin') || 'null'); } catch (e) { o = null; }
+    if (!o || !o.email || !/^\+[1-9]\d{7,14}$/.test(o.phone || '') || (o.ch !== 'sms' && o.ch !== 'whatsapp')) return;
+    if (!(Date.now() - o.at < 2 * 3600e3) || (reg.email && reg.email !== o.email)) return;
+    var form = $('form', box), errEl = $('.form-error', form), btn = $('button[type="submit"]', form), done = $('.optin-done', box);
+    var btnLabel = btn.textContent;
+    var wrap = $('[data-channel="' + o.ch + '"]', form);
+    var input = $('input[type="checkbox"]', wrap);
+    $$('[data-ch]', box).forEach(function (el) { el.hidden = el.getAttribute('data-ch') !== o.ch; });
+    $$('.optin', form).forEach(function (w) { w.hidden = w !== wrap; $('input[type="checkbox"]', w).checked = false; });
+    var m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(o.phone);
+    $('[data-fill="optin-phone"]', box).textContent = m ? '+1 (' + m[1] + ') ' + m[2] + '-' + m[3] : o.phone;
+    box.hidden = false;
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted) input.checked = false; }); // never comes back ticked
+
+    var sending = false;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sending) return;
+      errEl.textContent = '';
+      if (!input.checked) { errEl.textContent = 'Tick the box to get the reminders.'; return; }
+      sending = true;
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      var now = new Date().toISOString();
+      var data = { event: 'messaging_optin', email: o.email, phone: o.phone, phone_country: o.cc, page_url: location.origin + location.pathname,
+        internal: !!o.internal, company: (form.company && form.company.value) || '' };
+      data[o.ch + '_consent'] = true;
+      data[o.ch + '_consent_at'] = now;
+      data[o.ch + '_consent_version'] = wrap.getAttribute('data-consent-version') || '';
+      data[o.ch + '_consent_text'] = clean($('label', wrap).textContent);
+      var nf = new URLSearchParams();
+      nf.set('form-name', 'messaging-optin');
+      Object.keys(data).forEach(function (k) { if (k !== 'event') nf.set(k, data[k] === true ? 'true' : data[k] === false ? 'false' : String(data[k])); });
+      var backup = fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: nf.toString() })
+        .then(function (r) { return r.ok; }).catch(function () { return false; });
+      var server = fetch('/.netlify/functions/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      Promise.all([backup, server]).then(function (res) {
+        var s = res[1];
+        if (!res[0] && !(s && s.ok && s.ghl === 'ok')) {
+          sending = false;
+          btn.disabled = false;
+          btn.textContent = btnLabel;
+          errEl.textContent = 'Something went wrong on our side. Please try again.';
+          return;
+        }
+        try { sessionStorage.removeItem('pns_optin'); } catch (x) {}
+        form.hidden = true;
+        done.textContent = o.ch === 'sms'
+          ? "Done. We'll text you before each night. Reply STOP at any time to end them."
+          : "Done. We'll message you on WhatsApp before each night. Reply STOP at any time to end them.";
+        done.hidden = false;
+        if (o.ch === 'sms' && reg.email) { reg.sms = true; saveReg(reg); }
+      });
+    });
   }
 
   // Meta Purchase ($47) on /confirmed?vip=1 (the checkout's after-payment redirect). Browser only; once per buyer.

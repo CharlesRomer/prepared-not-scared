@@ -38,6 +38,45 @@
       </div>
     </section>
 
+    <!-- Second chance for text / WhatsApp reminders (Accounts, Dec 18). Shown ONLY right after a sign-up in this tab
+         where no box was ticked (funnel.js reads sessionStorage "pns_optin"; never from a link), for one channel:
+         SMS for US numbers, WhatsApp for the rest. Unticked, optional, never blocks anything. The wording and version
+         must stay identical to the boxes on / (tests/consent-wording.test.js checks it). -->
+    <section class="optin-again" id="optin-again" hidden>
+      <div class="wrap">
+        <form class="optin-card" name="messaging-optin" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="company" novalidate>
+          <input type="hidden" name="form-name" value="messaging-optin" />
+          <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
+          <h2 data-ch="sms">Get a text reminder before each night</h2>
+          <h2 data-ch="whatsapp" hidden>Get a WhatsApp reminder before each night</h2>
+          <p class="optin-to">To <b data-fill="optin-phone"></b></p>
+          <div class="optin" data-channel="sms" data-consent-version="sms_v3">
+            <input id="o-sms" type="checkbox" name="sms_consent" value="true" autocomplete="off" />
+            <label for="o-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+          </div>
+          <div class="optin" data-channel="whatsapp" data-consent-version="whatsapp_v2" hidden>
+            <input id="o-whatsapp" type="checkbox" name="whatsapp_consent" value="true" autocomplete="off" />
+            <label for="o-whatsapp"><strong>Yes, message me on WhatsApp.</strong> I agree to receive messages from Prepared, Not Scared 2027 on WhatsApp at the number provided, including event reminders, access links and offers. Consent is not a condition of purchase. You can opt out at any time by replying STOP. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+          </div>
+          <!-- Filled in by /funnel/funnel.js. Listed so Netlify Forms stores them. -->
+          <input type="hidden" name="email" />
+          <input type="hidden" name="phone" />
+          <input type="hidden" name="phone_country" />
+          <input type="hidden" name="sms_consent_at" />
+          <input type="hidden" name="sms_consent_version" />
+          <input type="hidden" name="sms_consent_text" />
+          <input type="hidden" name="whatsapp_consent_at" />
+          <input type="hidden" name="whatsapp_consent_version" />
+          <input type="hidden" name="whatsapp_consent_text" />
+          <input type="hidden" name="page_url" />
+          <input type="hidden" name="internal" />
+          <div class="form-error" role="alert" aria-live="polite"></div>
+          <button type="submit" class="btn">Send me reminders</button>
+        </form>
+        <p class="optin-done" role="status" hidden></p>
+      </div>
+    </section>
+
     <section>
       <div class="wrap">
         <div class="steps two">

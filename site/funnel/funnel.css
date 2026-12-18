@@ -289,3 +289,12 @@ html[data-hero="variant"] .hv-control { display: none; }
 .sc-cal h2 { font-size: 22px; margin: 0 0 12px; }
 .sc-bring { font-weight: 600; color: var(--ink); }
 .sc-retake { font-size: 16px; }
+
+/* /confirmed: second chance for text / WhatsApp reminders (only after a sign-up with no box ticked) */
+.optin-again { padding: 28px 0 4px; }
+.optin-card { max-width: 640px; margin: 0; background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 18px 18px 20px; }
+.optin-card h2 { font-size: 22px; margin: 0 0 4px; }
+.optin-card .optin-to { margin: 0 0 12px; font-size: 15px; color: #3a4047; }
+.optin-card .optin { margin-bottom: 14px; }
+.optin-card .btn { width: 100%; }
+.optin-done { max-width: 640px; margin: 0; padding: 14px 18px; background: var(--cream); border-radius: 10px; font-weight: 600; }

@@ -6,8 +6,8 @@ const VERSION = '2021-07-28';
 
 // Custom fields the funnel writes (contact.<key>). scripts/ghl-setup-fields.js creates them.
 const FIELD_KEYS = [
-  'pns_sms_consent', 'pns_sms_consent_at', 'pns_sms_consent_text', 'pns_sms_consent_version',
-  'pns_whatsapp_consent', 'pns_whatsapp_consent_at', 'pns_whatsapp_consent_text', 'pns_whatsapp_consent_version',
+  'pns_sms_consent', 'pns_sms_consent_at', 'pns_sms_consent_text', 'pns_sms_consent_version', 'pns_sms_consent_page',
+  'pns_whatsapp_consent', 'pns_whatsapp_consent_at', 'pns_whatsapp_consent_text', 'pns_whatsapp_consent_version', 'pns_whatsapp_consent_page',
   'pns_phone_raw', 'pns_phone_country',
   'pns_utm_source', 'pns_utm_medium', 'pns_utm_campaign', 'pns_utm_content', 'pns_utm_term', 'pns_fbclid',
   'pns_landing_page', 'pns_registered_at', 'pns_hero_variant',
@@ -19,7 +19,7 @@ const FIELD_KEYS = [
   'pns_score_version', 'pns_score_band', 'pns_score_start_area', 'pns_score_areas', 'pns_score_answers',
   'pns_home_type', 'pns_adults', 'pns_children', 'pns_household_ticks', 'pns_prep_budget', 'pns_score_at',
 ];
-const LARGE_TEXT_KEYS = ['pns_sms_consent_text', 'pns_whatsapp_consent_text', 'pns_landing_page', 'pns_score_answers'];
+const LARGE_TEXT_KEYS = ['pns_sms_consent_text', 'pns_whatsapp_consent_text', 'pns_sms_consent_page', 'pns_whatsapp_consent_page', 'pns_landing_page', 'pns_score_answers'];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

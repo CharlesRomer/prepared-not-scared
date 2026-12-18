@@ -4,6 +4,8 @@
 //   1) PNS GHL sub-account: upsert contact (+ pns_* custom fields), add tags, send the confirmation email once.
 //   2) Meta Conversions API: CompleteRegistration with the browser pixel's event_id (deduplicated by Meta).
 //   3) CDR GHL sub-account (backup SMS sender): GATED, see cdrAllowed(). Off until consent wording names CDR.
+// Other events: score_completed (/score), vip_checkout_started (/vip), messaging_optin (the second chance for texts on
+// /confirmed: the consent only, never an email, Meta event or ad field).
 // Responds 200 {ok:true, ghl, meta, cdr} with each 'ok' | 'skipped' | 'failed'.
 //
 // Env vars (Netlify site settings, all secret, scope Functions; redeploy after changing):
@@ -19,7 +21,7 @@ const email = require('./lib/confirmation-email');
 
 const PNS_LOCATION_DEFAULT = 'TVXBIkNqrQ4ZS0UvnoKk';
 const CDR_LOCATION_DEFAULT = 'DFP2ZxMAUJBlGkoQlwyI';
-const ALLOWED_EVENTS = ['registration', 'vip_checkout_started', 'score_completed'];
+const ALLOWED_EVENTS = ['registration', 'vip_checkout_started', 'score_completed', 'messaging_optin'];
 // Readiness Score codes (site/funnel/score-content.js). Anything else is refused, so tags stay a known set.
 const SCORE_BANDS = ['just_starting', 'partway', 'well_on_way'];
 const SCORE_AREAS = ['plan', 'water', 'power', 'food'];
@@ -83,10 +85,11 @@ function contactBase(r) {
 }
 
 // Consent fields are only ever written when consent was given (a later sign-up without the box never erases it).
+// Each consent keeps the page it was given on (the sign-up page, or /confirmed for the second chance).
 function consentValues(r) {
   const v = {};
-  if (r.sms_consent) Object.assign(v, { pns_sms_consent: 'true', pns_sms_consent_at: r.sms_consent_at, pns_sms_consent_text: r.sms_consent_text, pns_sms_consent_version: r.sms_consent_version });
-  if (r.whatsapp_consent) Object.assign(v, { pns_whatsapp_consent: 'true', pns_whatsapp_consent_at: r.whatsapp_consent_at, pns_whatsapp_consent_text: r.whatsapp_consent_text, pns_whatsapp_consent_version: r.whatsapp_consent_version });
+  if (r.sms_consent) Object.assign(v, { pns_sms_consent: 'true', pns_sms_consent_at: r.sms_consent_at, pns_sms_consent_text: r.sms_consent_text, pns_sms_consent_version: r.sms_consent_version, pns_sms_consent_page: r.page_url });
+  if (r.whatsapp_consent) Object.assign(v, { pns_whatsapp_consent: 'true', pns_whatsapp_consent_at: r.whatsapp_consent_at, pns_whatsapp_consent_text: r.whatsapp_consent_text, pns_whatsapp_consent_version: r.whatsapp_consent_version, pns_whatsapp_consent_page: r.page_url });
   return v;
 }
 
@@ -118,6 +121,26 @@ async function pnsChain(r, env, deadline) {
       const c = await api.upsert(contact);
       await api.addTags(c.id, ['pns2027-score-done', 'pns2027-score-' + sc.band.replace(/_/g, '-'), 'pns2027-start-' + sc.start]
         .concat(r.internal ? ['pns2027-internal'] : []));
+      return 'ok';
+    }
+    if (r.event === 'messaging_optin') {
+      // Second chance on /confirmed (Accounts, Dec 18): the consent + the number it is for, and the opt-in tags.
+      // Nothing else: no ad fields, no landing page, no first-sign-up fields, no email, no Meta, no CDR.
+      const ids = await safeFieldIds(api);
+      const values = consentValues(r);
+      const contact = { email: r.email, phone: r.phone, customFields: ghl.customFields(ids, values) };
+      let c;
+      try {
+        c = await api.upsert(contact);
+      } catch (e) {
+        if (!(e.status >= 400 && e.status < 500 && e.status !== 429)) throw e;
+        console.error('register: GHL rejected the opt-in phone, retrying without it -', e.message);
+        delete contact.phone;
+        contact.customFields = ghl.customFields(ids, Object.assign({}, values, { pns_phone_raw: r.phone }));
+        c = await api.upsert(contact);
+      }
+      await api.addTags(c.id, [].concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [],
+        ['pns2027-optin-thankyou'], r.internal ? ['pns2027-internal'] : []));
       return 'ok';
     }
     const ids = await safeFieldIds(api);
@@ -207,6 +230,7 @@ exports.handler = async function (event) {
   if (!EMAIL_RE.test(r.email)) return json(400, { ok: false, error: 'email' });
   if (r.event === 'registration' && !r.first_name) return json(400, { ok: false, error: 'name' });
   if (r.event === 'score_completed' && (!SCORE_BANDS.includes(r.score.band) || !SCORE_AREAS.includes(r.score.start))) return json(400, { ok: false, error: 'score' });
+  if (r.event === 'messaging_optin' && !(r.phone && (r.sms_consent || r.whatsapp_consent))) return json(400, { ok: false, error: 'consent' });
 
   const env = process.env;
   const deadline = Date.now() + CHAIN_BUDGET_MS;
