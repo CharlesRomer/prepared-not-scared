@@ -10,15 +10,16 @@
   <meta property="og:url" content="https://preparednotscared.org/" />
   <meta property="og:type" content="website" />
   <link rel="canonical" href="https://preparednotscared.org/" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" />
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/lp/poster.jpg" as="image" />
   <link rel="stylesheet" href="/funnel/funnel.css" />
+  <link rel="stylesheet" href="/funnel/landing.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" media="print" onload="this.media='all'" />
   <script src="/funnel/config.js"></script>
   <script src="/funnel/head.js"></script>
 </head>
-<!-- Copy: Copy & Scripts funnel copy v1.0 (ook_agents pns/work/copy/funnel/01_registration_page.md), word for word. Not approved yet. -->
+<!-- Copy: hero + form = Copy & Scripts funnel copy v1.0 (01_registration_page.md); hero subhead + everything below the hero =
+     landing v2 (pns/work/copy/funnel/01b_landing_v2.md), word for word. Design: Brand v3 (pns/work/brand/page/). Not approved yet. -->
 <body data-page="register">
   <header class="topbar">
     <div class="wrap">
@@ -33,14 +34,15 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow"><span class="eb-long">A free online event · 4 nights live with Dr. Stella Immanuel · Jan 19 to 22 · 6&nbsp;PM Central</span><span class="eb-short">A free online event · Jan 19 to 22 · 6&nbsp;PM Central</span></p>
+        <p class="eyebrow"><span class="eb-long">A free online event · 4 nights live with Dr. Stella Immanuel · Jan 19 to 22 · 6&nbsp;PM&nbsp;Central</span><span class="eb-short">A free online event · Jan 19 to 22 · 6&nbsp;PM&nbsp;Central</span></p>
         <!-- Headline A = control (default). B = the hv-variant arm, only shown when PNS_CONFIG.heroTest is on (or ?hero=variant). -->
         <div class="hv-control">
-          <h1>If Something Crazy Happens In 2027, Will Your Family Be Okay?</h1>
-          <p class="sub">Get your house ready, step by step, in four free nights with Dr. Stella Immanuel. Live online. Food, water, power, and a plan for your family.</p>
+          <h1>If something crazy happens in 2027, will your family be okay?</h1>
+          <p class="sub">Get your house ready, step by step, in four free nights with Dr. Stella Immanuel. Live online.</p>
+          <p class="four-row">Food · Water · Power · A family plan</p>
         </div>
         <div class="hv-variant">
-          <h1>You've Had The Warnings. You Never Had The Plan.</h1>
+          <h1>You've had the warnings. You never had the plan.</h1>
           <p class="sub">Get the plan to get your house ready for an emergency. Free, live online, over four nights with Dr. Stella Immanuel.</p>
         </div>
 
@@ -57,6 +59,8 @@
             </div>
           </div>
 
+          <div class="form-col">
+          <p class="hero-date"><span class="mk mk-ring" data-mk><span class="d1">Jan 19 to 22</span><span class="vh"> · </span><span class="d2">6&nbsp;PM Central</span></span></p>
           <div class="form-card" id="register">
             <h2>Save your free seat</h2>
             <!-- Registration form. Netlify Forms keeps a backup copy of every submission (form name "funnel-registration");
@@ -142,135 +146,149 @@
               })();
             </script>
           </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="sec" id="why">
-      <div class="wrap narrow">
-        <h2>Nobody knows what 2027 will bring.</h2>
-        <p>A storm. The power out for days. Empty shelves at the store. The economy collapsing. War. A night when you have ten minutes to leave your house.</p>
-        <p>You can't control any of that. You can control whether your house is ready.</p>
-        <p>Prepared, Not Scared 2027 is a free online event. Four nights, live, with Dr. Stella Immanuel. You watch from home, on your phone or your computer.</p>
-        <p>She shows you what to do first, then what to do next. Food. Water. Power. A plan your whole family knows. By Friday night, you are not guessing anymore.</p>
-        <div class="sec-cta left"><a class="btn" href="#register" data-to-form="why">Save my free seat</a></div>
-      </div>
-    </section>
-
-    <section class="sec cream" id="tried">
-      <div class="wrap narrow">
-        <h2>You already know you should be ready. So what happened?</h2>
-        <div class="rows">
-          <p><strong>You bought a few cases of water and some cans.</strong> A few cases of water is not a plan. And you know it.</p>
-          <p><strong>You watched the videos and saved the lists.</strong> Every list said something different. Nobody told you what to do first.</p>
-          <p><strong>You bought food to store.</strong> Then nobody in the house would eat it.</p>
-          <p><strong>You looked at generators and solar.</strong> The prices were high, and you could not tell what your home really needs.</p>
-          <p><strong>You said "I'll start tomorrow."</strong> That was a long time ago.</p>
-        </div>
-        <p class="closer">You've had the warnings. What you never had is the plan. Somebody to sit down with you and say: do this first, then this, then this.</p>
-        <p class="ourline">You're not behind because you're lazy or faithless. Nobody ever gave you the plan.</p>
-        <div class="sec-cta left"><a class="btn" href="#register" data-to-form="tried">Save my free seat</a></div>
-      </div>
-    </section>
-
-    <section class="sec" id="nights">
+    <!-- 1. Walk-away strip -->
+    <section class="sec s-walk" id="walk">
       <div class="wrap">
-        <div class="sec-head">
-          <h2>Four nights. One plan for your house.</h2>
-          <p class="sec-intro">Every night is live at 6&nbsp;PM Central. Every night you leave with something done.</p>
-        </div>
-        <div class="nights">
-          <div class="night">
-            <div class="night-when">Night 1 <span>Tuesday, January 19</span></div>
-            <div><h3>Why We Prepare</h3><p>Joseph didn't store grain because he was afraid. He stored it because he was wise. You leave knowing this is not about fear, and you see honestly where your house stands tonight.</p></div>
-          </div>
-          <div class="night">
-            <div class="night-when">Night 2 <span>Wednesday, January 20</span></div>
-            <div><h3>Your First 72 Hours</h3><p>You build your family's 72-hour plan with Dr. Stella, live. It is done before you log off.</p>
-              <ul>
-                <li>What goes in the bag you grab if you have to leave fast (a bug-out bag)</li>
-                <li>Where your family meets if the phones are down and you are not together</li>
-                <li>What your house needs to get through the first three days</li>
-              </ul></div>
-          </div>
-          <div class="night">
-            <div class="night-when">Night 3 <span>Thursday, January 21</span></div>
-            <div><h3>Water And Power</h3><p>What water and backup power look like for your home. In a house or in an apartment. Even if everything you own runs on electricity.</p></div>
-          </div>
-          <div class="night">
-            <div class="night-when">Night 4 <span>Friday, January 22</span></div>
-            <div><h3>Every Step After That</h3><p>Three days first. Then two weeks. Then a month. Then three months. You see the whole path, which step you are on today, and what to do next.</p></div>
-          </div>
-        </div>
+        <h2>By <span class="mk mk-line" data-mk>Friday night</span>, you will have:</h2>
+        <ul class="walk-list">
+          <li>Your family's 72-hour plan, written down</li>
+          <li>What your home needs for water</li>
+          <li>What backup power looks like for your home</li>
+          <li>Every step after that, up to three months</li>
+        </ul>
+        <div class="cta"><p class="cta-line">Four nights. Free.</p><a class="btn" href="#register" data-to-form="walk">Save my free seat</a></div>
       </div>
     </section>
 
-    <section class="sec cream" id="free">
-      <div class="wrap narrow">
-        <h2>Free when you save your seat</h2>
-        <div class="rows">
-          <p><strong>All four nights, live.</strong> Tuesday to Friday, 6&nbsp;PM Central. You watch from home.</p>
-          <p><strong>Dr. Stella's Readiness Score test.</strong> When you register, you get her test. It shows how ready your family would be in an emergency, so you know where you are starting from.</p>
-          <p><strong>A workbook for every night.</strong> You get the password to open each one at the end of that night. So come, and stay to the end.</p>
-          <p><strong>A free replay of every night.</strong> If you are working one evening, you can still catch up.</p>
-        </div>
-        <div class="sec-cta left"><a class="btn" href="#register" data-to-form="free">Save my free seat</a></div>
-      </div>
-    </section>
-
-    <section class="sec" id="host">
+    <!-- A. The fear, named (Copy's optional section A) -->
+    <section class="sec s-fear" id="fear">
       <div class="wrap">
-        <div class="host">
-          <div class="host-photo" id="host-photo">Photo of Dr. Stella Immanuel coming</div>
-          <div>
-            <h2>Your host: Dr. Stella Immanuel</h2>
-            <p>Dr. Stella Immanuel is a pastor. She has been preparing her own house since about 2015. In 2021, when the power went out across Texas for days, her house had power.</p>
-            <p>She got there the hard way. Mice got into her rice and beans. She bought food her family would not eat. She paid a solar company more than $50,000 and still did not have the power she needed.</p>
-            <p>In these four nights she shows you what to do first.</p>
-            <p style="margin-top:22px"><a class="btn" href="#register" data-to-form="host">Save my free seat</a></p>
-          </div>
-        </div>
+        <h2>Nobody knows what <span class="mk mk-swipe" data-mk>2027</span> will bring.</h2>
+        <ul class="fear-tags">
+          <li>A storm</li>
+          <li>The power out for days</li>
+          <li>Empty shelves</li>
+          <li>The economy</li>
+          <li>War</li>
+          <li>A cyber attack</li>
+          <li>Ten minutes to leave</li>
+        </ul>
+        <p class="lead">You can't control any of it. You can get your house ready.</p>
       </div>
     </section>
 
-    <section class="sec cream" id="home">
-      <div class="wrap narrow">
-        <h2>Will this work for my home?</h2>
-        <div class="rows">
-          <p><strong>"I live in an apartment."</strong> Yes. You don't need land. Night three covers water and power for apartments.</p>
-          <p><strong>"I don't have a lot to spend."</strong> Preparedness is not buying the most expensive survival kit. You start where you are, and you build steadily.</p>
-          <p><strong>"I'm starting from zero."</strong> Good. Night two is for you. Your first 72 hours get planned in one evening.</p>
-          <p><strong>"I already have supplies."</strong> Night four shows you the whole path, so you can see what is done and what is missing.</p>
-          <p><strong>"My family thinks I'm overdoing it."</strong> Bring them to night one. It starts with Joseph, and it is about wisdom, not fear.</p>
-        </div>
-        <div class="sec-cta left"><a class="btn" href="#register" data-to-form="home">Save my free seat</a></div>
-      </div>
-    </section>
-
-    <section class="sec" id="faq">
+    <!-- 2. You've had the warnings, not the plan -->
+    <section class="sec s-tried" id="tried">
       <div class="wrap">
-        <div class="sec-head"><h2>Questions</h2></div>
+        <h2>You've had the warnings.</h2>
+        <ul class="tried-list">
+          <li><span class="strike" data-mk>A few cases of water</span></li>
+          <li><span class="strike" data-mk>Some cans in the cupboard</span></li>
+          <li><span class="strike" data-mk>Videos you saved for later</span></li>
+          <li><span class="strike" data-mk>A list you never finished</span></li>
+          <li><span class="strike" data-mk>"I'll start tomorrow"</span></li>
+        </ul>
+        <p class="big-line">What you never had is <span class="mk mk-swipe" data-mk>the plan</span>.</p>
+        <div class="cta"><p class="cta-line">Get the plan.</p><a class="btn" href="#register" data-to-form="tried">Save my free seat</a></div>
+      </div>
+    </section>
+
+    <!-- 3. The four nights -->
+    <section class="sec s-nights" id="nights">
+      <div class="wrap">
+        <h2>Four nights. <span class="mk mk-line" data-mk>One plan</span>.</h2>
+        <p class="lead">Live at 6&nbsp;PM Central. Free. You watch from home.</p>
+        <ol class="night-cards">
+          <li class="ncard"><p class="ncard-when"><span class="ncard-n">1</span> Night 1 · Tue Jan 19</p><h3>Why We Prepare</h3><p>Joseph stored grain because he was wise. See where your house stands.</p></li>
+          <li class="ncard ncard-key"><p class="ncard-when"><span class="ncard-n">2</span> Night 2 · Wed Jan 20</p><h3>Your First 72 Hours</h3><p>Build your family's plan live. Your bag. Your meeting place. Done that night.</p></li>
+          <li class="ncard"><p class="ncard-when"><span class="ncard-n">3</span> Night 3 · Thu Jan 21</p><h3>Water And Power</h3><p>For a house or an apartment. Even if everything runs on electricity.</p></li>
+          <li class="ncard"><p class="ncard-when"><span class="ncard-n">4</span> Night 4 · Fri Jan 22</p><h3>Every Step After That</h3><p>Three days. Two weeks. A month. Three months. Know your next step.</p></li>
+        </ol>
+        <div class="cta"><p class="cta-line">All four nights are free.</p><a class="btn" href="#register" data-to-form="nights">Save my free seat</a></div>
+      </div>
+    </section>
+
+    <!-- 4. Dr. Stella -->
+    <section class="sec s-host" id="host">
+      <div class="wrap host-grid">
+        <figure class="host-fig">
+          <img src="/assets/lp/stella_29.webp" width="1100" height="821" alt="Dr. Stella Immanuel" loading="lazy" decoding="async" />
+          <figcaption>Dr. Stella Immanuel · pastor · your host</figcaption>
+        </figure>
+        <div>
+          <h2>She learned this the expensive way.</h2>
+          <ul class="host-facts">
+            <li><b>Since 2015,</b> she has been getting her own house ready.</li>
+            <li><b>Texas, 2021:</b> the power went out for days. Her house had power.</li>
+            <li><b>Her mistakes:</b> mice in the rice, and <span class="mk mk-ring" data-mk>$50,000</span> to a solar company.</li>
+          </ul>
+          <div class="cta"><p class="cta-line">Learn from her mistakes, not yours.</p><a class="btn" href="#register" data-to-form="host">Save my free seat</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Is this for me? -->
+    <section class="sec s-forme" id="for-me">
+      <div class="wrap">
+        <h2>Is this for me?</h2>
+        <ul class="forme-list">
+          <li><b>"I live in an apartment."</b> You don't need land. Night three is for you.</li>
+          <li><b>"I don't have much to spend."</b> Start where you are. Build steadily.</li>
+          <li><b>"I'm starting from zero."</b> Good. Night two plans your first 72 hours.</li>
+          <li><b>"I already have supplies."</b> Night four shows what is done and what is missing.</li>
+          <li><b>"My family thinks I'm overdoing it."</b> Bring them to night one. It starts with Joseph.</li>
+        </ul>
+        <div class="cta"><p class="cta-line">Start where you are.</p><a class="btn" href="#register" data-to-form="for-me">Save my free seat</a></div>
+      </div>
+    </section>
+
+    <!-- 6. Free with your seat -->
+    <section class="sec s-free" id="free">
+      <div class="wrap">
+        <h2><span class="mk mk-swipe" data-mk>Free</span> with your seat</h2>
+        <ul class="free-list">
+          <li>Four live nights with Dr. Stella</li>
+          <li>Dr. Stella's Readiness Score test</li>
+          <li>A workbook for every night</li>
+          <li>A free replay of every night</li>
+        </ul>
+        <p class="small-line">You get each workbook's password at the end of that night.</p>
+        <div class="cta"><p class="cta-line">It takes one minute.</p><a class="btn" href="#register" data-to-form="free">Save my free seat</a></div>
+      </div>
+    </section>
+
+    <!-- 7. Questions -->
+    <section class="sec s-faq" id="faq">
+      <div class="wrap">
+        <h2>Quick answers</h2>
         <div class="faq">
           <details><summary>Is it really free?</summary><p>Yes. All four nights are free. You don't need a card to save your seat.</p></details>
-          <details><summary>What is it, exactly?</summary><p>A free online event. Four live classes with Dr. Stella Immanuel, one each night. She teaches, and you follow along at home.</p></details>
-          <details><summary>When is it?</summary><p>Tuesday, January 19 to Friday, January 22, 2027. Every night starts at 6&nbsp;PM Central. That is US Central time. Your calendar link shows it in your own time zone.</p></details>
-          <details><summary>How do I join?</summary><p>You watch online, on your phone or your computer. After you save your seat, we email you the link. You don't go anywhere.</p></details>
-          <details><summary>Do I need to be there live?</summary><p>Come live if you can. On night two you build your 72-hour plan together with Dr. Stella. Each night's workbook password is given at the end of that night. If you are working, every night has a free replay.</p></details>
-          <details><summary>What do I need?</summary><p>A pen and paper, and a phone or a computer. You don't need to buy anything before you come.</p></details>
-          <details><summary>Is this about fear?</summary><p>No. Nobody knows what 2027 will bring, and nobody here will tell you they do. This is about having a plan for your house, so you are prepared and not scared.</p></details>
+          <details><summary>What is it, exactly?</summary><p>A free online event. Four live classes with Dr. Stella Immanuel, one each night, on getting your house ready for an emergency.</p></details>
+          <details><summary>When is it?</summary><p>Tuesday, January 19 to Friday, January 22, 2027. Every night starts at 6&nbsp;PM Central (US time).</p></details>
+          <details><summary>How do I watch?</summary><p>On your phone or your computer, from home. We email you the link. There is nothing to download.</p></details>
+          <details><summary>What if I'm working?</summary><p>Every night has a free replay. Come live if you can: on night two you build your plan with Dr. Stella.</p></details>
+          <details><summary>Is this about fear?</summary><p>No. Nobody knows what 2027 will bring. This is about having a plan, so you are prepared and not scared.</p></details>
           <!-- Shown only when PNS_CONFIG.showOfferFaq is true (pending Charles: Dec 12 rule says registration assets say nothing about an offer). -->
-          <details data-offer-faq hidden><summary>Is there an offer?</summary><p>Yes. On the last night, Dr. Stella will tell you about a paid program for people who want her help doing the full plan at home. It is optional. The four nights are free, and you will know what to do first whether you buy anything or not.</p></details>
-          <details><summary>Will you text me?</summary><p>Only if you tick the box on the form. You get reminders before each night. Reply STOP at any time to end them.</p></details>
+          <details data-offer-faq hidden><summary>Is there an offer?</summary><p>Yes. On the last night Dr. Stella tells you about a paid program. It is optional, and the four nights are free.</p></details>
         </div>
       </div>
     </section>
 
-    <section class="sec final">
-      <div class="wrap">
-        <h2>Don't wait till something happens to find out you weren't ready.</h2>
-        <p>Four nights. Live online. Free. Tuesday, January 19, 6&nbsp;PM Central.</p>
-        <a class="btn" href="#register" data-to-form="final">Save my free seat</a>
-        <p class="under">Be prepared, not scared.</p>
+    <!-- 8. Final CTA -->
+    <section class="sec s-final" id="final">
+      <div class="wrap final-grid">
+        <div>
+          <h2>Don't wait till something happens.</h2>
+          <p class="lead">A free online event. Starts <span class="mk mk-ring" data-mk>Tuesday, January 19</span>, 6&nbsp;PM Central.</p>
+          <a class="btn" href="#register" data-to-form="final">Save my free seat</a>
+          <p class="under">Be prepared, not scared.</p>
+        </div>
+        <img class="final-photo" src="/assets/lp/stella_17.webp" width="1100" height="950" alt="" loading="lazy" decoding="async" />
       </div>
     </section>
   </main>

@@ -138,6 +138,18 @@
         mCta.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0);
       }).observe(card);
     }
+    // Marker marks draw themselves on as they come into view (Brand v3: "the marker draws itself on").
+    // Without JS, without IntersectionObserver or with reduced motion they are simply there: the undrawn state
+    // only applies under html.mk-anim.
+    var marks = $$('[data-mk]');
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (marks.length && 'IntersectionObserver' in window && !still) {
+      document.documentElement.classList.add('mk-anim');
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('on'); io.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
+      marks.forEach(function (m) { io.observe(m); });
+    }
 
     var form = $('#reg-form');
     if (!form) return;
