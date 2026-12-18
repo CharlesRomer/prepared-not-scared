@@ -18,7 +18,7 @@ test('content: the Pack set (17 statements, Pack IDs, Pack scale), 5 profile que
   assert.deepEqual(D.scale, [{ v: 0, label: 'Not yet' }, { v: 1, label: 'Partly' }, { v: 2, label: 'Yes' }]);
   assert.equal(S.maxValue(D), 2);
   assert.deepEqual(D.areas.map(a => [a.code, a.name, a.night]),
-    [['plan', 'Your first 72 hours', 2], ['water', 'Water', 3], ['power', 'Power and the house', 3], ['food', 'Food', 4]]);
+    [['plan', "Your family's plan", 2], ['water', 'Water', 3], ['power', 'Power and your home', 3], ['food', 'Food', 4]]);
   const by = a => D.questions.filter(q => q.area === a).map(q => q.code);
   assert.deepEqual(by('plan'), ['w1a', 'w1b', 'w2c', 'w11a', 'w12a']);
   assert.deepEqual(by('water'), ['w2a', 'w3a', 'w3b']);
@@ -28,6 +28,62 @@ test('content: the Pack set (17 statements, Pack IDs, Pack scale), 5 profile que
   assert.deepEqual(D.profile[3].options.map(o => o.label), ['Baby', 'Someone over 70', 'A pet', 'All-electric home', 'None of these']);
   assert.ok(D.profile[3].multi && D.profile[3].options[4].exclusive);
   assert.deepEqual(D.bands.map(b => b.name), ['Just starting', 'Partway there', 'Well on your way']);
+});
+
+// The Pack's statements (pns/work/offer/pack_tool_spec_DRAFT.md part 6, master 72804d9), word for word, minus week 5.
+// If the Offer side rewords one in the Pack, change it here and in score-content.js in the same commit.
+const PACK = [
+  'Our family plan is written on one page and everyone here has seen it',
+  'We have two meeting places and an out-of-state contact, and everyone knows them',
+  'We have 3 days of drinking water for everyone here',
+  'We have 3 days of food we can eat without cooking',
+  'There is a packed bag for each person and we could leave in ten minutes',
+  'We have 14 days of water stored',
+  'We have a water filter and have used it once',
+  'We have a written 14-day menu of food we already eat',
+  'We have 14 days of food at home',
+  'We can light the house and charge our phones for 3 days with the power off',
+  'We have 30 days of food at home, dated and rotated',
+  'We can cook a hot meal without power, safely',
+  'We have a toilet and hand-washing plan with no running water',
+  'One room in our home has backup power for what must keep running',
+  'Smoke and carbon monoxide alarms work and everyone knows the shut-offs',
+  'Our documents are in one folder we can grab, and we keep cash at home',
+  'One other household near us knows our plan and we know theirs',
+];
+
+test('content: statements are the Pack wording, word for word (w6a "with the power off", never "grid")', () => {
+  assert.deepEqual(D.questions.map(q => q.text), PACK);
+  assert.ok(!/grid/i.test(JSON.stringify(D)));
+});
+
+test('content: each area has its own night line, with the date of that night (Central) and 6 PM Central', () => {
+  const ev = require('../netlify/functions/lib/event.js');
+  const sessions = ev.sessions;
+  assert.equal(sessions.length, 4);
+  for (const a of D.areas) {
+    assert.ok(a.nightLine && /6 PM Central\.$/.test(a.nightLine), a.code);
+    assert.ok(a.nightLine.startsWith('Night ' + a.night + ' '), a.code);
+    const d = new Date(sessions[a.night - 1]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' }).replace(',', '');
+    assert.ok(a.nightLine.includes(d), a.code + ': ' + d);
+  }
+  assert.equal(D.result.nightLine, undefined, 'the single template line is gone');
+});
+
+test('content: Copy v1.0 strings (intro, time, P5 + helper, gate note true to what the gate does, labels)', () => {
+  assert.deepEqual(D.intro.lines, [
+    'How ready would your family be in an emergency?',
+    'Read each line about your home and tap Not yet, Partly or Yes. Be honest. There are no wrong answers.',
+    'At the end you see where your house stands today, and where to start.',
+  ]);
+  assert.equal(D.intro.time, 'About 3 minutes');
+  assert.equal(D.profile[4].help, 'There is no wrong answer. You can start with very little.');
+  assert.equal(D.gate.note, 'We keep your result so you can come back to it. We never sell your email.');
+  assert.ok(!/seat/i.test(JSON.stringify(D.gate)), 'the gate does not register her, so it never mentions a seat');
+  assert.equal(D.result.notDone, 'These are not done yet:');
+  assert.equal(D.result.bring, 'Bring this with you on night one.');
+  assert.equal(D.result.retake, 'Take it again');
+  assert.ok(!/most people|more than most/i.test(JSON.stringify(D.bands)), 'no claims about other people');
 });
 
 test('content: draft header, no health or medical words, no numbers in the result wording', () => {

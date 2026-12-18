@@ -41,7 +41,9 @@ window.PNS_CONFIG = {
   // Readiness Score (built in-house, v1.1: /score, words in /funnel/score-content.js). Blank = the thank-you page
   // shows the "we're sending it to your email" version of step 2 instead of the button.
   scoreUrl: '/score',
-  scoreMinutes: 2,       // honest estimate: reading every question at ~200 wpm + ~2 s per tap (see the PR)
+  scoreMinutes: 3,       // Copy v1.0: 2 was measured at a fast reader's pace; say 3 so nobody runs over
+  // Dr. Stella's filmed result clips (RS1-RS3), one per band, shown above the band message. Blank = no video box.
+  scoreBandWistiaIds: { just_starting: '', partway: '', well_on_way: '' },
 
   supportEmail: 'support@preparednotscared.org',
 

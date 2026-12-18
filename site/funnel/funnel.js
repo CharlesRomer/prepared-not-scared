@@ -491,6 +491,8 @@
       bar.style.width = Math.round(100 * i / steps.length) + '%';
       var qText = $('.sc-qtext', sec.q);
       put(qText, q.text, !!q.draft);
+      var help = $('.sc-help', sec.q);
+      if (help) { help.hidden = !q.help; help.innerHTML = q.help ? txt(q.help) : ''; }
       var opts = $('.sc-opts', sec.q);
       var nextBtn = $('.sc-next', sec.q);
       var list = st.kind === 'profile' ? q.options.map(function (o) { return { val: o.code, label: o.label, exclusive: o.exclusive }; })
@@ -567,7 +569,24 @@
     function finish() {
       var res = S.compute(answers, D);
       save(res);
+      remember();
       renderResult(res);
+    }
+    // The gate note says "We keep your result so you can come back to it": besides GHL, keep the answers on this
+    // device (localStorage pns_score, 120 days, through the replay) and reopen on the result when she comes back.
+    // Shown only to the same email and the same score_version; nothing is re-sent on a revisit.
+    var KEEP_KEY = 'pns_score', KEEP_DAYS = 120;
+    function remember() {
+      try { localStorage.setItem(KEEP_KEY, JSON.stringify({ v: D.version, email: reg.email, answers: answers, profile: profile, at: Date.now() })); } catch (e) {}
+    }
+    function recall() {
+      try {
+        var k = JSON.parse(localStorage.getItem(KEEP_KEY) || 'null');
+        if (!k || k.v !== D.version || !k.at || Date.now() - k.at > KEEP_DAYS * 864e5) return null;
+        if (!reg.email || String(k.email || '').toLowerCase() !== reg.email) return null;
+        if (!D.questions.every(function (q) { return typeof k.answers[q.code] === 'number'; })) return null;
+        return k;
+      } catch (e) { return null; }
     }
     function save(res) {
       var data = {
@@ -588,26 +607,28 @@
       if (window.fbq && !window.PNS_INTERNAL) { try { window.fbq('trackCustom', 'ReadinessScoreCompleted', { band: res.band }); } catch (e) {} }
     }
     function areaOf(code) { return D.areas.filter(function (a) { return a.code === code; })[0]; }
-    function nightDate(n) {
-      try { return new Date(C.sessions[n - 1]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' }).replace(',', ''); } catch (e) { return ''; }
-    }
     function renderResult(res) {
       var band = D.bands.filter(function (b) { return b.code === res.band; })[0];
       var start = areaOf(res.start);
       var R = D.result;
+      var clip = (C.scoreBandWistiaIds || {})[res.band];
       var h = '';
       h += '<h1 class="sc-band-h" tabindex="-1">' + txt(R.heading) + ' <span class="k">' + esc(band.name) + '</span></h1>';
+      // Dr. Stella's filmed clip for this band (RS1-RS3) above the message. No ID yet = no box (?marks=1 shows the slot).
+      if (clip || document.documentElement.classList.contains('copy-marks')) {
+        h += '<div class="vsl sc-video" data-band="' + esc(res.band) + '"><div class="vsl-empty"><strong>Video coming</strong><span>'
+          + esc(band.name) + ' clip</span></div></div>';
+      }
       h += '<p class="sub">' + txt(band.message, band.draft) + '</p>';
       h += '<div class="step sc-start"><h2>' + txt(R.startHere) + ' ' + txt(start.name, start.draft) + '</h2>';
       if (res.gaps.length) {
+        h += '<p class="sc-notdone">' + txt(R.notDone) + '</p>';
         h += '<ul class="sc-todo">' + res.gaps.map(function (c) {
           var q = D.questions.filter(function (x) { return x.code === c; })[0];
           return '<li>' + esc(q.text) + '</li>'; // the statement as written (Pack wording)
         }).join('') + '</ul>';
       } else h += '<p>' + txt(R.noGaps) + '</p>';
-      var nl = (typeof R.nightLine === 'string' ? R.nightLine : R.nightLine.text)
-        .replace('{n}', start.night).replace('{title}', C.nightTitles[start.night - 1]).replace('{date}', nightDate(start.night));
-      h += '<p class="sc-night">' + txt({ text: nl, draft: R.nightLine.draft }) + '</p></div>';
+      h += '<p class="sc-night">' + txt(start.nightLine) + '</p></div>';
       if (res.next.length) h += '<h3>' + txt(R.next) + '</h3><ul class="sc-areas">' + res.next.map(function (c) { var a = areaOf(c); return '<li>' + txt(a.name, a.draft) + '</li>'; }).join('') + '</ul>';
       if (res.good.length) h += '<h3>' + txt(R.good) + '</h3><ul class="sc-areas">' + res.good.map(function (c) { var a = areaOf(c); return '<li>' + txt(a.name, a.draft) + '</li>'; }).join('') + '</ul>';
       h += '<div class="sc-cal"><h2>' + txt(R.calendarTitle) + '</h2>'
@@ -616,6 +637,7 @@
       h += '<p class="sc-bring">' + txt(R.bring) + '</p>';
       h += '<p class="sc-retake"><a href="#" data-sc="retake">' + txt(R.retake) + '</a></p>';
       sec.result.innerHTML = h;
+      if (clip) wistia($('.sc-video', sec.result), clip);
       fillCalendar(sec.result, false);
       $('[data-sc="retake"]', sec.result).addEventListener('click', function (e) {
         e.preventDefault();
@@ -625,6 +647,8 @@
       try { $('.sc-band-h', sec.result).focus({ preventScroll: true }); } catch (e) {}
     }
 
-    show('intro');
+    var kept = recall();
+    if (kept) { answers = kept.answers; profile = kept.profile || {}; i = steps.length; renderResult(S.compute(answers, D)); }
+    else show('intro');
   }
 })();
