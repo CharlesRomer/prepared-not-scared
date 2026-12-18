@@ -33,7 +33,7 @@ test('the .ics files on disk are up to date with the config', () => {
   assert.ok(main.endsWith('\r\n'));
   // Unfolded SUMMARY of night 1 is Copy's exact title
   const unfolded = main.replace(/\r\n /g, '');
-  assert.match(unfolded, /SUMMARY:Prepared\\, Not Scared 2027 · Night 1: Why We Prepare \(Dr. Stella\\, live online\)/);
+  assert.match(unfolded, /SUMMARY:Prepared\\, Not Scared 2027 · Night 1: Why we prepare \(Dr. Stella\\, live online\)/);
   assert.match(unfolded, /TRIGGER:-PT30M/);
 });
 

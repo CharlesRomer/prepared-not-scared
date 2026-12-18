@@ -21,7 +21,7 @@ Main domain: preparednotscared.org. Pattern cloned from the Order of Kings event
 ## Registration funnel (v1)
 | URL | File | What |
 |---|---|---|
-| `/` | `site/index.html` | Registration page (Copy & Scripts funnel copy v1.0). Form → `/confirmed` (or `/vip` once `vipLive` is on). |
+| `/` | `site/index.html` | Registration page, landing v2: Copy's words (`01b_landing_v2.md` v2.2; hero + form from v1.0) on Brand's design (`pns/work/brand/page/`). Form → `/confirmed` (or `/vip` once `vipLive` is on). |
 | `/confirmed` | `site/confirmed.html` | Thank-you: calendar (Google + .ics), Readiness Score step, email/text notes, "Send the link". `?vip=1` = VIP view (display only). |
 | `/live` | `site/live.html` | Where people watch. Holding message until `liveYoutubeId` is set, then the YouTube embed (+ `liveBuyUrl` button). Every calendar entry and email links here. |
 | `/prepared-not-scared-2027.ics`, `/prepared-not-scared-2027-vip.ics` | `site/*.ics` | Apple/Outlook calendar files (4 nights; VIP adds the 4 VIP hours). Generated: `node scripts/build-ics.js`. |
@@ -31,6 +31,11 @@ Everything you'd change is in **`site/funnel/config.js`**: session times, VSL Wi
 **Consent wording** (SMS sms_v3 / WhatsApp whatsapp_v2) lives in ONE place: the `.optin` blocks in `site/index.html` (label text + `data-consent-version` on the same element). The browser sends that exact text + version; the server stores what it receives.
 
 **Submit flow** (`site/funnel/funnel.js`): the form posts to the `register` function (GHL + Meta CAPI) and, in parallel, a Netlify Forms backup (form `funnel-registration`). Then the Meta pixel `CompleteRegistration` (same event ID as the server copy) and the redirect, with `{first_name, email, sms}` in the `#fragment`. `?internal=1` marks a team browser (no pixel, no CAPI, GHL tag `pns2027-internal`); `?internal=0` undoes it. `?hero=control|variant` forces a headline.
+
+### Registration page design (landing v2)
+- `site/funnel/landing.css` is the ONLY stylesheet on `/` (no `funnel.css`). Part 1 = Brand's `page.css`, lifted as is (asset paths only: PNG marks → WebP in `site/assets/lp/`, the font → `site/assets/fonts/LibreFranklin-VF.woff2`, a 36 KB Latin subset of the variable font). Part 2 = the form, A/B arms, video embed, footer. To take a new Brand version, paste their `page.css` over Part 1 and redo the path changes.
+- Marker marks: `.mk.mk-swipe|mk-ring|mk-line` + `data-mk`. `funnel.js` adds `html.mk-anim` and `.on` as each scrolls into view, so they draw themselves on; with no JS, reduced motion or `?still` they are simply there.
+- Sticky phone button `#m-cta`: shows once the form has scrolled off the top, and hides while any section button is on screen.
 
 ### `netlify/functions/register.js`: what each env var turns on
 Set in Netlify → Site configuration → Environment variables (secret, scope Functions), then redeploy. Nothing is sent anywhere while they're blank; the Netlify Forms backup always works.

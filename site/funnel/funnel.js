@@ -130,19 +130,30 @@
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
-    // Mobile sticky button: only once the form has scrolled off the top of the screen
+    // Mobile sticky button: only once the form has scrolled off the top of the screen, and never while a section's own
+    // button is on screen, so two red buttons never stack (Brand, Dec 18). A rAF-throttled scroll check rather than an
+    // IntersectionObserver: on a phone the form starts below the fold, so a fast fling can carry it from "below" to
+    // "above" without it ever intersecting, and an observer would never fire.
     var mCta = $('#m-cta');
-    if (mCta && card && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        var en = es[0];
-        mCta.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0);
-      }).observe(card);
+    if (mCta && card) {
+      var btns = $$('main [data-to-form]'), queued = false;
+      var check = function () {
+        queued = false;
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var formGone = card.getBoundingClientRect().bottom < 0;
+        var btnOnScreen = btns.some(function (b) { var r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < vh; });
+        mCta.classList.toggle('show', formGone && !btnOnScreen);
+      };
+      var queue = function () { if (!queued) { queued = true; (window.requestAnimationFrame || setTimeout)(check); } };
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      check();
     }
     // Marker marks draw themselves on as they come into view (Brand v3: "the marker draws itself on").
     // Without JS, without IntersectionObserver or with reduced motion they are simply there: the undrawn state
     // only applies under html.mk-anim.
     var marks = $$('[data-mk]');
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var still = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]still\b/.test(location.search); // ?still = every mark drawn (screenshots)
     if (marks.length && 'IntersectionObserver' in window && !still) {
       document.documentElement.classList.add('mk-anim');
       var io = new IntersectionObserver(function (es) {

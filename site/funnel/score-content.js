@@ -59,9 +59,9 @@
     // Areas, in tie-break order (a tie for "Start here" goes to the earlier one). `night` = which night covers it;
     // `nightLine` = the line under "Start here" (says only what that night has promised; dates match config.sessions).
     areas: [
-      { code: 'plan', name: "Your family's plan", night: 2, nightLine: 'Night 2 is where you build this. Your First 72 Hours, Wed Jan 20, 6 PM Central.' },
-      { code: 'water', name: 'Water', night: 3, nightLine: 'Night 3 covers this. Water And Power, Thu Jan 21, 6 PM Central.' },
-      { code: 'power', name: 'Power and your home', night: 3, nightLine: 'Night 3 covers this. Water And Power, Thu Jan 21, 6 PM Central.' },
+      { code: 'plan', name: "Your family's plan", night: 2, nightLine: 'Night 2 is where you build this. Your first 72 hours, Wed Jan 20, 6 PM Central.' },
+      { code: 'water', name: 'Water', night: 3, nightLine: 'Night 3 covers this. Water and power, Thu Jan 21, 6 PM Central.' },
+      { code: 'power', name: 'Power and your home', night: 3, nightLine: 'Night 3 covers this. Water and power, Thu Jan 21, 6 PM Central.' },
       { code: 'food', name: 'Food', night: 4, nightLine: 'Night 4 shows you every step, from three days to three months. Fri Jan 22, 6 PM Central.' },
     ],
 
