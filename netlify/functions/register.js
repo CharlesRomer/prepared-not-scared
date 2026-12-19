@@ -18,13 +18,20 @@
 const ghl = require('./lib/ghl');
 const meta = require('./lib/meta');
 const email = require('./lib/confirmation-email');
+// Readiness Score v2: the same words and math the page uses. The server recomputes every number from the 30 answers.
+const SCORE_DATA = require('../../site/funnel/score-content.js');
+const SCORE = require('../../site/funnel/score-core.js');
 
 const PNS_LOCATION_DEFAULT = 'TVXBIkNqrQ4ZS0UvnoKk';
 const CDR_LOCATION_DEFAULT = 'DFP2ZxMAUJBlGkoQlwyI';
 const ALLOWED_EVENTS = ['registration', 'vip_checkout_started', 'score_completed', 'messaging_optin'];
-// Readiness Score codes (site/funnel/score-content.js). Anything else is refused, so tags stay a known set.
-const SCORE_BANDS = ['just_starting', 'partway', 'well_on_way'];
-const SCORE_AREAS = ['plan', 'water', 'power', 'food'];
+// Readiness Score codes (site/funnel/score-content.js, documented at its top). Anything else is refused, so fields and
+// tags stay a known set. Household answers are checked against the allow-lists in score-content.js (SCORE.cleanHousehold).
+const SCORE_BANDS = SCORE_DATA.bands.map(b => b.code);
+const SCORE_AREAS = SCORE_DATA.areas.map(a => a.code);
+const SCORE_HOUSE = SCORE_DATA.household.questions.map(q => q.field);
+// Household answer -> tag prefix (SPEC_v2 part 3: pns_home_*, pns_worry_*; the rest follow the same pattern).
+const HOUSE_TAG = { home: 'pns_home_', people: 'pns_people_', depends: 'pns_dep_', worry: 'pns_worry_', held_back: 'pns_heldback_', budget: 'pns_budget_', ready: 'pns_ready_', trained: 'pns_trained_' };
 const E164 = /^\+[1-9]\d{7,14}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CHAIN_BUDGET_MS = 8000;
@@ -56,13 +63,7 @@ function normalize(d) {
     internal: truthy(d.internal),
   };
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(k => { out[k] = str(d[k], 300); });
-  if (out.event === 'score_completed') {
-    out.score = {
-      version: str(d.score_version, 20), band: str(d.score_band, 20), start: str(d.score_start_area, 20),
-      areas: str(d.score_areas, 200), answers: str(d.score_answers, 2000), at: str(d.score_at, 40) || new Date().toISOString(),
-      home_type: str(d.home_type, 40), adults: str(d.adults, 10), children: str(d.children, 10), household_ticks: str(d.household_ticks, 120), prep_budget: str(d.prep_budget, 20),
-    };
-  }
+  if (out.event === 'score_completed') out.score = scoreFrom(d);
   // Messaging consent needs a usable number; otherwise it is recorded as not given.
   for (const ch of ['sms', 'whatsapp']) {
     const yes = truthy(d[ch + '_consent']) && !!phone;
@@ -72,6 +73,40 @@ function normalize(d) {
     out[ch + '_consent_text'] = yes ? str(d[ch + '_consent_text'], 1500) : '';
   }
   return out;
+}
+
+// Readiness Score v2 post -> { ok, fields, tags } recomputed from pns_rs_answers, or { ok: false }. Strict: the 30 answers
+// must be exactly 30 digits 0-4; every household answer must be on its allow-list (required ones present, "pick up to"
+// and "No one" rules kept); any number the browser also sent (pct, band, areas, lowest, night, priority count) must match.
+function scoreFrom(d) {
+  const bad = { ok: false };
+  if (str(d.pns_rs_version, 30) !== SCORE_DATA.version) return bad;
+  const answers = SCORE.parseAnswers(str(d.pns_rs_answers, 100), SCORE_DATA);
+  if (!answers) return bad;
+  const house = SCORE.cleanHousehold(Object.fromEntries(SCORE_HOUSE.map(f => [f, str(d['pns_rs_' + f], 120)])), SCORE_DATA);
+  if (!house) return bad;
+  const res = SCORE.compute(answers, SCORE_DATA);
+  const fields = {
+    pns_rs_version: SCORE_DATA.version,
+    pns_rs_pct: String(res.pct),
+    pns_rs_band: res.band,
+    pns_rs_lowest_area: res.lowest,
+    pns_rs_night: String(res.night),
+    pns_rs_priority_count: String(res.priorityCount),
+    pns_rs_answers: SCORE.answerString(answers, SCORE_DATA),
+  };
+  res.areas.forEach((a, k) => { fields['pns_rs_area_' + (k + 1)] = String(a.pct); });
+  for (const k of Object.keys(fields)) {
+    if (d[k] != null && d[k] !== '' && str(d[k], 100) !== fields[k]) return bad; // the page and the server disagree
+  }
+  SCORE_HOUSE.forEach(f => { fields['pns_rs_' + f] = house[f]; });
+  const at = str(d.pns_rs_at, 40);
+  fields.pns_rs_at = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(at) ? at : new Date().toISOString();
+  if (!SCORE_BANDS.includes(res.band) || !SCORE_AREAS.includes(res.lowest)) return bad;
+  const tags = ['pns2027-score-done', 'pns2027-score-' + res.band.replace(/_/g, '-'), 'pns2027-lowest-' + res.lowest];
+  SCORE_HOUSE.forEach(f => { if (house[f]) house[f].split(',').forEach(v => tags.push(HOUSE_TAG[f] + v)); });
+  if (house.ready === 'now') tags.push('pns2027-hot-lead');
+  return { ok: true, fields, tags };
 }
 
 function contactBase(r) {
@@ -109,18 +144,14 @@ async function pnsChain(r, env, deadline) {
       return 'ok';
     }
     if (r.event === 'score_completed') {
-      // Readiness Score: email (+ first name) and the score fields only. No phone, no email, no Meta, no CDR.
+      // Readiness Score: email (+ first name), the pns_rs_* fields and the score tags. No phone, no email, no Meta, no CDR.
+      // Fields that don't exist in GHL yet are skipped (scripts/ghl-setup-fields.js --apply creates them).
       const sc = r.score;
       const ids = await safeFieldIds(api);
-      const contact = { email: r.email, customFields: ghl.customFields(ids, {
-        pns_score_version: sc.version, pns_score_band: sc.band, pns_score_start_area: sc.start, pns_score_areas: sc.areas,
-        pns_score_answers: sc.answers, pns_home_type: sc.home_type, pns_adults: sc.adults, pns_children: sc.children,
-        pns_household_ticks: sc.household_ticks, pns_prep_budget: sc.prep_budget, pns_score_at: sc.at,
-      }) };
+      const contact = { email: r.email, customFields: ghl.customFields(ids, sc.fields) };
       if (r.first_name) contact.firstName = r.first_name;
       const c = await api.upsert(contact);
-      await api.addTags(c.id, ['pns2027-score-done', 'pns2027-score-' + sc.band.replace(/_/g, '-'), 'pns2027-start-' + sc.start]
-        .concat(r.internal ? ['pns2027-internal'] : []));
+      await api.addTags(c.id, sc.tags.concat(r.internal ? ['pns2027-internal'] : []));
       return 'ok';
     }
     if (r.event === 'messaging_optin') {
@@ -229,7 +260,7 @@ exports.handler = async function (event) {
   if (!ALLOWED_EVENTS.includes(r.event)) return json(400, { ok: false, error: 'event' });
   if (!EMAIL_RE.test(r.email)) return json(400, { ok: false, error: 'email' });
   if (r.event === 'registration' && !r.first_name) return json(400, { ok: false, error: 'name' });
-  if (r.event === 'score_completed' && (!SCORE_BANDS.includes(r.score.band) || !SCORE_AREAS.includes(r.score.start))) return json(400, { ok: false, error: 'score' });
+  if (r.event === 'score_completed' && !r.score.ok) return json(400, { ok: false, error: 'score' });
   if (r.event === 'messaging_optin' && !(r.phone && (r.sms_consent || r.whatsapp_consent))) return json(400, { ok: false, error: 'consent' });
 
   const env = process.env;
@@ -242,4 +273,4 @@ exports.handler = async function (event) {
   return json(200, { ok: true, ghl: ghlStatus, meta: metaStatus, cdr: cdrStatus });
 };
 
-exports._test = { normalize, cdrAllowed, recentEmails };
+exports._test = { normalize, cdrAllowed, recentEmails, scoreFrom };

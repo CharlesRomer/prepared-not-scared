@@ -304,15 +304,19 @@ test('ad attribution: a repeat sign-up (already tagged) never overwrites pns_fir
   assert.ok(up.body.customFields.some(x => x.id === 'f_utm_content' && x.field_value === 'ad_999'), 'latest ad still updated');
 });
 
-// ---- Readiness Score (event score_completed) ----
+// ---- Readiness Score v2 (event score_completed) ----
+// 30 answers: faith 4,4,4 (100) · supplies 1,0,2 (25) · the rest 3,3,3 (75). Total 12 + 3 + 24*3 = 87 -> 72.5 -> 73%.
+const ANSWERS = ['4', '4', '4', '1', '0', '2'].concat(Array(24).fill('3')).join(',');
 const score = (over = {}) => Object.assign({
-  event: 'score_completed', email: 'Score@Example.com', first_name: '', score_version: 'rs_v1_pack20', score_band: 'partway',
-  score_start_area: 'water', score_areas: 'plan:good;water:start;power:next;food:next',
-  score_answers: 'w1a=2;w1b=0;w2a=1', home_type: 'house', adults: '2', children: '4_plus',
-  household_ticks: 'baby,pet', prep_budget: '100_500', score_at: '2026-12-18T10:00:00.000Z', internal: false,
+  event: 'score_completed', email: 'Score@Example.com', first_name: '', pns_rs_version: 'rs_v2_stella30',
+  pns_rs_answers: ANSWERS, pns_rs_pct: 73, pns_rs_band: 'growing', pns_rs_lowest_area: 'supplies', pns_rs_night: 4, pns_rs_priority_count: 2,
+  pns_rs_area_1: 100, pns_rs_area_2: 25, pns_rs_area_3: 75, pns_rs_area_4: 75, pns_rs_area_5: 75, pns_rs_area_6: 75,
+  pns_rs_area_7: 75, pns_rs_area_8: 75, pns_rs_area_9: 75, pns_rs_area_10: 75,
+  pns_rs_home: 'rural', pns_rs_people: '3_4', pns_rs_depends: 'children,parents', pns_rs_worry: 'power,cyber', pns_rs_held_back: 'start',
+  pns_rs_budget: '1000_3000', pns_rs_ready: 'now', pns_rs_trained: 'no', pns_rs_at: '2026-12-19T10:00:00.000Z', internal: false,
 }, over);
 
-test('score: PNS upsert with score fields + tags only; no email, no Meta, no CDR, no first-ad write; name optional', async () => {
+test('score: PNS upsert with the pns_rs_* fields + tags only; no email, no Meta, no CDR, no first-ad write; name optional', async () => {
   const f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1', META_DATASET_ID: 'd', META_CAPI_TOKEN: 't', CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr' });
   const r = await post(handler, score());
   assert.equal(r.statusCode, 200);
@@ -323,34 +327,53 @@ test('score: PNS upsert with score fields + tags only; no email, no Meta, no CDR
   assert.equal(ups[0].body.email, 'score@example.com');
   assert.equal(ups[0].body.phone, undefined);
   assert.equal(ups[0].body.firstName, undefined, 'no name sent -> none written');
-  const cf = Object.fromEntries(ups[0].body.customFields.map(x => [x.id, x.field_value]));
-  assert.equal(cf.f_band, 'partway');
-  assert.equal(cf.f_answers, 'w1a=2;w1b=0;w2a=1');
-  assert.equal(cf.f_home, 'house');
-  assert.equal(cf.f_adults, '2');
-  assert.equal(cf.f_children, '4_plus');
-  assert.equal(cf.f_ticks, 'baby,pet');
-  assert.equal(cf.f_utm, undefined, 'no registration fields');
+  const cf = Object.fromEntries(ups[0].body.customFields.map(x => [x.id.replace(/^f_rs_/, ''), x.field_value]));
+  assert.deepEqual(cf, {
+    version: 'rs_v2_stella30', pct: '73', band: 'growing', lowest_area: 'supplies', night: '4', priority_count: '2', answers: ANSWERS,
+    area_1: '100', area_2: '25', area_3: '75', area_4: '75', area_5: '75', area_6: '75', area_7: '75', area_8: '75', area_9: '75', area_10: '75',
+    home: 'rural', people: '3_4', depends: 'children,parents', worry: 'power,cyber', held_back: 'start', budget: '1000_3000', ready: 'now',
+    at: '2026-12-19T10:00:00.000Z',
+  }, 'pns_rs_trained is not in this GHL yet -> skipped, the rest written');
   const tags = f.calls.filter(c => /\/tags$/.test(c.url)).map(c => c.body.tags);
-  assert.deepEqual(tags, [['pns2027-score-done', 'pns2027-score-partway', 'pns2027-start-water']]);
+  assert.deepEqual(tags, [['pns2027-score-done', 'pns2027-score-growing', 'pns2027-lowest-supplies',
+    'pns_home_rural', 'pns_people_3_4', 'pns_dep_children', 'pns_dep_parents', 'pns_worry_power', 'pns_worry_cyber',
+    'pns_heldback_start', 'pns_budget_1000_3000', 'pns_ready_now', 'pns_trained_no', 'pns2027-hot-lead']]);
   assert.equal(f.calls.filter(c => c.url.endsWith('/conversations/messages')).length, 0, 'no email');
   assert.equal(f.calls.filter(c => /graph\.facebook\.com/.test(c.url)).length, 0, 'no CAPI');
   assert.equal(f.calls.filter(c => c.method === 'PUT').length, 0, 'no pns_first_* write');
 });
 
-test('score: first name written when given; band tag uses hyphens; internal tag', async () => {
+test('score: the server recomputes from the answers; only the answers are required; name + internal tag', async () => {
   const f = fresh({ GHL_PIT_PNS: 'tok' });
-  await post(handler, score({ first_name: 'Angela', score_band: 'well_on_way', score_start_area: 'food', internal: true }));
-  assert.equal(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.firstName, 'Angela');
-  assert.deepEqual(f.calls.find(c => /\/tags$/.test(c.url)).body.tags, ['pns2027-score-done', 'pns2027-score-well-on-way', 'pns2027-start-food', 'pns2027-internal']);
+  const lean = score({ first_name: 'Angela', internal: true, pns_rs_ready: 'looking', pns_rs_trained: '', pns_rs_depends: 'none', pns_rs_worry: 'war',
+    pns_rs_answers: Array(30).fill('1').join(',') });
+  ['pns_rs_pct', 'pns_rs_band', 'pns_rs_lowest_area', 'pns_rs_night', 'pns_rs_priority_count'].concat(Array.from({ length: 10 }, (_, k) => 'pns_rs_area_' + (k + 1))).forEach(k => delete lean[k]);
+  assert.equal((await post(handler, lean)).statusCode, 200);
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert')).body;
+  assert.equal(up.firstName, 'Angela');
+  const cf = Object.fromEntries(up.customFields.map(x => [x.id.replace(/^f_rs_/, ''), x.field_value]));
+  assert.equal(cf.pct, '25'); assert.equal(cf.band, 'getting_started'); assert.equal(cf.lowest_area, 'faith'); assert.equal(cf.night, '1');
+  assert.equal(cf.priority_count, '30'); assert.equal(cf.area_7, '25');
+  assert.deepEqual(f.calls.find(c => /\/tags$/.test(c.url)).body.tags, ['pns2027-score-done', 'pns2027-score-getting-started', 'pns2027-lowest-faith',
+    'pns_home_rural', 'pns_people_3_4', 'pns_dep_none', 'pns_worry_war', 'pns_heldback_start', 'pns_budget_1000_3000', 'pns_ready_looking', 'pns2027-internal']);
 });
 
-test('score: unknown band or area -> 400; bad email -> 400; honeypot -> 200 and nothing sent; no env -> skipped', async () => {
+test('score: strict validation -> 400 (answers, numbers that disagree, household allow-lists, version); honeypot; no env', async () => {
   let f = fresh({ GHL_PIT_PNS: 'tok' });
-  assert.equal((await post(handler, score({ score_band: 'hacker' }))).statusCode, 400);
-  assert.equal((await post(handler, score({ score_start_area: 'faith' }))).statusCode, 400);
-  assert.equal((await post(handler, score({ score_start_area: 'money' }))).statusCode, 400, 'old rs_v1 area');
-  assert.equal((await post(handler, score({ email: 'nope' }))).statusCode, 400);
+  const bad = [
+    { pns_rs_answers: ANSWERS + ',4' }, { pns_rs_answers: ANSWERS.slice(0, -2) }, { pns_rs_answers: ANSWERS.replace(/^4/, '5') },
+    { pns_rs_answers: '' }, { pns_rs_answers: ANSWERS.replace(/^4/, 'x') },
+    { pns_rs_pct: 99 }, { pns_rs_band: 'well_prepared' }, { pns_rs_band: 'hacker' }, { pns_rs_lowest_area: 'faith' }, { pns_rs_night: 2 },
+    { pns_rs_priority_count: 0 }, { pns_rs_area_2: 30 },
+    { pns_rs_home: 'castle' }, { pns_rs_home: '' }, { pns_rs_home: 'house,apt' }, { pns_rs_people: '7' }, { pns_rs_depends: 'none,pets' },
+    { pns_rs_worry: 'power,war,cyber' }, { pns_rs_worry: '' }, { pns_rs_held_back: 'lazy' }, { pns_rs_budget: '997' }, { pns_rs_ready: '' },
+    { pns_rs_trained: 'maybe' }, { pns_rs_version: 'rs_v1_pack20' }, { pns_rs_version: '' },
+    { email: 'nope' },
+  ];
+  for (const over of bad) assert.equal((await post(handler, score(over))).statusCode, 400, JSON.stringify(over));
+  assert.equal(f.calls.length, 0, 'nothing sent for any of them');
+  const old = { event: 'score_completed', email: 'a@b.co', score_version: 'rs_v1_pack20', score_band: 'partway', score_start_area: 'water', score_answers: 'w1a=2' };
+  assert.equal((await post(handler, old)).statusCode, 400, 'a v1 post (old tab) is refused');
   const hp = await post(handler, score({ company: 'bot' }));
   assert.deepEqual(hp.body, { ok: true });
   assert.equal(f.calls.length, 0);
@@ -358,6 +381,14 @@ test('score: unknown band or area -> 400; bad email -> 400; honeypot -> 200 and 
   const r = await post(handler, score());
   assert.deepEqual(r.body, { ok: true, ghl: 'skipped', meta: 'skipped', cdr: 'skipped' });
   assert.equal(f.calls.length, 0);
+});
+
+test('score: length caps (a huge field is cut, never stored whole)', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  assert.equal((await post(handler, score({ pns_rs_home: 'house'.repeat(1000) }))).statusCode, 400);
+  assert.equal((await post(handler, score({ first_name: 'A'.repeat(500) }))).statusCode, 200);
+  assert.equal(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.firstName.length, 80);
+  assert.equal((await post(handler, score({ pns_rs_at: 'x'.repeat(500) }))).statusCode, 200, 'a bad time is replaced by now');
 });
 
 test('ad set is written whole: a sign-up with fewer UTMs blanks the rest (no mixing two ads)', async () => {

@@ -6,7 +6,7 @@
 //   node scripts/ghl-setup-fields.js --location DFP2ZxMAUJBlGkoQlwyI --token-env GHL_PIT_CDR --apply
 //
 // Token scopes needed: locations/customFields.readonly + locations/customFields.write.
-const { FIELD_KEYS, LARGE_TEXT_KEYS, BASE, VERSION } = require('../netlify/functions/lib/ghl');
+const { FIELD_KEYS, LARGE_TEXT_KEYS, NUMBER_KEYS, BASE, VERSION } = require('../netlify/functions/lib/ghl');
 
 function arg(name, def) {
   const i = process.argv.indexOf(name);
@@ -41,7 +41,7 @@ async function call(method, path, body) {
     const fk = 'contact.' + key;
     if (byKey.has(fk)) { console.log(`  exists        ${fk}  (id ${byKey.get(fk).id}, ${byKey.get(fk).dataType})`); continue; }
     missing++;
-    const dataType = LARGE_TEXT_KEYS.includes(key) ? 'LARGE_TEXT' : 'TEXT';
+    const dataType = LARGE_TEXT_KEYS.includes(key) ? 'LARGE_TEXT' : NUMBER_KEYS.includes(key) ? 'NUMERICAL' : 'TEXT';
     if (!apply) { console.log(`  would create  ${fk}  (${dataType})`); continue; }
     try {
       // GHL derives the fieldKey from the name, so the name is the key itself.

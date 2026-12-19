@@ -36,12 +36,10 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       { id: prefix + 'f_utm_campaign', fieldKey: 'contact.pns_utm_campaign' },
       { id: prefix + 'f_first_content', fieldKey: 'contact.pns_first_utm_content' },
       { id: prefix + 'f_first_at', fieldKey: 'contact.pns_first_registered_at' },
-      { id: prefix + 'f_band', fieldKey: 'contact.pns_score_band' },
-      { id: prefix + 'f_answers', fieldKey: 'contact.pns_score_answers' },
-      { id: prefix + 'f_home', fieldKey: 'contact.pns_home_type' },
-      { id: prefix + 'f_adults', fieldKey: 'contact.pns_adults' },
-      { id: prefix + 'f_children', fieldKey: 'contact.pns_children' },
-      { id: prefix + 'f_ticks', fieldKey: 'contact.pns_household_ticks' },
+      // Readiness Score v2: every pns_rs_* field exists except pns_rs_trained (so the "skip unknown fields" path is tested)
+      ...['version', 'pct', 'band', 'area_1', 'area_2', 'area_3', 'area_4', 'area_5', 'area_6', 'area_7', 'area_8', 'area_9', 'area_10',
+        'lowest_area', 'night', 'priority_count', 'answers', 'at', 'home', 'people', 'depends', 'worry', 'held_back', 'budget', 'ready']
+        .map(k => ({ id: prefix + 'f_rs_' + k, fieldKey: 'contact.pns_rs_' + k })),
     ] } })],
     [['POST', /\/contacts\/upsert$/], ({ body }) => (upsertStatus === 200
       ? { json: { new: isNew, contact: { id: prefix + 'c1', tags: existingTags, locationId: body.locationId } } }
