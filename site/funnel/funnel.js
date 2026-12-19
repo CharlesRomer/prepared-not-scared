@@ -177,8 +177,8 @@
   }
 
   // News carousel (#fear, Charles Dec 19): the list is cloned once (aria-hidden, so it is read once) and the track
-  // scrolls up by exactly one list, at about 24 px a second. It only runs while on screen, and pauses on hover, keyboard
-  // focus or a touch. With reduced motion, ?still or no IntersectionObserver it stays a plain list you can scroll.
+  // scrolls up by exactly one list, at about 24 px a second. It only runs while on screen, and pauses for a mouse over it
+  // or keyboard focus on it (never for a tap). With reduced motion, ?still or no IntersectionObserver it stays a plain list you can scroll.
   function initNews(still) {
     var win = $('[data-news] .news-win'), track = win && win.querySelector('.news-track'), list = track && track.querySelector('.news-list');
     if (!list || still || !('IntersectionObserver' in window)) return;
@@ -198,9 +198,7 @@
       Array.prototype.forEach.call(track.querySelectorAll('img[loading="lazy"]'), function (img) { img.loading = 'eager'; });
     }, { rootMargin: '900px 0px' });
     pre.observe(win);
-    var t;
-    win.addEventListener('touchstart', function () { clearTimeout(t); win.classList.add('hold'); }, { passive: true });
-    win.addEventListener('touchend', function () { clearTimeout(t); t = setTimeout(function () { win.classList.remove('hold'); }, 1500); }, { passive: true });
+    // No touch hold (Dec 19): on phones it keeps moving; a cancelled touch used to leave it stopped.
   }
 
   function initForm(form) {

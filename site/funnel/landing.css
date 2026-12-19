@@ -525,8 +525,10 @@ html:not(.news-anim) .news-list > li:nth-child(n+5) { display: none; }
 @media (min-width: 600px) and (max-width: 899px), (min-width: 1100px) { html:not(.news-anim) .news-list > li:nth-child(5), html:not(.news-anim) .news-list > li:nth-child(6) { display: revert; } }
 html.news-anim .news-track { animation: news-up var(--news-dur, 70s) linear infinite; animation-play-state: paused; will-change: transform; }
 html.news-anim .news-win.run .news-track { animation-play-state: running; }
-html.news-anim .news-win.run:hover .news-track, html.news-anim .news-win.run:focus-within .news-track,
-html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
+/* Pause only for a mouse over it or keyboard focus on it. On phones a tap used to focus the box (tabindex) or leave a sticky
+   :hover, and the carousel stayed stopped until you tapped elsewhere (Charles, Dec 19: "stops scrolling every now and again"). */
+@media (hover: hover) and (pointer: fine) { html.news-anim .news-win.run:hover .news-track { animation-play-state: paused; } }
+html.news-anim .news-win.run:focus-visible .news-track { animation-play-state: paused; }
 @keyframes news-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 .news-note { margin-top: 14px; font-size: 13px; line-height: 1.4; color: #b9b2a5; }
 .news-src { margin-top: 8px; font-size: 13px; color: #b9b2a5; }
@@ -646,3 +648,40 @@ html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
 }
 @media (min-width: 1024px) { .night h3 { font-size: 21px; } .night p { font-size: 16.5px; } }
 @media (min-width: 1200px) { .night h3 { font-size: 23px; } .night p { font-size: 17px; } }
+
+/* =====================================================================================================================
+   PART 9: Funnel, Charles Dec 19 (second round): night cards as value, host timeline, smaller carousel note on phones
+   ===================================================================================================================== */
+/* Night cards: no pictures ("they look AI-generated ... it needs to look like value"). Each card shows what you leave with
+   that night on a workbook sheet, with the live time stamped. */
+@media (min-width: 600px) and (max-width: 899px) { .night { grid-template-columns: 92px 1fr; } }
+@media (min-width: 900px) { .night { grid-template-rows: auto 1fr auto; } .night .n { flex-wrap: wrap; } }
+.night .live { display: block; margin-top: 6px; font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; line-height: 1.25; color: var(--red); }
+.night.two .live { color: #ff7a6e; }
+@media (min-width: 900px) { .night .live { flex-basis: 100%; margin: -6px 0 2px; font-size: 12px; } }
+.night .get { grid-column: 1 / -1; margin: 0 12px 14px; background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; color: var(--ink); padding: 11px 14px 12px; box-shadow: 0 1px 2px rgba(30,18,8,.3), 0 6px 10px -6px rgba(30,18,8,.35); }
+.night .get .gl { font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #5e5850; line-height: 1.2; }
+.night .get ul { margin-top: 4px; }
+.night .get li { position: relative; padding: 8px 0 8px 28px; border-top: 1px dashed rgba(24, 21, 19, .32); font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+.night .get li:first-child { border-top: 0; }
+.night .get li::before { content: ""; position: absolute; left: -3px; top: 4px; width: 26px; height: 22px; background: url("/assets/lp/tick_ink.webp") center / contain no-repeat; }
+.night .get .wb { margin-top: 4px; padding-top: 8px; border-top: 1.5px solid var(--ink); font-size: 13.5px; line-height: 1.3; }
+@media (min-width: 600px) and (max-width: 899px) { .night .get { margin: 0 16px 16px; } .night .get ul { columns: 3; column-gap: 22px; } .night .get li { break-inside: avoid; border-top: 0; } }
+@media (min-width: 900px) { .night .get { margin: 0 14px 16px; } }
+@media (min-width: 1200px) { .night .get li { font-size: 16px; } }
+
+/* Host: a real timeline (Charles: "make that look like an actual timeline"), in time order, red dots on the two that matter */
+.tl { position: relative; margin-top: 4px; padding-left: 34px; }
+.tl::before { content: ""; position: absolute; left: 8px; top: 12px; bottom: 14px; width: 3px; background: var(--ink); }
+.tl li { position: relative; padding: 0 0 28px; font-size: 18px; line-height: 1.42; }
+.tl li:last-child { padding-bottom: 0; }
+.tl li::before { content: ""; position: absolute; left: -34px; top: 6px; width: 19px; height: 19px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 3.5px solid var(--ink); }
+.tl li.hot::before { background: var(--red); border-color: var(--red); box-shadow: 0 0 0 4px rgba(214, 40, 27, .18); }
+.tl b { display: block; font-size: 32px; font-weight: 900; letter-spacing: -.03em; line-height: 1; margin-bottom: 6px; }
+.tl li.hot b { color: var(--red); }
+.tl strong { font-weight: 900; }
+.tl .aside { display: block; margin-top: 6px; font-size: 14.5px; font-style: italic; line-height: 1.4; color: var(--grey); }
+@media (min-width: 900px) { .tl b { font-size: 40px; } .tl li { font-size: 19px; } }
+
+/* The note under the carousel, much smaller on phones (Charles) */
+@media (max-width: 599px) { .news-note { font-size: 11px; line-height: 1.35; margin-top: 10px; } .news-src { font-size: 12px; } }
