@@ -431,3 +431,42 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
   .night .np img { aspect-ratio: 3 / 2; object-position: 50% 50%; }
   .seat .seat-pic { margin: 36px 0 0; max-width: 470px; }
 }
+
+/* =====================================================================
+   PART 6 = Funnel, Charles's feedback of Dec 19.
+   Phones (under 900): the video is on the first screen. Order: date, headline, VIDEO, sub, the four, facts, form.
+   The wall stops being a band above the words and sits dimmed behind the date and headline instead.
+   "A free online event" and the About/Contact header links are gone (markup); the date keeps its ring.
+   ===================================================================== */
+.eyebrow .date { margin-top: 4px; }
+@media (min-width: 900px) {
+  .eyebrow .date { margin: 0 0 0 26px; }
+}
+@media (max-width: 899px) {
+  .hero { padding-top: 20px; }
+  .hero .wrap { display: flex; flex-direction: column; }
+  .hero .head, .hero .hv-control, .hero .l { display: contents; }
+  html[data-hero="variant"] .hero .hv-variant { display: contents; }
+  .hero .eyebrow { order: 1; }
+  .hero h1 { order: 2; margin-top: 14px; }
+  .hero .video { order: 3; margin-top: 18px; }
+  .hero .sub { order: 4; margin-top: 18px; }
+  .hero .four { order: 5; }
+  .hero .facts { order: 6; }
+  .hero .form { order: 7; }
+  .hero .wall { position: absolute; left: 0; right: 0; top: 0; height: min(118vw, 620px); margin: 0; }
+  .hero .wall::after { background: linear-gradient(to bottom, rgba(11, 10, 9, .72) 0, rgba(11, 10, 9, .8) 55%, #0b0a09 100%); }
+  .hero h1, .hero .eyebrow { text-shadow: 0 2px 18px rgba(0, 0, 0, .85); }
+}
+@media (max-width: 599px) {
+  .hero h1 { font-size: clamp(32px, 9.2vw, 38px); }
+  .hero .sub { font-size: 18px; }
+  /* the details strip, smaller on phones so the form comes up */
+  .hero .facts { margin-top: 18px; padding: 12px 14px 11px; gap: 9px 12px; }
+  .hero .facts div { font-size: 12px; line-height: 1.25; }
+  .hero .facts b { font-size: 17px; margin: 0 0 1px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .hero .facts { grid-template-columns: repeat(4, auto); gap: 0 14px; padding: 16px 18px 14px; }
+  .hero .facts b { font-size: 19px; white-space: nowrap; }
+}
