@@ -614,19 +614,20 @@
     }
   }
   // =====================================================================
-  // Readiness Score (/score). Every word comes from /funnel/score-content.js; scoring from /funnel/score-core.js.
-  // One question per screen, tap = next. The result is shown in WORDS only (never a number).
+  // Readiness Score v2 (/score): Dr. Stella's 30 questions, one area (3 questions) per screen, then "About your
+  // household" (8, not scored), then the gate (only if we don't know her), then the result: her %, area bars, band,
+  // lowest area + its night, her priority list, and the calendar. Every word: /funnel/score-content.js; math: score-core.js.
   // =====================================================================
   function initScore() {
     var D = window.PNS_SCORE_DATA, S = window.PNSScore;
     var app = $('#score-app');
     if (!D || !S || !app) return;
     var reg = readReg();
-    var steps = D.profile.map(function (q) { return { kind: 'profile', q: q }; })
-      .concat(D.questions.map(function (q) { return { kind: 'scored', q: q }; }));
-    var i = -1, profile = {}, answers = {}, busy = false;
+    var AREAS = D.areas.length, HOUSE = AREAS; // screens 0..9 = areas, 10 = household
+    var i = -1, answers = {}, house = {};
     var sec = { intro: $('#sc-intro', app), q: $('#sc-q', app), gate: $('#sc-gate', app), result: $('#sc-result', app) };
     var bar = $('.sc-progress span', app);
+    var nextBtn = $('.sc-next', sec.q);
 
     function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     // A string, or {text, draft}: drafts are wrapped so ?marks=1 shows them in yellow.
@@ -638,7 +639,8 @@
     function show(name) {
       Object.keys(sec).forEach(function (k) { sec[k].hidden = k !== name; });
       $('.sc-progress', app).hidden = name !== 'q';
-      try { window.scrollTo(0, 0); } catch (e) {}
+      // a new sheet starts at the top at once (the page's smooth scrolling is for in-page links)
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
     }
 
     // ---- Intro ----
@@ -651,57 +653,91 @@
     put($('.sc-back', sec.q), D.back);
     put($('.sc-back', sec.gate), D.back);
 
-    // ---- Questions ----
-    function renderStep() {
-      var st = steps[i], q = st.q;
-      busy = false;
-      bar.style.width = Math.round(100 * i / steps.length) + '%';
-      var qText = $('.sc-qtext', sec.q);
-      put(qText, q.text, !!q.draft);
-      var help = $('.sc-help', sec.q);
-      if (help) { help.hidden = !q.help; help.innerHTML = q.help ? txt(q.help) : ''; }
-      var opts = $('.sc-opts', sec.q);
-      var nextBtn = $('.sc-next', sec.q);
-      var list = st.kind === 'profile' ? q.options.map(function (o) { return { val: o.code, label: o.label, exclusive: o.exclusive }; })
-        : D.scale.map(function (o) { return { val: o.v, label: o.label }; });
-      var current = st.kind === 'profile' ? profile[q.code] : answers[q.code];
-      opts.innerHTML = list.map(function (o) {
-        var on = q.multi ? (current || []).indexOf(o.val) !== -1 : current === o.val;
-        return '<button type="button" class="sc-opt" aria-pressed="' + (on ? 'true' : 'false') + '" data-val="' + esc(o.val) + '"' + (o.exclusive ? ' data-exclusive="1"' : '') + '>' + txt(o.label, st.kind === 'profile' && q.draft) + '</button>';
-      }).join('');
-      nextBtn.hidden = !q.multi;
-      if (q.multi) { put(nextBtn, q.next || 'Next'); nextBtn.disabled = !(current && current.length); }
-      $$('.sc-opt', opts).forEach(function (b, n) {
-        b.addEventListener('click', function () {
-          if (busy) return;
-          var val = list[n].val;
-          if (q.multi) {
-            var sel = (profile[q.code] || []).slice();
-            var at = sel.indexOf(val);
-            if (at !== -1) sel.splice(at, 1);
-            else if (list[n].exclusive) sel = [val];
-            else { sel = sel.filter(function (v) { return !list.some(function (o) { return o.exclusive && o.val === v; }); }); sel.push(val); }
-            profile[q.code] = sel;
-            $$('.sc-opt', opts).forEach(function (x, k) { x.setAttribute('aria-pressed', sel.indexOf(list[k].val) !== -1 ? 'true' : 'false'); });
-            nextBtn.disabled = !sel.length;
-            return;
-          }
-          busy = true;
-          if (st.kind === 'profile') profile[q.code] = val; else answers[q.code] = val;
-          $$('.sc-opt', opts).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-          setTimeout(advance, 150);
-        });
-      });
-      show('q');
-      try { qText.focus({ preventScroll: true }); } catch (e) {}
+    // ---- One block of answer buttons ----
+    function block(id, label, hint, opts) {
+      return '<div class="sc-item" role="group" aria-labelledby="' + id + '"><p class="sc-q" id="' + id + '">' + label + '</p>'
+        + (hint ? '<p class="sc-hint">' + hint + '</p>' : '')
+        + '<div class="sc-opts">' + opts + '</div></div>';
     }
-    $('.sc-next', sec.q).addEventListener('click', function () { if ((profile[steps[i].q.code] || []).length) advance(); });
-    function advance() {
-      i++;
-      if (i < steps.length) return renderStep();
+    function opt(q, val, label, on, extra) {
+      return '<button type="button" class="sc-opt" data-q="' + esc(q) + '" data-val="' + esc(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (extra || '') + '>' + label + '</button>';
+    }
+
+    // ---- Screens ----
+    function areaQuestions(n) { return D.questions.filter(function (q) { return q.area === D.areas[n].code; }); }
+    function complete() {
+      if (i < HOUSE) return areaQuestions(i).every(function (q) { return typeof answers[q.code] === 'number'; });
+      return D.household.questions.every(function (q) { return q.optional || (house[q.field] || []).length; });
+    }
+    function refresh() {
+      // pressed state, "pick up to" limits, Next
+      $$('.sc-opt', sec.q).forEach(function (b) {
+        var qc = b.getAttribute('data-q'), v = b.getAttribute('data-val');
+        if (i < HOUSE) { b.setAttribute('aria-pressed', String(answers[qc]) === v ? 'true' : 'false'); return; }
+        var hq = D.household.questions.filter(function (x) { return x.field === qc; })[0];
+        var sel = house[qc] || [];
+        var on = sel.indexOf(v) !== -1;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.disabled = !!(hq.max && !on && sel.length >= hq.max);
+      });
+      nextBtn.disabled = !complete();
+    }
+    function renderStep() {
+      bar.style.width = Math.round(100 * i / (AREAS + 1)) + '%';
+      var head = $('.sc-qtext', sec.q), help = $('.sc-help', sec.q), list = $('.sc-qs', sec.q);
+      var h = '';
+      if (i < HOUSE) {
+        var area = D.areas[i];
+        head.innerHTML = esc(area.name) + '<span class="sc-of">: ' + (i + 1) + ' ' + esc(D.nav.of) + ' ' + AREAS + '</span>';
+        help.hidden = true; help.innerHTML = '';
+        h = areaQuestions(i).map(function (q) {
+          var n = D.questions.indexOf(q) + 1;
+          return block('sc-' + q.code, n + '. ' + esc(q.text), '', D.scale.map(function (s) { return opt(q.code, s.v, esc(s.label), answers[q.code] === s.v); }).join(''));
+        }).join('');
+        put(nextBtn, D.nav.next);
+      } else {
+        var H = D.household;
+        put(head, H.title);
+        help.hidden = false; help.innerHTML = txt(H.line);
+        h = H.questions.map(function (q, k) {
+          var hint = q.optional ? H.optional : q.multi ? (q.max ? H.pickUpTo : H.pickAll) : '';
+          return block('sc-' + q.code, (k + 1) + '. ' + esc(q.text), hint ? esc(hint) : '', q.options.map(function (o) {
+            return opt(q.field, o.code, esc(o.label), false, o.exclusive ? ' data-exclusive="1"' : '');
+          }).join(''));
+        }).join('');
+        put(nextBtn, H.button);
+      }
+      list.innerHTML = h;
+      refresh();
+      show('q');
+      try { head.focus({ preventScroll: true }); } catch (e) {}
+    }
+    $('.sc-qs', sec.q).addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.sc-opt') : null;
+      if (!b || b.disabled) return;
+      var qc = b.getAttribute('data-q'), v = b.getAttribute('data-val');
+      if (i < HOUSE) answers[qc] = Number(v);
+      else {
+        var hq = D.household.questions.filter(function (x) { return x.field === qc; })[0];
+        var sel = (house[qc] || []).slice();
+        if (!hq.multi) sel = (hq.optional && sel[0] === v) ? [] : [v];
+        else if (sel.indexOf(v) !== -1) sel.splice(sel.indexOf(v), 1);
+        else if (b.hasAttribute('data-exclusive')) sel = [v];
+        else {
+          var excl = hq.options.filter(function (o) { return o.exclusive; }).map(function (o) { return o.code; });
+          sel = sel.filter(function (x) { return excl.indexOf(x) === -1; });
+          if (!hq.max || sel.length < hq.max) sel.push(v);
+        }
+        house[qc] = sel;
+      }
+      refresh();
+    });
+    nextBtn.addEventListener('click', function () {
+      if (!complete()) return;
+      if (i < HOUSE) { i++; return renderStep(); }
       if (reg.email) return finish();
       renderGate();
-    }
+    });
     $('.sc-back', sec.q).addEventListener('click', function (e) {
       e.preventDefault();
       if (i <= 0) { i = -1; show('intro'); return; }
@@ -718,7 +754,7 @@
       put($('[data-sc="gate-note"]', sec.gate), D.gate.note);
       show('gate');
     }
-    $('.sc-back', sec.gate).addEventListener('click', function (e) { e.preventDefault(); i = steps.length - 1; renderStep(); });
+    $('.sc-back', sec.gate).addEventListener('click', function (e) { e.preventDefault(); i = HOUSE; renderStep(); });
     var gateForm = $('#sc-gate-form', sec.gate);
     gateForm.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -741,10 +777,10 @@
     }
     // The gate note says "We keep your result so you can come back to it": besides GHL, keep the answers on this
     // device (localStorage pns_score, 120 days, through the replay) and reopen on the result when she comes back.
-    // Shown only to the same email and the same score_version; nothing is re-sent on a revisit.
+    // Shown only to the same email and the same score version; nothing is re-sent on a revisit.
     var KEEP_KEY = 'pns_score', KEEP_DAYS = 120;
     function remember() {
-      try { localStorage.setItem(KEEP_KEY, JSON.stringify({ v: D.version, email: reg.email, answers: answers, profile: profile, at: Date.now() })); } catch (e) {}
+      try { localStorage.setItem(KEEP_KEY, JSON.stringify({ v: D.version, email: reg.email, answers: answers, house: house, at: Date.now() })); } catch (e) {}
     }
     function recall() {
       try {
@@ -755,67 +791,74 @@
         return k;
       } catch (e) { return null; }
     }
+    // The post to the register function: the spec's GHL field names (pns_rs_*). The server recomputes every number
+    // from pns_rs_answers and refuses a post whose numbers don't match.
     function save(res) {
       var data = {
         event: 'score_completed', email: reg.email, first_name: reg.first_name || '',
-        score_version: D.version, score_band: res.band, score_start_area: res.start, score_areas: res.areas,
-        score_answers: S.answerString(answers, D), score_at: new Date().toISOString(),
+        pns_rs_version: D.version, pns_rs_pct: res.pct, pns_rs_band: res.band,
+        pns_rs_lowest_area: res.lowest, pns_rs_night: res.night, pns_rs_priority_count: res.priorityCount,
+        pns_rs_answers: S.answerString(answers, D), pns_rs_at: new Date().toISOString(),
         internal: !!window.PNS_INTERNAL, company: '',
       };
-      D.profile.forEach(function (p) { var v = profile[p.code]; data[p.field] = Array.isArray(v) ? v.join(',') : (v || ''); });
+      res.areas.forEach(function (a, k) { data['pns_rs_area_' + (k + 1)] = a.pct; });
+      D.household.questions.forEach(function (q) { data['pns_rs_' + q.field] = (house[q.field] || []).join(','); });
       try {
         fetch('/.netlify/functions/register', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(function () {});
       } catch (e) {}
       // Netlify Forms backup copy (form "readiness-score")
       var nf = new URLSearchParams();
       nf.set('form-name', 'readiness-score');
-      Object.keys(data).forEach(function (k) { nf.set(k, data[k] === true ? 'true' : data[k] === false ? 'false' : String(data[k])); });
+      Object.keys(data).forEach(function (k) { if (k !== 'event') nf.set(k, data[k] === true ? 'true' : data[k] === false ? 'false' : String(data[k])); });
       try { fetch('/', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: nf.toString() }).catch(function () {}); } catch (e) {}
-      if (window.fbq && !window.PNS_INTERNAL) { try { window.fbq('trackCustom', 'ReadinessScoreCompleted', { band: res.band }); } catch (e) {} }
+      // Pixel: the event name only. No answers, no band, no area (nothing she told us goes to Meta).
+      if (window.fbq && !window.PNS_INTERNAL) { try { window.fbq('trackCustom', 'ReadinessScoreCompleted'); } catch (e) {} }
     }
-    function areaOf(code) { return D.areas.filter(function (a) { return a.code === code; })[0]; }
+    function fill(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
     function renderResult(res) {
       var band = D.bands.filter(function (b) { return b.code === res.band; })[0];
-      var start = areaOf(res.start);
       var R = D.result;
-      var clip = (C.scoreBandWistiaIds || {})[res.band];
+      var lowest = D.areas.filter(function (a) { return a.code === res.lowest; })[0];
       var h = '';
-      h += '<h1 class="sc-band-h" tabindex="-1">' + txt(R.heading) + ' <span class="k">' + esc(band.name) + '</span></h1>';
-      // Dr. Stella's filmed clip for this band (RS1-RS3) above the message. No ID yet = no box (?marks=1 shows the slot).
-      if (clip || document.documentElement.classList.contains('copy-marks')) {
-        h += '<div class="vsl sc-video" data-band="' + esc(res.band) + '"><div class="vsl-empty"><strong>Video coming</strong><span>'
-          + esc(band.name) + ' clip</span></div></div>';
-      }
-      h += '<p class="sub">' + txt(band.message, band.draft) + '</p>';
-      h += '<div class="step sc-start"><h2>' + txt(R.startHere) + ' ' + txt(start.name, start.draft) + '</h2>';
-      if (res.gaps.length) {
-        h += '<p class="sc-notdone">' + txt(R.notDone) + '</p>';
-        h += '<ul class="sc-todo">' + res.gaps.map(function (c) {
+      h += '<p class="sc-eyebrow">' + txt(R.eyebrow) + '</p>';
+      h += '<h1 class="sc-pct" tabindex="-1">' + res.pct + '%</h1>';
+      h += '<p class="sc-band"><span class="k">' + esc(band.name) + '</span></p>';
+      h += '<p class="sub">' + esc(band.message) + '</p>';
+      h += '<p class="sc-lowest">' + esc(R.lowest[0]) + '<b>' + esc(lowest.name) + '</b>' + esc(R.lowest[1]) + lowest.night + esc(R.lowest[2]) + '</p>';
+      h += '<div class="sc-sheet sc-report"><h2>' + txt(R.byArea) + '</h2><ul class="sc-bars">' + res.areas.map(function (a) {
+        return '<li><div class="sc-bar-head"><span>' + esc(D.areas[a.index].name) + '</span><b>' + a.pct + '%</b></div>'
+          + '<div class="sc-bar"><i' + (a.low ? ' class="is-low"' : '') + ' style="width:' + a.pct + '%"></i></div></li>';
+      }).join('') + '</ul></div>';
+      var intro = res.priorityCount
+        ? fill(R.introGaps, { count: res.priorityCount, items: res.priorityCount === 1 ? 'item' : 'items', areas: res.gapAreas, total: AREAS })
+        : R.introNone;
+      h += '<div class="sc-sheet sc-plan"><h2>' + txt(R.next) + '</h2><p class="sc-intro-line">' + esc(intro) + '</p><ol class="sc-focus">' + res.sorted.map(function (a, k) {
+        var items = a.gaps.length ? a.gaps.map(function (c) {
           var q = D.questions.filter(function (x) { return x.code === c; })[0];
-          return '<li>' + esc(q.text) + '</li>'; // the statement as written (Pack wording)
-        }).join('') + '</ul>';
-      } else h += '<p>' + txt(R.noGaps) + '</p>';
-      h += '<p class="sc-night">' + txt(start.nightLine) + '</p></div>';
-      if (res.next.length) h += '<h3>' + txt(R.next) + '</h3><ul class="sc-areas">' + res.next.map(function (c) { var a = areaOf(c); return '<li>' + txt(a.name, a.draft) + '</li>'; }).join('') + '</ul>';
-      if (res.good.length) h += '<h3>' + txt(R.good) + '</h3><ul class="sc-areas">' + res.good.map(function (c) { var a = areaOf(c); return '<li>' + txt(a.name, a.draft) + '</li>'; }).join('') + '</ul>';
-      h += '<div class="sc-cal"><h2>' + txt(R.calendarTitle) + '</h2>'
+          var v = Number(answers[c]);
+          return '<li><span class="sc-gq">' + esc(q.text) + '</span><span class="sc-tag ' + (v === 0 ? 'is-none' : 'is-started') + '">' + esc(D.gapStatus[v]) + '</span></li>';
+        }).join('') : '<li class="sc-clear">' + esc(R.clear) + '</li>';
+        return '<li class="sc-card' + (a.gaps.length ? '' : ' is-clear') + '"><div class="sc-card-head"><span class="sc-rank">' + (k < 9 ? '0' : '') + (k + 1) + '</span>'
+          + '<span class="sc-card-area">' + esc(D.areas[a.index].name) + '</span><span class="sc-card-pct">' + a.pct + '%</span></div><ul class="sc-gaps">' + items + '</ul></li>';
+      }).join('') + '</ol>';
+      if (res.priorityCount) h += '<p class="sc-promise">' + txt(R.plan) + '</p>';
+      h += '</div>';
+      h += '<div class="sc-cal"><h2>' + txt(R.seeYou) + '</h2><p>' + txt(R.calendarLine) + '</p>'
         + '<a class="btn btn-block" data-cal="google" href="#">' + txt(R.calendarButton) + '</a>'
         + '<p class="cal-alt"><a data-cal="ics" href="/prepared-not-scared-2027.ics">' + txt(R.calendarAlt) + '</a></p></div>';
-      h += '<p class="sc-bring">' + txt(R.bring) + '</p>';
       h += '<p class="sc-retake"><a href="#" data-sc="retake">' + txt(R.retake) + '</a></p>';
       sec.result.innerHTML = h;
-      if (clip) wistia($('.sc-video', sec.result), clip);
       fillCalendar(sec.result, false);
       $('[data-sc="retake"]', sec.result).addEventListener('click', function (e) {
         e.preventDefault();
-        profile = {}; answers = {}; i = -1; show('intro');
+        answers = {}; house = {}; i = -1; show('intro');
       });
       show('result');
-      try { $('.sc-band-h', sec.result).focus({ preventScroll: true }); } catch (e) {}
+      try { $('.sc-pct', sec.result).focus({ preventScroll: true }); } catch (e) {}
     }
 
     var kept = recall();
-    if (kept) { answers = kept.answers; profile = kept.profile || {}; i = steps.length; renderResult(S.compute(answers, D)); }
+    if (kept) { answers = kept.answers; house = kept.house || {}; i = HOUSE; renderResult(S.compute(answers, D)); }
     else show('intro');
   }
 })();

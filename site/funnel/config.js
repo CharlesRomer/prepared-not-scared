@@ -41,12 +41,10 @@ window.PNS_CONFIG = {
   regVslComingSoon: false,
   vipVslWistiaId: '',
 
-  // Readiness Score (built in-house, v1.1: /score, words in /funnel/score-content.js). Blank = the thank-you page
-  // shows the "we're sending it to your email" version of step 2 instead of the button.
+  // Readiness Score (built in-house, v2: Dr. Stella's own 30-question assessment; /score, words in /funnel/score-content.js).
+  // Blank = the thank-you page shows the "we're sending it to your email" version of step 2 instead of the button.
   scoreUrl: '/score',
-  scoreMinutes: 3,       // Copy v1.0: 2 was measured at a fast reader's pace; say 3 so nobody runs over
-  // Dr. Stella's filmed result clips (RS1-RS3), one per band, shown above the band message. Blank = no video box.
-  scoreBandWistiaIds: { just_starting: '', partway: '', well_on_way: '' },
+  scoreMinutes: '3-5',   // her own estimate ("Takes 3-5 minutes"); /confirmed says "Takes {scoreMinutes} minutes"
 
   supportEmail: 'support@preparednotscared.org',
 
