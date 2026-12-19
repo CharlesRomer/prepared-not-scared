@@ -654,11 +654,9 @@ html.news-anim .news-win.run:focus-visible .news-track { animation-play-state: p
    ===================================================================================================================== */
 /* Night cards: no pictures ("they look AI-generated ... it needs to look like value"). Each card shows what you leave with
    that night on a workbook sheet, with the live time stamped. */
-@media (min-width: 600px) and (max-width: 899px) { .night { grid-template-columns: 92px 1fr; } }
-@media (min-width: 900px) { .night { grid-template-rows: auto 1fr auto; } .night .n { flex-wrap: wrap; } }
 .night .live { display: block; margin-top: 6px; font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; line-height: 1.25; color: var(--red); }
 .night.two .live { color: #ff7a6e; }
-@media (min-width: 900px) { .night .live { flex-basis: 100%; margin: -6px 0 2px; font-size: 12px; } }
+@media (min-width: 900px) { .night .n { flex-wrap: wrap; } .night .live { flex-basis: 100%; margin: -6px 0 2px; font-size: 12px; } }
 .night .get { grid-column: 1 / -1; margin: 0 12px 14px; background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; color: var(--ink); padding: 11px 14px 12px; box-shadow: 0 1px 2px rgba(30,18,8,.3), 0 6px 10px -6px rgba(30,18,8,.35); }
 .night .get .gl { font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #5e5850; line-height: 1.2; }
 .night .get ul { margin-top: 4px; }
