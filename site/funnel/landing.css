@@ -573,3 +573,19 @@ html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
   .clip.sheet { padding: 14px 16px 15px; }
   .clip .hl { font-size: 19.5px; }
 }
+
+/* =====================================================================================================================
+   PART 8 = Brand, the pictures redone after Charles's read of landing-v5 (Dec 19). Paste after Part 7.
+   Night cards: new pictures under the SAME file names (n1_720 to n4_720), so only the alt texts change in the markup.
+   "Free with your seat": new picture under the same name (seat_1120). "You've had the warnings": one new figure, .warn-pic.
+   ===================================================================================================================== */
+.night .np { background: #d6cdb9; }                       /* the new night pictures are light, so the loading colour is too */
+.night .np img { aspect-ratio: 3 / 2; object-position: 50% 50%; }   /* the whole picture on phones too: each one fills its frame, so no crop */
+.warn .warn-pic { margin: 22px 0 6px; transform: rotate(-.8deg); }
+@media (min-width: 900px) {
+  /* Copy's long night titles on the four-up cards: three lines at most, so the cards are a calm, equal height */
+  .night .t { padding: 14px 18px 22px; } .night h3 { font-size: 19px; line-height: 1.1; margin: 0 0 8px; } .night p { font-size: 16px; }
+  .warn .warn-pic { margin: 34px 0 0; max-width: 480px; }
+}
+@media (min-width: 1024px) { .night h3 { font-size: 21px; } .night p { font-size: 16.5px; } }
+@media (min-width: 1200px) { .night h3 { font-size: 23px; } .night p { font-size: 17px; } }
