@@ -462,6 +462,11 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
 /* Five chips (Charles, Dec 19, asked for a fifth; "Medical" is out: the free nights don't teach it, Accounts + Copy, so Copy's
    true fifth is "Your bag", night two). Five never fit one line on a phone at 15px, so under 600px they break evenly, three
    then two (Food Water Power / Your bag A family plan), instead of leaving "A family plan" alone. */
+/* Funnel, Dec 19 sweep: from 900 to 1099px (iPad landscape, small laptops) the 620px final photo sat over "6 PM Central" and
+   behind the button. Keep the photo's left edge 480px from the text, as it is from 1100 up, by sizing it to the room left. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .final .her { width: calc(100% - 480px); }
+}
 @media (max-width: 599px) {
   .four { row-gap: 0; }
   .four li:nth-child(n+4) { order: 2; margin-top: 7px; }
