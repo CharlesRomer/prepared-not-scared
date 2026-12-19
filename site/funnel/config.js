@@ -63,6 +63,10 @@ window.PNS_CONFIG = {
   // FAQ "Is there an offer?" PENDING Charles (Dec 12 rule: registration assets say nothing about an offer). false = hidden.
   showOfferFaq: false,
 
+  // Dr. Stella section: "From people she has taught" (Foundation: Message + Copy). Real messages only, with permission;
+  // none exist yet. false = hidden. Add them as <li> in index.html [data-student-messages] first, then set true.
+  showStudentMessages: false,
+
   // Yellow highlight on wording we invented (<span class="ph-copy">; only the VIP-hours calendar link today). ?marks=1 shows it for one visit.
   showCopyMarks: false,
 };

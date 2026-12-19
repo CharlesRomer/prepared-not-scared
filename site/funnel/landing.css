@@ -505,3 +505,28 @@ html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
   .news-win { height: 560px; }
   .clip .hl { font-size: 24px; }
 }
+
+/* ---- "You've had the warnings" and the Dr. Stella section, rebuilt (Copy 01c, Message's brief). Brand will restyle. ---- */
+.warn .start { font-size: 22px; font-weight: 700; line-height: 1.3; margin-top: 18px; color: #3a352f; text-wrap: pretty; }
+.warn .qlabel { font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); margin-top: 30px; }
+.warn .qs { margin-top: 10px; }
+.warn .qs li { font-size: 22px; font-weight: 800; letter-spacing: -.015em; line-height: 1.2; padding: 10px 0 10px 30px; border-top: 1.5px solid var(--ink); position: relative; }
+.warn .qs li:last-child { border-bottom: 1.5px solid var(--ink); }
+.warn .qs li::before { content: ""; position: absolute; left: 0; top: 13px; width: 16px; height: 16px; border: 2px solid var(--ink); }
+.warn .nofault { font-size: 16px; line-height: 1.4; margin-top: 18px; color: #3a352f; }
+.warn .never { font-size: 38px; margin-top: 22px; }
+.host .kicker { font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); }
+.host h2 { font-size: 38px; margin-top: 8px; }
+.factlist .aside { display: block; font-size: 15px; color: var(--grey); margin-top: 8px; font-style: italic; }
+.host .close { font-size: 24px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; margin-top: 24px; }
+.host .said { margin-top: 32px; } .host .said h3 { font-size: 20px; font-weight: 900; }
+.host .said li { margin-top: 12px; font-size: 17px; } .host .said li span { display: block; font-size: 14px; color: var(--grey); margin-top: 4px; }
+@media (min-width: 900px) {
+  .warn .two { align-items: start; }
+  .warn .start { font-size: 26px; margin-top: 22px; }
+  .warn .qlabel { margin-top: 6px; }
+  .warn .qs li { font-size: 26px; padding: 12px 0 12px 36px; } .warn .qs li::before { top: 17px; width: 18px; height: 18px; }
+  .warn .never { font-size: 52px; }
+  .host h2 { font-size: 52px; }
+  .host .close { font-size: 30px; }
+}

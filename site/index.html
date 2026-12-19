@@ -249,22 +249,29 @@
       </div>
     </section>
 
-    <!-- 2 THE WARNINGS: white. What she tried, struck through in black marker. Red mark: "the plan". (Government strip cut, Charles Dec 19.) -->
+    <!-- 2 THE WARNINGS (Copy 01c v0.2, built to Foundation: Message's brief): the turn of the page, from the headlines to the
+         four nights. Nothing of hers is crossed out any more. Six questions a plan answers; data-night = the night that answers
+         each one (Brand may show it). Red mark: "warnings". With hero B the headline becomes "Could you answer these tonight?"
+         so the page does not say "You've had the warnings" twice. Picture to come from Brand (the blank plan sheet). -->
     <section class="sec warn" id="warn">
       <div class="wrap">
         <div class="two">
           <div>
-            <h2>You've had the warnings.</h2>
-            <ul class="tried">
-              <li><span class="mk mk-line" data-mk>A few cases of water</span></li>
-              <li><span class="mk mk-line" data-mk>Some cans in the cupboard</span></li>
-              <li><span class="mk mk-line" data-mk>Videos you saved for later</span></li>
-              <li><span class="mk mk-line" data-mk>A list you never finished</span></li>
-              <li><span class="mk mk-line" data-mk>"I'll start tomorrow"</span></li>
-            </ul>
+            <h2><span class="hv-control">You've had the <span class="nb"><span class="mk mk-swipe" data-mk>warnings.</span></span></span><span class="hv-variant">Could you answer these tonight?</span></h2>
+            <p class="start">A few cases of water is a start, not a plan.</p>
           </div>
           <div>
-            <p class="never">What you never had is <span class="mk mk-swipe" data-mk>the plan.</span></p>
+            <p class="qlabel">A plan answers these.</p>
+            <ul class="qs">
+              <li data-night="1">How ready is our house?</li>
+              <li data-night="2">Where does our family meet?</li>
+              <li data-night="2">What goes in the bag?</li>
+              <li data-night="3">How many days of water do we have?</li>
+              <li data-night="3">What do we cook on with the power off?</li>
+              <li data-night="4">What do we do first? And next?</li>
+            </ul>
+            <p class="nofault">You're not behind because you're lazy or faithless. Nobody ever gave you the plan.</p>
+            <p class="never">In four nights, you answer every one.</p>
             <div class="cta"><p class="pre">Get the plan.</p><a class="btn" href="#register" data-to-form="warn">Save my free seat</a></div>
           </div>
         </div>
@@ -315,11 +322,15 @@
       </div>
     </section></div>
 
-    <!-- 4 DR. STELLA: white. Photo on a paper piece, three facts as big figures (Copy v2.2). Red mark: "$50,000". -->
+    <!-- 4 DR. STELLA (Copy 01c v0.3, built to Foundation: Message's brief): why her, for my house. The test first (Texas 2021),
+         then the years, the mistake with its ending, today, teaching. Red mark: "had power". The "Today" block needs Charles's OK
+         (it shows where she does this); if he says no, delete that <li> and the rest stands. Picture: the current one until Brand
+         has real ones (her saying the Texas line on video, her storehouse, solar, farm). -->
     <section class="sec host" id="host">
       <div class="wrap two">
         <div>
-          <h2>She learned this the expensive way.</h2>
+          <p class="kicker">February 2021</p>
+          <h2>The power went out across Texas for days. Dr. Stella's house <span class="nb"><span class="mk mk-swipe" data-mk>had power.</span></span></h2>
           <div class="photo shot">
             <picture>
               <source type="image/avif" srcset="/assets/lp/vis/host_1120.avif" />
@@ -332,11 +343,19 @@
         </div>
         <div>
           <ul class="factlist">
-            <li><b>Since 2015</b>She has been getting her own house ready.</li>
-            <li><b>Texas, 2021</b>The power went out for days. Her house had power.</li>
-            <li><b><span class="mk mk-swipe" data-mk>$50,000</span></b>Paid to a solar company. She still did not have the power she needed.</li>
+            <li><b>Since 2015</b>More than ten years of getting her own house ready. People thought she was crazy when she started.</li>
+            <li><b>$50,000</b>Paid to a solar company, and still not the power she needed. So she studied solar and built her own.<span class="aside">Mice in the rice and the beans. Food nobody would eat. She made those mistakes too.</span></li>
+            <li data-today><b>Today</b>Her own storehouse. The solar she built. A working farm outside Houston. A food bank that feeds people.</li>
+            <li><b>2026</b>She taught this live, online and in person.</li>
           </ul>
+          <p class="close">You get the plan she had to find the hard way.</p>
           <div class="cta"><p class="pre">Learn from her mistakes, not yours.</p><a class="btn" href="#register" data-to-form="host">Save my free seat</a></div>
+          <!-- Real messages from people she has taught, with permission. None exist yet: hidden until PNS_CONFIG.showStudentMessages
+               is true. Put each one in its own <li><q>...</q><span>first name, state</span></li>. Never invent one. -->
+          <div class="said" data-student-messages hidden>
+            <h3>From people she has taught</h3>
+            <ul></ul>
+          </div>
         </div>
       </div>
     </section>
