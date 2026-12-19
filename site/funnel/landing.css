@@ -470,3 +470,5 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
   .hero .facts { grid-template-columns: repeat(4, auto); gap: 0 14px; padding: 16px 18px 14px; }
   .hero .facts b { font-size: 19px; white-space: nowrap; }
 }
+/* Copy's longer night titles (01c): balanced lines, so no word sits alone on the last line of a card. */
+li.night h3 { text-wrap: balance; }
