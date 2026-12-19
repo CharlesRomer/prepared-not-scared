@@ -187,6 +187,14 @@
     setDur();
     window.addEventListener('resize', setDur);
     new IntersectionObserver(function (es) { win.classList.toggle('run', es[0].isIntersecting); }).observe(win);
+    // Brand (Dec 19): the card pictures are lazy and sit inside the clipped window, so Chrome may fetch each one only as it
+    // slides in. Once the window is within about a screen of view, ask for all of them (the clone's copies come from cache).
+    var pre = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      pre.disconnect();
+      Array.prototype.forEach.call(track.querySelectorAll('img[loading="lazy"]'), function (img) { img.loading = 'eager'; });
+    }, { rootMargin: '900px 0px' });
+    pre.observe(win);
     var t;
     win.addEventListener('touchstart', function () { clearTimeout(t); win.classList.add('hold'); }, { passive: true });
     win.addEventListener('touchend', function () { clearTimeout(t); t = setTimeout(function () { win.classList.remove('hold'); }, 1500); }, { passive: true });

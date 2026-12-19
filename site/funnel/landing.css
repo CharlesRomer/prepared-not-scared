@@ -458,6 +458,13 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
   .hero .wall::after { background: linear-gradient(to bottom, rgba(11, 10, 9, .72) 0, rgba(11, 10, 9, .8) 55%, #0b0a09 100%); }
   .hero h1, .hero .eyebrow { text-shadow: 0 2px 18px rgba(0, 0, 0, .85); }
 }
+/* Charles, Dec 19: a fifth chip, Medical, third in the row. Five never fit one line on a phone at 15px, so under 600px they
+   break evenly, three then two (Food Water Medical / Power A family plan), instead of leaving "A family plan" alone. */
+@media (max-width: 599px) {
+  .four { row-gap: 0; }
+  .four li:nth-child(n+4) { order: 2; margin-top: 7px; }
+  .four::after { content: ""; flex-basis: 100%; order: 1; height: 0; }
+}
 @media (max-width: 599px) {
   .hero h1 { font-size: clamp(32px, 9.2vw, 38px); }
   .hero .sub { font-size: 18px; }
@@ -504,6 +511,7 @@ html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
 .news-src summary { cursor: pointer; font-weight: 800; color: #e9e3d6; display: inline-block; padding: 4px 0; }
 .news-src ol { margin: 8px 0 0 18px; list-style: decimal; display: grid; gap: 6px; }
 .news-src a { color: #e9e3d6; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.news-credit { margin-top: 10px; }   /* Accounts: picture credit, the last line of Sources */
 @media (min-width: 900px) {
   .fear .wrap { min-height: 0; }
   .fear .txt { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); column-gap: 64px; align-items: start; padding-top: 0; }
