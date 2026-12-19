@@ -1,0 +1,647 @@
+/* Prepared, Not Scared 2027: registration page (/), landing v2.
+   PART 1 = Brand & Style's page.css, lifted AS IS (ook_agents pns/work/brand/page/page.css @ e1a2c7a); only the asset
+   paths changed (PNG marks -> WebP copies in /assets/lp/, the font -> a 36 KB woff2 subset in /assets/fonts/).
+   To take a new Brand version: paste their page.css over PART 1 and redo the same path changes.
+   PART 2 (bottom) = Funnel integration: the real form (fields, consent boxes, intl-tel-input, errors), headline A/B arms,
+   the video embed, the footer. This page does NOT load funnel.css. */
+
+/* Prepared, Not Scared 2027 · registration page, design v2 (Brand & Style, Dec 18).
+   Mobile first. Plain CSS, no framework. Deck v3 materials: ink, textured paper, one red marker. */
+@font-face { font-family: "Libre Franklin"; src: url("/assets/fonts/LibreFranklin-VF.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --ink: #181513; --red: #D6281B; --red-d: #A81D13; --paper: #F5EFE2; --grey: #5E5850; --line: #D8D1C2;
+  --f: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--f); color: var(--ink); background: #fff; font-size: 18px; line-height: 1.45; font-weight: 500; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } li { list-style: none; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; position: relative; }
+h1, h2 { font-weight: 900; letter-spacing: -.028em; line-height: 1.02; text-wrap: balance; }
+h2 { font-size: 40px; }
+
+/* ---------- the marker ----------
+   .mk.mk-swipe  a red marker pass behind the key words (white letters on it)
+   .mk.mk-ring   a red ring drawn round the date
+   .mk.mk-line   a black marker strike through a line
+   Funnel's JS adds html.mk-anim, then .on to each .mk as it scrolls into view: the mark draws itself.
+   Without JS (or with reduced motion) every mark is simply there. */
+.mk { position: relative; z-index: 0; display: inline-block; white-space: nowrap; }
+.nb { white-space: nowrap; }
+.mk-swipe { color: #fff; }
+.mk-swipe::before { content: ""; position: absolute; z-index: -1; left: -.2em; right: -.42em; top: -.1em; bottom: -.12em; background: url("/assets/lp/swipe_1.webp") center / 100% 100% no-repeat; }
+.mk-ring::after { content: ""; position: absolute; left: -20%; top: -76%; width: 140%; height: 252%; background: url("/assets/lp/ring_flat.webp") center / 100% 100% no-repeat; pointer-events: none; }
+/* the strike is thin and runs a little low, so the words under it still read */
+.mk-line::after { content: ""; position: absolute; left: -3%; top: 57%; width: 106%; height: 7px; background: url("/assets/lp/line_ink_1.webp") center / 100% 100% no-repeat; }
+@property --mk-a { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+html.mk-anim .mk-swipe { color: inherit; transition: color .18s .16s; }
+html.mk-anim .mk-swipe.on { color: #fff; }
+html.mk-anim .mk-swipe::before, html.mk-anim .mk-line::after { clip-path: inset(-20% 100% -20% 0); transition: clip-path .5s cubic-bezier(.3,.7,.3,1); }
+html.mk-anim .mk-swipe.on::before, html.mk-anim .mk-line.on::after { clip-path: inset(-20% 0 -20% 0); }
+html.mk-anim .mk-ring::after { --mk-a: 0deg; -webkit-mask: conic-gradient(from 290deg, #000 var(--mk-a), transparent 0); mask: conic-gradient(from 290deg, #000 var(--mk-a), transparent 0); transition: --mk-a .7s cubic-bezier(.4,.6,.3,1) .15s; }
+html.mk-anim .mk-ring.on::after { --mk-a: 360deg; }
+@media (prefers-reduced-motion: reduce) { html.mk-anim .nb { white-space: nowrap; }
+.mk-swipe { color: #fff; } html.mk-anim .mk::before, html.mk-anim .mk::after { clip-path: none; -webkit-mask: none; mask: none; transition: none; } }
+
+/* ---------- button ---------- */
+.btn { display: block; width: 100%; border: 0; cursor: pointer; font: 900 21px/1.1 var(--f); letter-spacing: -.01em; color: #fff; text-align: center; text-decoration: none;
+  background: var(--red); padding: 19px 18px 20px; border-radius: 3px; box-shadow: 0 4px 0 var(--red-d); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-d); }
+.cta { margin-top: 34px; max-width: 420px; }
+.cta .pre { font-weight: 800; font-size: 18px; letter-spacing: -.01em; margin-bottom: 12px; }
+.cta .post { font-size: 15px; font-weight: 600; margin-top: 16px; color: var(--grey); }
+.ink .cta .post { color: #cfc8ba; }
+
+/* ---------- grounds ---------- */
+.sec { padding: 64px 0 68px; position: relative; }
+.ink { background: var(--ink); color: #fff; }
+/* paper lies on top of its neighbours: grain, torn top and bottom edge, a shadow underneath */
+.lift { position: relative; z-index: 2; margin: -18px 0; filter: drop-shadow(0 5px 7px rgba(30,18,8,.28)); }
+.paper { background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; padding: 84px 0 86px;
+  -webkit-mask: url("/assets/lp/tear_top.webp") top center / 1200px 40px repeat-x, url("/assets/lp/tear_bottom.webp") bottom center / 1200px 40px repeat-x, linear-gradient(#000, #000) center / 100% calc(100% - 78px) no-repeat;
+          mask: url("/assets/lp/tear_top.webp") top center / 1200px 40px repeat-x, url("/assets/lp/tear_bottom.webp") bottom center / 1200px 40px repeat-x, linear-gradient(#000, #000) center / 100% calc(100% - 78px) no-repeat; }
+/* a piece of paper as a card */
+.sheet { background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; box-shadow: 0 1px 2px rgba(30,18,8,.35), 0 10px 18px -6px rgba(30,18,8,.35); }
+
+/* ---------- header + hero (layout kept) ---------- */
+.top { border-bottom: 1.5px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; padding-bottom: 10px; gap: 12px; }
+.top .wm { font-weight: 900; font-size: 17px; letter-spacing: -.02em; line-height: 1.1; }
+.top nav { font-size: 13px; font-weight: 600; color: var(--grey); margin-top: 3px; } .top nav a { margin-right: 12px; text-decoration: none; }
+.top .btn { width: auto; font-size: 15px; padding: 11px 14px 12px; box-shadow: 0 3px 0 var(--red-d); white-space: nowrap; }
+.hero { padding: 26px 0 58px; }
+.eyebrow { border-top: 6px solid var(--ink); padding-top: 10px; font-size: 16px; font-weight: 800; letter-spacing: -.005em; line-height: 1.3; }
+.eyebrow .long { display: none; }
+.eyebrow .date { display: table; font-size: 18px; font-weight: 900; letter-spacing: -.02em; margin: 14px 0 6px 22px; }
+.hero h1 { font-size: 41px; margin-top: 20px; text-wrap: balance; }
+.hero .sub { font-size: 19px; line-height: 1.38; margin-top: 16px; font-weight: 500; }
+.four { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.four li { font-weight: 800; font-size: 15px; border: 2px solid var(--ink); padding: 4px 8px 5px; letter-spacing: -.01em; white-space: nowrap; }
+.video { position: relative; margin-top: 22px; aspect-ratio: 16 / 9; background: #111; overflow: hidden; }
+.video img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.video picture { display: block; width: 100%; height: 100%; }   /* Funnel, Dec 19 sweep: poster as AVIF/WebP in three sizes, cropped 16:9 to what shows (was a 170 KB JPEG) */
+/* the play control sits in the corner: nothing goes over her face */
+.video .play { position: absolute; left: 14px; bottom: 14px; width: 62px; height: 62px; border-radius: 3px; background: var(--red); box-shadow: 0 4px 0 var(--red-d); }
+.video .play::after { content: ""; position: absolute; left: 23px; top: 17px; border-left: 22px solid #fff; border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
+.facts { margin: 22px -6px 0; padding: 20px 20px 18px; transform: rotate(-.7deg); display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+.facts div { font-size: 13.5px; font-weight: 600; color: var(--grey); line-height: 1.3; }
+.facts b { display: block; color: var(--ink); font-size: 22px; font-weight: 900; letter-spacing: -.025em; line-height: 1.15; margin: 1px 0 2px; }
+.form { margin-top: 34px; border: 2.5px solid var(--ink); padding: 22px 18px 20px; background: #fff; }
+.form h2 { font-size: 30px; }
+.form label { display: block; font-size: 15px; font-weight: 700; margin: 16px 0 6px; }
+.form input[type=text] { width: 100%; height: 54px; border: 1.5px solid var(--ink); border-radius: 2px; font: 500 18px var(--f); padding: 0 12px; }
+.form .consent { margin: 14px 0 16px; padding: 12px; font-size: 12.5px; line-height: 1.4; color: var(--grey); background: #f4f2ee; }
+.form .note { font-size: 14.5px; text-align: center; margin-top: 16px; font-weight: 600; }
+
+/* ---------- 1 walk-away ---------- */
+.checks { margin-top: 30px; }
+.checks li { position: relative; padding: 13px 0 13px 54px; font-size: 23px; font-weight: 800; line-height: 1.15; letter-spacing: -.018em; border-top: 1.5px solid rgba(24,21,19,.85); }
+.checks li:last-child { border-bottom: 1.5px solid rgba(24,21,19,.85); }
+.checks li::before { content: ""; position: absolute; left: 0; top: 14px; width: 30px; height: 30px; border: 3px solid var(--ink); }
+.checks li::after { content: ""; position: absolute; left: -3px; top: -4px; width: 52px; height: 44px; background: url("/assets/lp/tick_ink.webp") center / contain no-repeat; }
+
+/* ---------- A nobody knows ---------- */
+.fear { padding-bottom: 0; overflow: hidden; }
+.fear h2 { font-size: 44px; }
+.tags { display: flex; flex-wrap: wrap; gap: 12px 10px; margin: 34px -4px 0; }
+.tags li { color: var(--ink); font-weight: 800; font-size: 20px; letter-spacing: -.015em; padding: 9px 15px 10px; }
+.tags li:nth-child(4n+1) { transform: rotate(-2.2deg); } .tags li:nth-child(4n+2) { transform: rotate(1.4deg); }
+.tags li:nth-child(4n+3) { transform: rotate(-.8deg); } .tags li:nth-child(4n) { transform: rotate(2.4deg); }
+.fear .line { font-size: 27px; font-weight: 900; line-height: 1.12; letter-spacing: -.022em; margin-top: 36px; }
+.fear .line span { display: block; color: #b9b2a5; }
+.fear .her { width: 112%; max-width: none; margin: 26px -6% 0 -6%; }
+
+/* ---------- 2 warnings ---------- */
+.tried { margin-top: 26px; }
+.tried li { font-size: 25px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; padding: 7px 0; color: #3a352f; }
+.tried li:nth-child(even) .mk-line::after { transform: rotate(-.9deg) scaleX(-1); top: 60%; }
+.tried li:nth-child(2) .mk-line::after { transition-delay: .12s; } .tried li:nth-child(3) .mk-line::after { transition-delay: .24s; } .tried li:nth-child(4) .mk-line::after { transition-delay: .36s; } .tried li:nth-child(5) .mk-line::after { transition-delay: .48s; }
+.never { font-size: 46px; font-weight: 900; letter-spacing: -.03em; line-height: 1.04; margin-top: 30px; }
+.voices { margin-top: 44px; }
+.voices li { padding: 18px 20px 20px; font-size: 21px; font-weight: 800; line-height: 1.18; letter-spacing: -.018em; margin-bottom: -6px; position: relative; }
+.voices li:nth-child(1) { transform: rotate(-1.3deg); margin-right: 22px; } .voices li:nth-child(2) { transform: rotate(1deg); margin-left: 26px; z-index: 1; } .voices li:nth-child(3) { transform: rotate(-.6deg); margin-right: 10px; z-index: 2; }
+.voices small { display: block; font-size: 13.5px; font-weight: 600; color: var(--grey); margin-bottom: 6px; letter-spacing: 0; }
+.notbehind { font-size: 19px; font-weight: 700; line-height: 1.35; margin-top: 30px; }
+
+/* ---------- 3 four nights ---------- */
+.lede { font-size: 19px; font-weight: 600; margin-top: 14px; }
+.nights { margin-top: 30px; display: grid; gap: 16px; }
+.night { background: #fff; border-top: 7px solid var(--ink); display: grid; grid-template-columns: 92px 1fr; box-shadow: 0 1px 2px rgba(30,18,8,.3), 0 10px 16px -8px rgba(30,18,8,.4); }
+.night:nth-child(odd) { transform: rotate(-.5deg); } .night:nth-child(even) { transform: rotate(.45deg); }
+.night .n { border-right: 1.5px solid var(--ink); text-align: center; padding: 10px 0 6px; }
+.night .n small { display: block; font-size: 13.5px; font-weight: 700; }
+.night .n b { display: block; font-size: 84px; font-weight: 900; line-height: .92; letter-spacing: -.04em; }
+.night .t { padding: 12px 16px 16px; }
+.night .t small { font-size: 14px; font-weight: 700; color: var(--grey); }
+.night h3 { font-size: 24px; font-weight: 900; letter-spacing: -.025em; line-height: 1.05; margin: 2px 0 6px; }
+.night p { font-size: 16.5px; line-height: 1.35; }
+.night.two { background: var(--ink); color: #fff; border-top-color: var(--ink); }
+.night.two .n { border-right-color: #6b645b; } .night.two .t small { color: #cfc8ba; }
+
+/* ---------- 4 Dr. Stella ---------- */
+.host .photo { position: relative; margin: 28px 0 0; }
+.host .photo .back { position: absolute; left: 8%; right: 2%; top: 12%; bottom: 0; transform: rotate(1.6deg); }
+.host .photo img { position: relative; width: 100%; }
+.host .name { position: absolute; left: -8px; bottom: 16px; padding: 9px 16px 10px 14px; font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; transform: rotate(-1.4deg); }
+.factlist { margin-top: 26px; }
+.factlist li { padding: 16px 0 17px; border-top: 1.5px solid var(--ink); font-size: 18px; line-height: 1.35; }
+.factlist li:last-child { border-bottom: 1.5px solid var(--ink); }
+.factlist b { display: block; font-size: 40px; font-weight: 900; letter-spacing: -.035em; line-height: 1; margin-bottom: 6px; }
+.factlist .mk-swipe { margin: 4px 0 6px .12em; }
+.factlist .mk-swipe::before { top: -.17em; bottom: -.15em; }
+
+/* ---------- 5 is this for me ---------- */
+.forme { margin-top: 26px; }
+.forme li { padding: 16px 0 17px; border-top: 1.5px solid rgba(24,21,19,.85); }
+.forme li:last-child { border-bottom: 1.5px solid rgba(24,21,19,.85); }
+.forme b { display: block; font-size: 23px; font-weight: 900; letter-spacing: -.022em; line-height: 1.12; }
+.forme span { display: block; font-size: 17.5px; margin-top: 5px; }
+
+/* ---------- 6 free with your seat ---------- */
+.ticket { margin: 30px -4px 0; color: var(--ink); transform: rotate(-.8deg); padding: 6px 20px 8px; }
+.ticket li { padding: 15px 0 15px 44px; font-size: 21px; font-weight: 800; letter-spacing: -.018em; line-height: 1.15; border-bottom: 2px dashed rgba(24,21,19,.55); position: relative; }
+.ticket li:last-child { border-bottom: 0; }
+.ticket li::after { content: ""; position: absolute; left: -6px; top: 6px; width: 40px; height: 34px; background: url("/assets/lp/tick_ink.webp") center / contain no-repeat; }
+.seat .small { font-size: 15.5px; margin-top: 22px; color: #cfc8ba; font-weight: 600; }
+
+/* ---------- 7 questions ---------- */
+.faq { margin-top: 24px; border-bottom: 1.5px solid var(--ink); }
+.faq details { border-top: 1.5px solid var(--ink); }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 44px 18px 0; font-size: 21px; font-weight: 800; letter-spacing: -.018em; line-height: 1.15; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 2px; top: 9px; font-size: 34px; font-weight: 500; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq p { padding: 0 20px 20px 0; font-size: 18px; }
+
+/* ---------- 8 final ---------- */
+.final { padding-bottom: 0; overflow: hidden; }
+.final h2 { font-size: 46px; }
+.final .what { font-size: 19px; font-weight: 700; margin-top: 22px; }
+.final .date { font-size: 44px; font-weight: 900; letter-spacing: -.035em; line-height: 1; margin: 46px 0 50px 40px; }
+.final .date .mk-ring::after { top: -66%; height: 232%; }
+.final .when { font-size: 19px; font-weight: 800; }
+.final .her { width: 104%; max-width: none; margin: 30px -2% -30px; }
+.final .motto { font-size: 17px; font-weight: 800; margin-top: 18px; color: var(--ink); }
+
+/* ---------- footer + sticky ---------- */
+.foot { background: var(--ink); color: #cfc8ba; font-size: 13.5px; line-height: 1.5; padding: 58px 0 110px; position: relative; }
+.foot p { margin-bottom: 12px; }
+#m-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-top: 1.5px solid var(--ink); padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); transform: translateY(110%); transition: transform .2s; }
+#m-cta.show { transform: none; }
+#m-cta .btn { font-size: 19px; padding: 16px 12px 17px; }
+
+/* ---------- desktop ---------- */
+@media (min-width: 900px) {
+  body { font-size: 19px; }
+  .wrap { padding: 0 40px; }
+  h2 { font-size: 64px; }
+  .sec { padding: 104px 0 108px; } .paper { padding: 122px 0 124px; }
+  .top .wm { font-size: 21px; } .top nav { display: inline; font-size: 15px; margin: 0 8px 0 0; }
+  .hero { padding: 44px 0 96px; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 410px; gap: 0 54px; align-items: start; }
+  .hero h1 { font-size: 64px; margin-top: 26px; max-width: 1000px; } .hero .sub { font-size: 22px; max-width: 600px; }
+  .hero .head { grid-column: 1 / -1; margin-bottom: 34px; }
+  .eyebrow { display: inline-block; font-size: 17px; } .eyebrow .long { display: inline; } .eyebrow .date { display: inline-block; font-size: 17px; margin: 0 40px 0 46px; }
+  .four li { font-size: 17px; padding: 5px 12px 6px; }
+  .hero .l { grid-column: 1; } .video { margin-top: 0; }
+  .form { margin-top: 0; grid-column: 2; padding: 26px 24px 24px; }
+  .facts { grid-template-columns: repeat(4, auto); margin: 26px -8px 0; padding: 22px 22px 20px; gap: 0 16px; } .facts b { font-size: 21px; white-space: nowrap; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; align-items: start; } .warn .two { align-items: center; }
+  .checks { margin-top: 0; } .checks li { font-size: 27px; padding: 18px 0 18px 60px; } .checks li::before { top: 19px; } .checks li::after { top: -3px; }
+  .fear { padding-bottom: 0; } .fear h2 { font-size: 76px; max-width: 620px; }
+  .fear .wrap { min-height: 640px; } .fear .txt { max-width: 600px; padding-bottom: 96px; }
+  .tags li { font-size: 24px; padding: 11px 18px 12px; } .fear .line { font-size: 34px; }
+  .fear .her { position: absolute; right: -60px; bottom: 0; width: 640px; margin: 0; }
+  .tried li { font-size: 32px; } .never { font-size: 76px; margin-top: 0; }
+  .mk-line::after { height: 9px; }
+  .voices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 70px; } .voices li { margin: 0 !important; font-size: 23px; }
+  .nights { grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 44px; }
+  .night { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .night .n { border-right: 0; border-bottom: 1.5px solid var(--ink); text-align: left; padding: 14px 20px 8px; display: flex; align-items: flex-end; gap: 10px; }
+  .night .n b { font-size: 112px; } .night .n small { font-size: 16px; padding-bottom: 14px; }
+  .night .t { padding: 16px 20px 24px; } .night h3 { font-size: 28px; } .night p { font-size: 17.5px; }
+  .night.two .n { border-bottom-color: #6b645b; }
+  .host .photo { margin-top: 26px; } .factlist b { font-size: 54px; } .factlist li { font-size: 20px; padding: 20px 0 21px; }
+  .forme { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 40px; } .forme li:nth-last-child(2) { border-bottom: 1.5px solid rgba(24,21,19,.85); }
+  .forme b { font-size: 27px; }
+  .ticket { margin-top: 0; padding: 12px 32px 14px; } .ticket li { font-size: 25px; padding: 20px 0 20px 54px; } .ticket li::after { top: 6px; }
+  .faq { max-width: 820px; } .faq summary { font-size: 24px; padding: 22px 50px 22px 0; }
+  .final { padding-bottom: 0; } .final h2 { font-size: 84px; max-width: 640px; } .final .date { font-size: 64px; margin: 60px 0 64px 60px; }
+  .final .wrap { min-height: 660px; } .final .txt { max-width: 620px; padding-bottom: 110px; }
+  .final .her { position: absolute; right: -40px; bottom: -40px; width: 620px; margin: 0; }
+  #m-cta { display: none; }
+  .foot { padding-bottom: 60px; }
+}
+
+
+/* =====================================================================
+   PART 2: Funnel integration (registration form, A/B arms, video, footer, flags)
+   ===================================================================== */
+[hidden] { display: none !important; }
+.hv-variant { display: none; }
+html[data-hero="variant"] .hv-variant { display: block; }
+html[data-hero="variant"] .hv-control { display: none; }
+html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
+.top .wm { text-decoration: none; display: block; }
+.top nav a:hover, .foot a:hover { text-decoration: underline; }
+.btn:hover { background: #c42317; }
+.btn:focus-visible, .form input:focus-visible, .faq summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.btn[disabled] { opacity: .75; cursor: default; }
+
+/* Photos carry width/height attributes (no layout jump while they load); keep their shape. */
+.fear .her, .final .her, .host .photo img { height: auto; }
+
+/* Video: Brand's poster + corner play control until the Wistia ID is set (config.regVslWistiaId); then the iframe replaces it. */
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video .soon { position: absolute; left: 88px; bottom: 30px; color: #fff; font-size: 15px; font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+
+/* The real form inside Brand's .form card */
+.form .field { margin: 0; }
+.form .field label { display: block; font-size: 15px; font-weight: 700; margin: 16px 0 6px; }
+.form .field label .opt { font-weight: 500; color: var(--grey); }
+.form .field input { width: 100%; height: 54px; border: 1.5px solid var(--ink); border-radius: 2px; font: 500 18px var(--f); padding: 0 12px; background: #fff; color: var(--ink); }
+.form .field input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.form .field-hint { font-size: 14px; line-height: 1.4; color: var(--grey); margin-top: 6px; font-weight: 500; }
+.form .iti { width: 100%; display: block; }
+.form .iti__country-list { max-width: calc(100vw - 40px); }
+.form .optin { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px; padding: 12px; background: #f4f2ee; }
+.form .optin input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ink); }
+.form .optin label { font-size: 12.5px; line-height: 1.45; color: var(--grey); font-weight: 500; }
+.form .optin label strong { font-size: 14.5px; color: var(--ink); font-weight: 800; }
+.form .form-error { color: #b3261e; font-size: 15px; font-weight: 700; margin: 12px 0 0; }
+.form .form-error:empty { display: none; }
+.form input[aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 2px #b3261e; }   /* Dec 19 sweep: every field that needs fixing, outlined at once */
+.form .btn { margin-top: 18px; }
+.form .reassure { font-size: 14.5px; text-align: center; margin-top: 16px; font-weight: 600; }
+.form .disclosure { font-size: 12px; line-height: 1.5; color: var(--grey); margin-top: 8px; font-weight: 500; text-align: center; }
+.form .reassure { margin-top: 14px; }
+/* The consent box appears once a mobile number is being typed (funnel.js, data-optin-on-phone) */
+.form .optin:not([hidden]) { animation: optin-in .22s ease-out; }
+@keyframes optin-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .form .optin:not([hidden]) { animation: none; } }
+.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* Footer: the existing compliance footer (Accounts), in Brand's ink */
+.foot a { color: #f1ece2; }
+@media (prefers-reduced-motion: reduce) { #m-cta { transition: none; } html { scroll-behavior: auto; } }
+
+
+/* =====================================================================
+   PART 3: Brand's hero wall B (ook_agents pns/work/brand/hero_board/handoff/hero_wall.css @ 9ac1bc3), pasted AS IS.
+   To take a new version, paste over everything below this comment.
+   ===================================================================== */
+/* =====================================================================
+   HERO ON THE EVIDENCE WALL (picture B, sun through the blinds)
+   Brand & Style. Hero + header only. Load it AFTER landing.css (PART 1 + PART 2), or paste it at the very end.
+   It overrides these rules of page.css, nothing else:
+     .top (border, ground) · .top .wm · .top nav · .hero (padding, ground) · .eyebrow (colour, rule, .long)
+     .hero h1 · .hero .sub · .four li · .video / .form (shadow only)
+   The facts strip stays paper, the form card stays white with its ink border, the ring stays red.
+   Markup it needs: one <div class="wall"> as the FIRST child of <section class="hero"> (see hero_wall.html).
+   ===================================================================== */
+
+.top { position: relative; z-index: 5; background: #0b0a09; border-bottom: 0; }
+.top .wm { color: #fff; }
+.top nav, .top nav a { color: #d8d1c2; }
+
+.hero { position: relative; background: #0b0a09; padding-top: 0; }
+.hero .wrap { z-index: 2; }                       /* the page sits over the picture (phone-country list included) */
+.hero .eyebrow { color: #fff; border-top-color: #fff; }
+.hero h1 { color: #fff; }
+.hero .sub { color: #fff; }
+.hero .four li { color: #fff; border-color: #fff; background: rgba(10, 9, 8, .4); }
+.hero .video, .hero .form { box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
+
+/* ---- phone + tablet (under 900): header on ink, then the wall as a band, then the words on ink ---- */
+.hero .wall { position: relative; overflow: hidden; height: min(71.8vw, 400px); margin-bottom: -24px; pointer-events: none; }
+.hero .wall img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.hero .wall::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: linear-gradient(to bottom, #0b0a09 0, rgba(11, 10, 9, 0) 22px, rgba(11, 10, 9, 0) calc(100% - 58px), #0b0a09 100%); }
+
+/* ---- desktop (900 and up): the wall runs behind the header and the whole first screen ---- */
+@media (min-width: 900px) {
+  .top { position: absolute; left: 0; right: 0; top: 0; background: none; }
+  .hero { padding-top: 112px; }                   /* header (about 66) + the old 44 */
+  /* The picture is square, 1440 CSS px wide and centred, so every piece of evidence keeps its place against the 1120 column.
+     From 1440 up it grows with the window. Its box is the hero itself (top to bottom), never taller than the picture,
+     and the last quarter fades into the ground: no hard edge, and the dark ground just carries on under a tall form. */
+  .hero .wall { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; height: auto; max-height: max(1440px, 100vw); margin: 0; }
+  .hero .wall img, .hero .wall::after { position: absolute; top: 0; left: 50%; width: max(100%, 1440px); max-width: none; height: 100%; transform: translateX(-50%); }
+  .hero .wall img { object-position: 50% 0; }
+  .hero .wall::after {
+    background:
+      linear-gradient(to bottom, rgba(11, 10, 9, .4) 0, rgba(11, 10, 9, 0) 96px, rgba(11, 10, 9, 0) 74%, #0b0a09 100%),
+      linear-gradient(90deg, rgba(8, 7, 6, .5) 0, rgba(8, 7, 6, .36) 40%, rgba(8, 7, 6, 0) 58%); }
+  .hero .eyebrow .long { display: none; }         /* short eyebrow: "A free online event" + the ringed date */
+  /* three lines on the shadow side; smaller under 1300 so the last word never reaches the lit wall */
+  .hero h1 { font-size: clamp(46px, 4.62vw, 60px); max-width: 10.9em; text-shadow: 0 2px 28px rgba(0, 0, 0, .8), 0 0 2px rgba(0, 0, 0, .5); }
+  .hero .sub { max-width: 520px; text-shadow: 0 1px 14px rgba(0, 0, 0, .85); }
+}
+/* 900 to 1023: the four facts go two by two, or the strip pushes the form off the right edge (it did before the wall too) */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .hero .l { min-width: 0; }
+  .hero .facts { grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+}
+
+/* =====================================================================
+   PART 4 = Brand's section pictures, drop 1 (pns/work/brand/visuals/handoff/visuals.css @ 940367f), pasted as is.
+   ===================================================================== */
+/* =====================================================================
+   SECTION PICTURES, drop 1 (Brand & Style). Load after landing.css + the hero wall part, or paste at the very end.
+   Four pictures, each a real shot of the same wall / table as the hero. Markup: visuals.html. Pictures: img/ -> /assets/lp/vis/.
+   New classes: .shot, .tagwall, .gov (+ -h, -strip, -s). Rules it overrides in page.css: .fear padding-bottom, .fear .txt
+   padding-bottom, .fear .line margin, .tags (now read by screen readers only), .host .photo (the cut-out and its back sheet go).
+   ===================================================================== */
+
+/* a photo print lying on the page */
+.shot { position: relative; background: #fff; padding: 7px; box-shadow: 0 1px 2px rgba(30, 18, 8, .3), 0 16px 26px -12px rgba(30, 18, 8, .5); }
+.shot img { display: block; width: 100%; height: auto; }
+
+/* 1 WALK-AWAY: the table, under the headline */
+.walk .shot { margin: 26px 0 30px; transform: rotate(-1.1deg); }
+
+/* A THE FEAR, NAMED: the seven tags are real paper now. The list stays in the page for screen readers; the picture's alt is empty. */
+.fear { padding-bottom: 60px; }
+.fear .tags { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fear .txt > h2, .fear .txt > .line { position: relative; z-index: 1; }
+.fear .line { margin-top: 10px; }
+.fear .tagwall { position: relative; margin: 16px -20px 4px; }
+.fear .tagwall img { display: block; width: 100%; height: auto; }
+/* the wall runs out into the section's ink at the top and bottom (and at the sides on desktop), so the picture has no edge */
+.fear .tagwall::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, var(--ink) 0, rgba(24, 21, 19, 0) 6%, rgba(24, 21, 19, 0) 94%, var(--ink) 100%); }
+
+/* 2 THE WARNINGS: six government papers on one red string, above "You've had the warnings." */
+.gov { margin: 0 0 54px; }
+.gov-h { font-size: 26px; font-weight: 900; letter-spacing: -.022em; line-height: 1.12; }
+.gov-strip { margin-top: 20px; overflow: hidden; background: #8c8372; }
+.gov-strip img { display: block; width: 100%; max-width: none; height: auto; }
+.gov-s { margin-top: 12px; font-size: 14.5px; font-weight: 600; color: var(--grey); }
+
+/* 4 DR. STELLA: her prints on the wall, with the Texas clipping. The name label stays. */
+.host .photo.shot { transform: rotate(-1deg); margin-bottom: 52px; }
+.host .photo.shot .name { bottom: -34px; }   /* hangs off the print's bottom border, so it covers none of the papers */
+
+@media (min-width: 600px) {
+  /* 600 to 1199: zoomed a little, so the six papers nearly span the window (the picture has spare wall at both sides) */
+  .gov-strip img { width: 120%; margin-left: -10%; }
+}
+@media (min-width: 900px) {
+  .walk .shot { margin: 40px 0 0; }
+  .fear { padding-bottom: 108px; } .fear .wrap { min-height: 600px; } .fear .txt { padding-bottom: 0; max-width: 520px; padding-top: 40px; }
+  .fear .line { margin-top: 36px; }
+  /* 900 to 1279: the tall picture (same file as the phone), in the room right of the headline. From 1280: the wide one. */
+  .fear .tagwall { position: absolute; right: 0; top: 50%; width: min(44vw - 56px, 480px); margin: 0; transform: translateY(-50%); }
+  .fear .tagwall::after { background: linear-gradient(to bottom, var(--ink) 0, rgba(24, 21, 19, 0) 6%, rgba(24, 21, 19, 0) 94%, var(--ink) 100%),
+    linear-gradient(to right, var(--ink) 0, rgba(24, 21, 19, 0) 5%, rgba(24, 21, 19, 0) 95%, var(--ink) 100%); }
+  .gov { margin-bottom: 88px; } .gov-h { font-size: 38px; } .gov-strip { margin-top: 28px; } .gov-s { font-size: 16px; margin-top: 16px; }
+}
+@media (min-width: 1200px) {
+  /* same rule as the hero: 1440 CSS px wide, centred, grows with the window from 1440 up */
+  .gov-strip img { width: max(100%, 1440px); margin-left: 50%; transform: translateX(-50%); }
+}
+@media (min-width: 1280px) {
+  .fear .tagwall { right: -100px; width: 730px; }
+  .fear .tagwall::after { background: linear-gradient(to bottom, var(--ink) 0, rgba(24, 21, 19, 0) 10%, rgba(24, 21, 19, 0) 90%, var(--ink) 100%),
+    linear-gradient(to right, var(--ink) 0, rgba(24, 21, 19, 0) 5%, rgba(24, 21, 19, 0) 95%, var(--ink) 100%); }
+}
+
+/* PART 5 = Brand's section pictures, drop 2 (pns/work/brand/visuals/handoff2/visuals2.css @ 5d729d1), pasted as is. */
+/* =====================================================================
+   PART 5: SECTION PICTURES, drop 2 (Brand & Style). Paste at the end of /funnel/landing.css, after PART 4.
+   New classes only: .np (the picture on a night card) and .seat-pic (the workbooks under "Free with your seat").
+   One rule it adds to an existing block: .night grid rows from 900 px. Nothing else on the page changes.
+   Markup: visuals2.html. Pictures: /assets/lp/vis/ (n1_720 ... n4_720, seat_1120).
+   ===================================================================== */
+
+/* ---------- 3 THE FOUR NIGHTS: each card shows its night ---------- */
+.night .np { display: block; grid-column: 1 / -1; background: #1c120b; border-bottom: 1.5px solid var(--ink); overflow: hidden; }
+.night .np img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 25%; }   /* phone: a little off the bottom, so four cards stay short */
+.night.two .np { border-bottom-color: #6b645b; }
+
+/* ---------- 5 FREE WITH YOUR SEAT: the four workbooks and the score, on the table ---------- */
+.seat .seat-pic { margin: 26px 0 4px; transform: rotate(-1deg); }
+
+@media (min-width: 600px) and (max-width: 899px) {
+  /* tablet: picture, number, words in one row */
+  .night { grid-template-columns: 228px 92px 1fr; }
+  .night .np { grid-column: 1; border-bottom: 0; border-right: 1.5px solid var(--ink); }
+  .night.two .np { border-right-color: #6b645b; }
+  .night .np img { aspect-ratio: 3 / 2; height: 100%; object-position: 50% 50%; }
+}
+@media (min-width: 900px) {
+  .night { grid-template-rows: auto auto 1fr; }
+  .night .np img { aspect-ratio: 3 / 2; object-position: 50% 50%; }
+  .seat .seat-pic { margin: 36px 0 0; max-width: 470px; }
+}
+
+/* =====================================================================
+   PART 6 = Funnel, Charles's feedback of Dec 19.
+   Phones (under 900): the video is on the first screen. Order: date, headline, VIDEO, sub, the four, facts, form.
+   The wall stops being a band above the words and sits dimmed behind the date and headline instead.
+   "A free online event" and the About/Contact header links are gone (markup); the date keeps its ring.
+   ===================================================================== */
+.eyebrow .date { margin-top: 4px; }
+@media (min-width: 900px) {
+  .eyebrow .date { margin: 0 0 0 26px; }
+}
+@media (max-width: 899px) {
+  .hero { padding-top: 20px; }
+  .hero .wrap { display: flex; flex-direction: column; }
+  .hero .head, .hero .hv-control, .hero .l { display: contents; }
+  html[data-hero="variant"] .hero .hv-variant { display: contents; }
+  .hero .eyebrow { order: 1; }
+  .hero h1 { order: 2; margin-top: 14px; }
+  .hero .video { order: 3; margin-top: 18px; }
+  .hero .sub { order: 4; margin-top: 18px; }
+  .hero .four { order: 5; }
+  .hero .facts { order: 6; }
+  .hero .form { order: 7; }
+  .hero .wall { position: absolute; left: 0; right: 0; top: 0; height: min(118vw, 620px); margin: 0; }
+  .hero .wall::after { background: linear-gradient(to bottom, rgba(11, 10, 9, .72) 0, rgba(11, 10, 9, .8) 55%, #0b0a09 100%); }
+  .hero h1, .hero .eyebrow { text-shadow: 0 2px 18px rgba(0, 0, 0, .85); }
+}
+/* Five chips (Charles, Dec 19, asked for a fifth; "Medical" is out: the free nights don't teach it, Accounts + Copy, so Copy's
+   true fifth is "Your bag", night two). Five never fit one line on a phone at 15px, so under 600px they break evenly, three
+   then two (Food Water Power / Your bag A family plan), instead of leaving "A family plan" alone. */
+/* Funnel, Dec 19 sweep: the header button was 40px tall (under the 44px tap minimum); now 44. "Dr. Stella" never splits
+   (no-break space in the HTML), and paragraphs and list lines avoid a last line of one short word where browsers can. */
+.top .btn { padding-top: 13px; padding-bottom: 14px; }
+main p, main li:not(.shot), .faq summary { text-wrap: pretty; }
+/* Funnel, Dec 19 sweep: on laptops the form started at y=526 and its button at y=898, below a 768-800px screen, while the
+   right column showed only the wall. From 1100px up the headline and video take the left column and the form starts at the
+   top of the right one, so name, email, phone and the button are all on the first screen (button at y=490). The headline
+   caps at 58px so it stays on three lines in the narrower column. 900 to 1099 keeps the old order. */
+@media (min-width: 1100px) {
+  .hero .head { grid-column: 1; grid-row: 1; margin-bottom: 30px; }
+  .hero .l { grid-column: 1; grid-row: 2; }
+  .hero .form { grid-column: 2; grid-row: 1 / span 2; margin-top: 8px; }
+  .hero h1 { font-size: clamp(46px, 4.62vw, 58px); }
+}
+/* Funnel, Dec 19 sweep: from 900 to 1099px (iPad landscape, small laptops) the 620px final photo sat over "6 PM Central" and
+   behind the button. Keep the photo's left edge 480px from the text, as it is from 1100 up, by sizing it to the room left. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .final .her { width: calc(100% - 480px); }
+}
+@media (max-width: 599px) {
+  .four { row-gap: 0; }
+  .four li:nth-child(n+4) { order: 2; margin-top: 7px; }
+  .four::after { content: ""; flex-basis: 100%; order: 1; height: 0; }
+}
+@media (max-width: 599px) {
+  .hero h1 { font-size: clamp(32px, 9.2vw, 38px); }
+  .hero .sub { font-size: 18px; }
+  /* the details strip, smaller on phones so the form comes up */
+  .hero .facts { margin-top: 18px; padding: 12px 14px 11px; gap: 9px 12px; }
+  .hero .facts div { font-size: 12px; line-height: 1.25; }
+  .hero .facts b { font-size: 17px; margin: 0 0 1px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .hero .facts { grid-template-columns: repeat(4, auto); gap: 0 14px; padding: 16px 18px 14px; }
+  .hero .facts b { font-size: 19px; white-space: nowrap; }
+}
+/* Copy's longer night titles (01c): balanced lines, so no word sits alone on the last line of a card. */
+li.night h3 { text-wrap: balance; }
+
+/* ---- News carousel (#fear), Charles Dec 19: replaces the red-string picture and the government strip. Brand will restyle.
+   Cards are paper clippings, not links. Without html.news-anim (no JS, reduced motion, ?still) the window simply scrolls. ---- */
+.fear .news { margin: 26px 0 0; }
+.news-win { position: relative; height: 430px; overflow-y: auto; margin: 0 -6px; padding: 0 6px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%); }
+.news-win:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.news-list { display: flex; flex-direction: column; gap: 12px; padding: 18px 4px 12px; }
+.clip { color: var(--ink); padding: 12px 16px 14px; }
+.clip:nth-child(odd) { transform: rotate(-.6deg); } .clip:nth-child(even) { transform: rotate(.5deg); }
+.clip .src { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6b6458; }
+.clip .hl { display: block; font-size: 21px; font-weight: 900; letter-spacing: -.02em; line-height: 1.12; margin-top: 5px; text-wrap: balance; }
+/* Scroll fix (Charles, Dec 19: "when my mouse is over the carousel I can't scroll the page"): the moving window CLIPS
+   instead of being a scroll box, so a wheel, trackpad or finger over it always scrolls the page, in every browser.
+   The still list (reduced motion, no JS) has no window at all: every card shows, and nothing can hold the page's scroll. */
+html.news-anim .news-win { overflow: hidden; overflow: clip; overscroll-behavior: auto; }
+html:not(.news-anim) .news-win { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+/* With the screenshot cards (handoff4) the whole still list ran to about 5,100 px on a phone: show the first four (six where
+   the cards sit two by two). All 19 stay in the Sources list. */
+html:not(.news-anim) .news-list > li:nth-child(n+5) { display: none; }
+@media (min-width: 600px) and (max-width: 899px), (min-width: 1100px) { html:not(.news-anim) .news-list > li:nth-child(5), html:not(.news-anim) .news-list > li:nth-child(6) { display: revert; } }
+html.news-anim .news-track { animation: news-up var(--news-dur, 70s) linear infinite; animation-play-state: paused; will-change: transform; }
+html.news-anim .news-win.run .news-track { animation-play-state: running; }
+html.news-anim .news-win.run:hover .news-track, html.news-anim .news-win.run:focus-within .news-track,
+html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
+@keyframes news-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.news-note { margin-top: 14px; font-size: 13px; line-height: 1.4; color: #b9b2a5; }
+.news-src { margin-top: 8px; font-size: 13px; color: #b9b2a5; }
+.news-src summary { cursor: pointer; font-weight: 800; color: #e9e3d6; display: inline-block; padding: 4px 0; }
+.news-src ol { margin: 8px 0 0 18px; list-style: decimal; display: grid; gap: 6px; }
+.news-src a { color: #e9e3d6; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.news-credit { margin-top: 10px; }   /* Accounts: picture credit, the last line of Sources */
+@media (min-width: 900px) {
+  .fear .wrap { min-height: 0; }
+  .fear .txt { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); column-gap: 64px; align-items: start; padding-top: 0; }
+  .fear .txt > h2 { grid-column: 1; grid-row: 1; align-self: end; }
+  .fear .txt > .line { grid-column: 1; grid-row: 2; }
+  .fear .news { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .news-win { height: 560px; }
+  .clip .hl { font-size: 24px; }
+}
+
+/* ---- "You've had the warnings" and the Dr. Stella section, rebuilt (Copy 01c, Message's brief). Brand will restyle. ---- */
+.warn .start { font-size: 22px; font-weight: 700; line-height: 1.3; margin-top: 18px; color: #3a352f; text-wrap: pretty; }
+.warn .qlabel { font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); margin-top: 30px; }
+.warn .qs { margin-top: 10px; }
+.warn .qs li { font-size: 22px; font-weight: 800; letter-spacing: -.015em; line-height: 1.2; padding: 10px 0 10px 30px; border-top: 1.5px solid var(--ink); position: relative; }
+.warn .qs li:last-child { border-bottom: 1.5px solid var(--ink); }
+.warn .qs li::before { content: ""; position: absolute; left: 0; top: 13px; width: 16px; height: 16px; border: 2px solid var(--ink); }
+.warn .nofault { font-size: 16px; line-height: 1.4; margin-top: 18px; color: #3a352f; }
+.warn .never { font-size: 38px; margin-top: 22px; }
+.host .kicker { font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); }
+.host h2 { font-size: 38px; margin-top: 8px; }
+.factlist .aside { display: block; font-size: 15px; color: var(--grey); margin-top: 8px; font-style: italic; }
+.host .close { font-size: 24px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; margin-top: 24px; }
+.host .said { margin-top: 32px; } .host .said h3 { font-size: 20px; font-weight: 900; }
+.host .said li { margin-top: 12px; font-size: 17px; } .host .said li span { display: block; font-size: 14px; color: var(--grey); margin-top: 4px; }
+@media (min-width: 900px) {
+  .warn .two { align-items: start; }
+  .warn .start { font-size: 26px; margin-top: 22px; }
+  .warn .qlabel { margin-top: 6px; }
+  .warn .qs li { font-size: 26px; padding: 12px 0 12px 36px; } .warn .qs li::before { top: 17px; width: 18px; height: 18px; }
+  .warn .never { font-size: 52px; }
+  .host h2 { font-size: 52px; }
+  .host .close { font-size: 30px; }
+}
+
+/* =====================================================================================================================
+   PART 7 = Brand, the news carousel as screenshot cards (Charles, Dec 19: "look like actual screenshots of headlines").
+   REPLACES the old Part 7 (the paper clippings) whole. Needs the new list markup (news_list.html, classes .shot / .st /
+   .ph / .hl / .dt / .kk). Script, clone, pause rules and the plain list without motion are Funnel's and unchanged.
+   Inside Accounts' and Copy's rulings: no logos or wordmarks, no browser bar, no outlet fonts or colours. Each card is a
+   white page: the outlet's name in our type, the plain site address, the real headline word for word, the date, and on
+   ten cards a picture (NOAA / NASA public domain or our own render). The two red marks are drawn over the card and do
+   not recolour the letters.
+   ===================================================================================================================== */
+.news-win { height: 540px; margin: 0 -8px; padding: 0 8px; }
+.news-list { gap: 16px; padding: 20px 2px 16px; }
+.shot { display: block; background: #fff; color: #16130f; border-radius: 5px; padding: 0 0 15px; box-shadow: 0 10px 22px rgba(0, 0, 0, .5), 0 1px 2px rgba(0, 0, 0, .4); }
+.shot > span { display: block; }
+/* the site row: outlet name in our type on the left, the plain address on the right */
+.shot .st { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 16px 9px; border-bottom: 1px solid #e3dfd6; border-radius: 5px 5px 0 0; }
+.shot.gb .st { background: #f1eee8; border-bottom-color: #dcd7cc; }
+.shot .st b { font-weight: 800; font-size: 13.5px; line-height: 1.2; letter-spacing: -.005em; }
+.shot .st i { font-style: normal; font-weight: 500; font-size: 12px; line-height: 1.2; color: #6d675e; white-space: nowrap; margin-left: auto; }
+.shot .st b + i { text-align: right; }
+.shot .st i:first-child { margin-left: 0; }
+.shot .ph { margin: 0; background: #1b1a18; }
+.shot .ph img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.shot.hd .ph { margin: 12px 16px 0; }
+.shot.hd .ph img { border-radius: 2px; }
+.shot .hl { font-weight: 800; font-size: 20px; line-height: 1.16; letter-spacing: -.012em; padding: 13px 16px 0; text-wrap: pretty; }
+.shot.sf .hl { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 700; letter-spacing: -.005em; line-height: 1.18; }
+.shot .dt { font-size: 12px; line-height: 1.3; font-weight: 500; color: #6d675e; padding: 8px 16px 0; }
+/* Ready.gov: the page's own title */
+.shot.title .hl { font-size: 30px; line-height: 1.05; padding-top: 18px; padding-bottom: 8px; }
+/* the speech line: a quoted line from the transcript, under the name of the address */
+.shot.quote .kk { font-size: 12.5px; line-height: 1.3; font-weight: 700; color: #6d675e; padding: 13px 16px 0; }
+.shot.quote .hl { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 18.5px; line-height: 1.3; letter-spacing: 0; margin: 10px 16px 0; padding: 1px 0 1px 13px; border-left: 3px solid #16130f; }
+/* the two red marks (Copy): a ring drawn round "Almost 70%", a line drawn under "Make A Plan". Letters stay as they are. */
+.shot mark { position: relative; background: none; color: inherit; white-space: nowrap; }
+.shot mark::after { content: ""; position: absolute; pointer-events: none; left: -15%; top: -50%; width: 131%; height: 208%; background: url("/assets/lp/ring_flat.webp") center / 100% 100% no-repeat; }
+.shot.title mark::after { left: -2%; top: auto; bottom: -.2em; width: 106%; height: .19em; background-image: url("/assets/lp/swipe_1.webp"); }
+/* tablets: two columns, so a picture card is not a whole screen tall */
+@media (min-width: 600px) and (max-width: 899px) {
+  .news-list { display: block; columns: 2; column-gap: 16px; padding: 20px 2px 0; }
+  .shot { break-inside: avoid; margin: 0 0 16px; }
+  .news-win { height: 600px; }
+}
+@media (min-width: 900px) {
+  .fear .txt { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); column-gap: 56px; }
+  .news-win { height: 620px; }
+}
+@media (min-width: 1100px) {
+  .fear .txt { grid-template-columns: minmax(0, 1fr) minmax(0, 548px); column-gap: 36px; }
+  /* two columns of screenshots, filled top to bottom so no gaps open under the short cards */
+  .news-list { display: block; columns: 2; column-gap: 16px; padding: 20px 2px 0; }
+  .shot { break-inside: avoid; margin: 0 0 16px; }
+  .shot .st { padding: 10px 13px 8px; }
+  .shot .st b { font-size: 12.5px; } .shot .st i { font-size: 11px; }
+  .shot .hl { font-size: 17px; padding: 11px 13px 0; }
+  .shot .dt { padding: 7px 13px 0; font-size: 11.5px; }
+  .shot.hd .ph { margin: 11px 13px 0; }
+  .shot.title .hl { font-size: 26px; padding-top: 15px; }
+  .shot.quote .kk { padding: 11px 13px 0; font-size: 11.5px; }
+  .shot.quote .hl { font-size: 16px; margin: 9px 13px 0; padding-left: 11px; }
+}
+
+/* =====================================================================================================================
+   PART 8 = Brand, the pictures redone after Charles's read of landing-v5 (Dec 19). Paste after Part 7.
+   Night cards: new pictures under the SAME file names (n1_720 to n4_720), so only the alt texts change in the markup.
+   "Free with your seat": new picture under the same name (seat_1120). "You've had the warnings": one new figure, .warn-pic.
+   ===================================================================================================================== */
+.night .np { background: #d6cdb9; }                       /* the new night pictures are light, so the loading colour is too */
+.night .np img { aspect-ratio: 3 / 2; object-position: 50% 50%; }   /* the whole picture on phones too: each one fills its frame, so no crop */
+.warn .warn-pic { margin: 22px 0 6px; transform: rotate(-.8deg); }
+@media (min-width: 900px) {
+  /* Copy's long night titles on the four-up cards: three lines at most, so the cards are a calm, equal height */
+  .night .t { padding: 14px 18px 22px; } .night h3 { font-size: 19px; line-height: 1.1; margin: 0 0 8px; } .night p { font-size: 16px; }
+  .warn .warn-pic { margin: 34px 0 0; max-width: 480px; }
+}
+@media (min-width: 1024px) { .night h3 { font-size: 21px; } .night p { font-size: 16.5px; } }
+@media (min-width: 1200px) { .night h3 { font-size: 23px; } .night p { font-size: 17px; } }

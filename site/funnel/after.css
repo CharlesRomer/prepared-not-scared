@@ -1,0 +1,317 @@
+/* =====================================================================
+   AFTER SIGN-UP: the thank-you page (/confirmed) and the VIP page (/vip) in the landing v2 look.
+   Brand & Style. Load AFTER /funnel/landing.css (it supplies the font, the colours, .wrap, .btn, .mk marks, .sec, .ink,
+   .paper, .lift, .top, .faq, .foot). These two pages no longer load funnel.css or the Google fonts.
+   Everything here is scoped to body.after, so nothing on the registration page changes.
+   Markup: confirmed.html and vip.html in the same folder. Every hook the scripts use is kept (ids, data-*, form names),
+   and the text / WhatsApp opt-in block is byte for byte Funnel's.
+   ===================================================================== */
+
+.after { background: #fff; }
+.after .narrow { max-width: 760px; }
+.after .top .wrap { min-height: 60px; }
+
+/* ---------- the first screen: ink, white words, one red mark ---------- */
+.a-top { background: #0b0a09; color: #fff; padding: 26px 0 44px; }
+.a-top .wrap { display: flex; flex-direction: column; }
+/* the date line reads first, like the eyebrow on the registration page (it comes after the headline in the markup) */
+.a-top .small-line { order: -1; border-top: 6px solid #fff; padding-top: 10px; margin-bottom: 22px; max-width: 31em; font-size: 16px; font-weight: 800; letter-spacing: -.005em; line-height: 1.35; }
+.a-top h1 { font-size: 46px; }
+.a-top .sub { font-size: 19px; line-height: 1.38; margin-top: 18px; max-width: 600px; font-weight: 500; }
+
+/* ---------- /confirmed: second chance for text / WhatsApp reminders (markup and words are Funnel's, untouched) ---------- */
+.after .optin-again { background: #0b0a09; padding: 0 0 50px; margin-top: -12px; }
+.after .optin-card { max-width: 560px; margin: 0; background: #fff; color: var(--ink); border: 2.5px solid var(--ink); padding: 20px 18px 20px; box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
+.after .optin-card h2 { font-size: 26px; line-height: 1.06; }
+.after .optin-card .optin-to { margin: 8px 0 0; font-size: 15.5px; font-weight: 600; color: var(--grey); }
+.after .optin-card .optin-to b { color: var(--ink); font-weight: 800; }
+.after .optin-card .optin { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 12px; background: #f4f2ee; }
+.after .optin-card .optin input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ink); }
+.after .optin-card .optin label { font-size: 12.5px; line-height: 1.45; color: var(--grey); font-weight: 500; }
+.after .optin-card .optin label strong { font-size: 14.5px; color: var(--ink); font-weight: 800; }
+.after .optin-card .form-error { color: #b3261e; font-size: 15px; font-weight: 700; margin: 12px 0 0; }
+.after .optin-card .form-error:empty { display: none; }
+.after .optin-card .btn { margin-top: 16px; }
+.after .optin-done { max-width: 560px; margin: 0; padding: 16px 18px; background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; color: var(--ink); font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+
+/* ---------- /confirmed: the two things to do, as two cards on the paper ---------- */
+.a-steps .steps { display: grid; gap: 24px; }
+.a-steps .step { background: #fff; border-top: 7px solid var(--ink); padding: 0 18px 22px; box-shadow: 0 1px 2px rgba(30, 18, 8, .3), 0 10px 16px -8px rgba(30, 18, 8, .4); }
+.a-steps .step-head { display: flex; align-items: flex-end; gap: 14px; margin: 0 -18px 16px; padding: 10px 18px 12px; border-bottom: 1.5px solid var(--ink); }
+.a-steps .step-num { flex: none; font-size: 84px; font-weight: 900; line-height: .92; letter-spacing: -.04em; }
+.a-steps .step h2 { font-size: 26px; line-height: 1.05; padding-bottom: 7px; }
+.a-steps .step-pic { display: block; margin: 0 0 16px; }
+.a-steps .step-pic img { width: 100%; height: auto; }
+.a-steps .step p { font-size: 17.5px; line-height: 1.4; }
+.a-steps .step .btn { margin: 16px 0 14px; }
+.a-steps .cal-alt { text-align: center; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.a-steps .cal-alt a { text-decoration: underline; text-underline-offset: 3px; }
+.a-steps .night-list { margin-top: 20px; border-top: 1.5px solid var(--ink); }
+.a-steps .night-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; padding: 11px 0 12px; border-bottom: 1.5px solid rgba(24, 21, 19, .22); font-size: 16.5px; line-height: 1.25; }
+.a-steps .night-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.a-steps .night-list b { font-weight: 800; letter-spacing: -.01em; }
+.a-steps .night-list span { color: var(--grey); font-weight: 600; }
+
+/* ---------- /confirmed: three plain notes under the second card ---------- */
+.a-steps .side { display: grid; gap: 24px; align-content: start; }
+.a-steps .info { margin-top: 10px; border-bottom: 1.5px solid var(--ink); }
+.a-steps .info > div { border-top: 1.5px solid var(--ink); padding: 18px 0 20px; }
+.a-steps .info h2 { font-size: 27px; line-height: 1.05; margin-bottom: 9px; }
+.a-steps .info p { font-size: 18px; line-height: 1.42; margin-bottom: 9px; }
+.a-steps .info > div > p:last-child { margin-bottom: 0; }
+.a-steps .share-msg { font-size: 15px; font-weight: 600; color: var(--grey); }
+.after .notes:empty { display: none; }
+.after .notes p { font-size: 16px; color: var(--grey); margin-top: 14px; }
+/* the second button on a page: white, ink edge. The red one stays the main thing to do. */
+.after .btn-2 { display: inline-block; width: auto; margin-top: 6px; padding: 14px 24px 15px; font-size: 19px; background: #fff; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.after .btn-2:hover { background: #f4f2ee; }
+.after .btn-2:active { box-shadow: 0 1px 0 var(--ink); }
+
+/* =====================================================================
+   /vip
+   Gold stays the VIP accent (Charles: gold is OK for VIP, muted, no shine): the bar at the top and the VIP button, flat.
+   ===================================================================== */
+[data-page="vip"] { --vip: #C9A558; --vip-d: #8E7131; }
+.vip-bar { position: fixed; top: 0; left: 0; right: 0; height: 8px; background: #2b2723; z-index: 30; }
+.vip-bar span { display: block; height: 100%; width: 0; background: var(--vip); animation: vipFill 2.8s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes vipFill { to { width: 88%; } }
+@media (prefers-reduced-motion: reduce) { .vip-bar span { animation: none; width: 88%; } }
+
+.a-top.vip-top { padding: 52px 0 0; }
+.a-top.vip-top h1 { font-size: 38px; max-width: 14em; }
+.a-top.vip-top h1 .l2 { display: inline-block; }   /* "Your free seat is saved." keeps together and starts its own line */
+.vip-offer-sec { background: #0b0a09; color: #fff; padding: 34px 0 74px; }
+.after .hero-grid { display: grid; gap: 28px; }
+.after .vip-lead { font-size: 22px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 12px; }
+.after .vsl { position: relative; aspect-ratio: 16 / 9; background: #1a1714; overflow: hidden; box-shadow: 0 0 0 1px #3a352f, 0 26px 50px -12px rgba(0, 0, 0, .75); }
+.after .vsl iframe, .after .vsl .wistia_embed { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.after .vsl-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; text-align: center; color: #cfc8ba; }
+.after .vsl-empty strong { color: #fff; font-size: 20px; font-weight: 800; }
+
+.after .offer-box { background: #fff; color: var(--ink); border: 2.5px solid var(--ink); padding: 22px 18px 20px; box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
+.after .offer-box h2 { font-size: 27px; line-height: 1.06; }
+.after .offer-items { margin-top: 18px; border-bottom: 1.5px solid var(--ink); }
+.after .offer-items p { position: relative; border-top: 1.5px solid var(--ink); padding: 13px 0 15px 44px; font-size: 16.5px; line-height: 1.4; }
+.after .offer-items p::after { content: ""; position: absolute; left: -6px; top: 5px; width: 40px; height: 34px; background: url("/assets/lp/tick_ink.webp") center / contain no-repeat; }
+.after .offer-items strong { display: block; font-size: 19.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.12; margin-bottom: 5px; }
+.after .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 18px 0 16px; font-size: 17px; font-weight: 700; }
+.after .price strong { font-size: 56px; font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+.after .btn-vip { background: var(--vip); color: var(--ink); box-shadow: 0 4px 0 var(--vip-d); }
+.after .btn-vip:hover { background: #bf9a4c; }
+.after .btn-vip:active { box-shadow: 0 1px 0 var(--vip-d); }
+.after .btn-vip[aria-disabled="true"] { opacity: .6; cursor: default; transform: none; box-shadow: 0 4px 0 var(--vip-d); }
+.after .no-thanks { text-align: center; margin-top: 18px; font-size: 16.5px; font-weight: 700; }
+.after .no-thanks a { text-decoration: underline; text-underline-offset: 3px; }
+.after .either-way { text-align: center; margin-top: 5px; font-size: 14.5px; font-weight: 600; color: var(--grey); }
+
+.after .moneyback p { margin-top: 16px; font-size: 20px; line-height: 1.42; }
+.after .moneyback a { font-weight: 800; overflow-wrap: anywhere; }
+.after .vip-why { padding: 76px 0 80px; }
+.after .vip-why p { margin-top: 16px; font-size: 20px; line-height: 1.42; }
+.after .sec-cta.left { margin-top: 30px; max-width: 420px; }
+.after .vip-faq .faq { margin-top: 26px; }
+.after .vip-bottom { text-align: center; padding: 78px 0 70px; }
+.after .vip-bottom h2 { max-width: 14em; margin: 0 auto 28px; }
+.after .vip-bottom .btn { max-width: 420px; margin: 0 auto; }
+.after .vip-bottom .no-thanks a { color: #fff; }
+[data-page="vip"] .foot { border-top: 1.5px solid #3a352f; }
+
+@media (max-width: 479px) {
+  .a-steps .night-list li { flex-direction: column; gap: 1px; }
+}
+@media (min-width: 600px) {
+  .a-top h1 { font-size: 54px; } .a-top.vip-top h1 { font-size: 48px; }
+  .a-steps .step, .after .offer-box, .after .optin-card { padding-left: 24px; padding-right: 24px; }
+  .a-steps .step-head { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
+}
+@media (min-width: 900px) {
+  /* the header floats over the dark first screen, as on the registration page */
+  .a-top { padding: 112px 0 66px; }
+  /* /confirmed on a wide screen: the same wall as the registration page behind the first screen (the files are already
+     in the browser from that page). Shadow side under the words, a fade into the ground at the bottom. */
+  [data-page="confirmed"] .a-top { background: #0b0a09 url("/assets/lp/wall/wall_1920.webp") 50% 0 / max(100%, 1440px) auto no-repeat;
+    background-image: image-set(url("/assets/lp/wall/wall_1920.avif") type("image/avif"), url("/assets/lp/wall/wall_1920.webp") type("image/webp")); position: relative; }
+  [data-page="confirmed"] .a-top::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(11, 10, 9, .4) 0, rgba(11, 10, 9, 0) 96px, rgba(11, 10, 9, 0) 55%, #0b0a09 100%),
+      linear-gradient(90deg, rgba(8, 7, 6, .6) 0, rgba(8, 7, 6, .42) 40%, rgba(8, 7, 6, 0) 60%); }
+  /* the words stay on the shadow side of the wall at every width (same sizes as the registration headline) */
+  [data-page="confirmed"] .a-top h1 { font-size: clamp(46px, 4.45vw, 64px); max-width: 10em; text-shadow: 0 2px 28px rgba(0, 0, 0, .8), 0 0 2px rgba(0, 0, 0, .5); }
+  [data-page="confirmed"] .a-top .sub { max-width: 520px; text-shadow: 0 1px 14px rgba(0, 0, 0, .85); }
+  [data-page="confirmed"] .a-top .small-line { max-width: 29em; }
+  [data-page="confirmed"] .a-top .wrap { z-index: 1; }
+  .a-top h1 { font-size: 76px; } .a-top .sub { font-size: 22px; margin-top: 22px; }
+  .a-top .small-line { font-size: 17px; margin-bottom: 28px; }
+  .after .optin-again { padding-bottom: 70px; margin-top: -26px; }
+  .a-steps .steps.two { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 34px; align-items: start; }
+  .a-steps .steps > .step { transform: rotate(-.35deg); } .a-steps .side .step { transform: rotate(.4deg); }
+  .a-steps .side { gap: 30px; } .a-steps .info { margin-top: 4px; }
+  .a-steps .step-num { font-size: 112px; } .a-steps .step h2 { font-size: 32px; padding-bottom: 12px; }
+  .a-steps .step p { font-size: 18.5px; }
+
+  .a-top.vip-top { padding: 84px 0 0; } .a-top.vip-top h1 { font-size: 62px; }
+  .vip-offer-sec { padding: 46px 0 104px; }
+  .after .offer-box { padding: 26px 26px 24px; }
+  .after .moneyback h2, .after .vip-why h2, .after .vip-faq h2, .after .vip-bottom h2 { font-size: 52px; }
+  .after .vip-why { padding: 104px 0 108px; }
+  .after .vip-bottom { padding: 104px 0 96px; }
+}
+@media (min-width: 1100px) {
+  /* video left, offer right, like the registration page's first screen */
+  .after .hero-grid { grid-template-columns: minmax(0, 1fr) 440px; gap: 54px; align-items: start; }
+}
+
+/* =====================================================================
+   /score (Readiness Score) and /live (the watch page) in the same look. Added Dec 18; nothing above this line changed.
+   /score: from <main> down the markup is Funnel's, untouched (the script fills it). A dark ground, the questions on one
+   sheet of paper, tick boxes for the answers. The result is words only.
+   ===================================================================== */
+[data-page="score"], [data-page="live"] { background: #0b0a09; }
+.after .score { background: #0b0a09; color: #fff; padding: 22px 0 64px; min-height: 82vh; overflow: hidden; }
+.after .sc-wrap { max-width: 720px; }
+.after .score h1 { font-size: 40px; }
+.after .score h1:focus { outline: none; }
+
+/* the first screen */
+.after #sc-intro h1 { position: relative; padding-bottom: 20px; margin-bottom: 20px; }
+.after #sc-intro h1::after { content: ""; position: absolute; left: -4px; bottom: 0; width: 196px; height: 11px; background: url("/assets/lp/swipe_1.webp") 0 50% / 100% 100% no-repeat; }
+.after .sc-lines p { font-size: 18px; line-height: 1.42; margin-bottom: 12px; color: #e6e0d4; }
+.after .sc-lines p:first-child { font-size: 23px; line-height: 1.22; font-weight: 800; letter-spacing: -.015em; color: #fff; margin-bottom: 14px; }
+.after .sc-time { margin: 22px 0 14px; font-size: 16px; font-weight: 800; }
+.after #sc-intro .btn { max-width: 400px; }
+.after #sc-intro noscript p { margin-top: 16px; font-weight: 700; }
+
+/* the sheet: one question at a time. The red line along its top edge is how far she has come. */
+.after .sc-progress { height: 8px; background: #3a352f; }
+.after .sc-progress span { display: block; height: 100%; width: 0; background: var(--red); transition: width .25s ease; }
+.after #sc-q, .after #sc-gate, .after .sc-start { background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; color: var(--ink); padding: 14px 18px 24px; box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
+.after .sc-backrow { font-size: 15.5px; font-weight: 700; margin: 0 -18px 18px; padding: 0 18px 12px; border-bottom: 1.5px solid rgba(24, 21, 19, .28); }
+.after .sc-back { color: var(--grey); text-decoration: underline; text-underline-offset: 3px; }
+.after .sc-back:hover { color: var(--ink); }
+.after .score .sc-qtext { font-size: 24px; line-height: 1.14; letter-spacing: -.02em; min-height: 4.56em; text-wrap: pretty; }   /* room for the longest statement, so the three answers stay where her thumb is */
+.after .sc-help { margin-top: 10px; font-size: 16.5px; color: var(--grey); font-weight: 600; }
+.after .sc-opts { display: grid; gap: 10px; margin: 20px 0 0; }
+.after .sc-opt { position: relative; display: block; width: 100%; min-height: 62px; padding: 14px 14px 15px 60px; border: 0; border-radius: 2px; background: #fff; color: var(--ink);
+  font: 700 19px/1.25 var(--f); letter-spacing: -.01em; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--ink); -webkit-tap-highlight-color: transparent; }
+.after .sc-opt::before { content: ""; position: absolute; left: 16px; top: 50%; width: 26px; height: 26px; margin-top: -13px; border: 2.5px solid var(--ink); background: #fff; }
+.after .sc-opt::after { content: ""; position: absolute; left: 11px; top: 50%; width: 46px; height: 39px; margin-top: -25px; background: url("/assets/lp/tick_ink.webp") center / contain no-repeat; opacity: 0; }
+@media (hover: hover) { .after .sc-opt:hover { box-shadow: inset 0 0 0 3px var(--ink); } }
+.after .sc-opt:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.after .sc-opt[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); font-weight: 900; }
+.after .sc-opt[aria-pressed="true"]::after { opacity: 1; }
+.after .sc-next { margin-top: 18px; }
+.after .sc-next[disabled] { opacity: .4; box-shadow: none; }
+
+/* the name + email step (only when we don't know who this is) */
+.after #sc-gate h1 { font-size: 34px; }
+.after #sc-gate .sub { margin-top: 10px; font-size: 18.5px; }
+.after #sc-gate .field label { display: block; font-size: 15px; font-weight: 700; margin: 16px 0 6px; }
+.after #sc-gate .field input { width: 100%; height: 56px; border: 1.5px solid var(--ink); border-radius: 2px; font: 500 18px var(--f); padding: 0 12px; background: #fff; color: var(--ink); }
+.after #sc-gate .field input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.after #sc-gate .form-error { color: #b3261e; font-size: 15.5px; font-weight: 700; margin: 12px 0 0; }
+.after #sc-gate .form-error:empty { display: none; }
+.after #sc-gate .btn { margin-top: 18px; }
+.after #sc-gate .field-hint { margin-top: 12px; font-size: 14.5px; line-height: 1.4; color: var(--grey); font-weight: 500; }
+
+/* the result: her band in the red marker, then where to start, on the sheet */
+.after .sc-band-h { font-size: 21px !important; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.after .sc-band-h .k { position: relative; z-index: 0; display: table; margin: 12px 0 0 .16em; font-size: min(10.4vw, 76px); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; white-space: nowrap; color: #fff; }
+.after .sc-band-h .k::before { content: ""; position: absolute; z-index: -1; left: -.2em; right: -.3em; top: -.08em; bottom: -.1em; background: url("/assets/lp/swipe_1.webp") center / 100% 100% no-repeat; }
+.after .sc-video { margin: 26px 0 0; }
+.after #sc-result > .sub { margin-top: 24px; font-size: 20px; line-height: 1.4; max-width: 620px; }
+.after .sc-start { margin: 30px 0 0; padding-top: 20px; }
+.after .sc-start h2 { font-size: 31px; line-height: 1.05; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
+.after .sc-start > p { margin-top: 14px; font-size: 18px; }
+.after .sc-start .sc-notdone { font-size: 15.5px; font-weight: 800; color: var(--grey); }
+.after .sc-todo { margin-top: 4px; }
+.after .sc-todo li { position: relative; padding: 11px 0 12px 38px; border-bottom: 1.5px solid rgba(24, 21, 19, .22); font-size: 17.5px; line-height: 1.32; font-weight: 600; }
+.after .sc-todo li::before { content: ""; position: absolute; left: 1px; top: 12px; width: 22px; height: 22px; border: 2.5px solid var(--ink); background: #fff; }
+.after .sc-todo li:last-child { border-bottom: 0; }
+.after .sc-start .sc-night { margin-top: 4px; padding-top: 14px; border-top: 1.5px solid var(--ink); font-size: 18px; line-height: 1.35; font-weight: 800; letter-spacing: -.01em; }
+.after #sc-result h3 { margin-top: 34px; padding-top: 10px; border-top: 6px solid #fff; font-size: 16px; font-weight: 800; }
+.after .sc-areas { margin-top: 6px; }
+.after .sc-areas li { font-size: 25px; font-weight: 900; letter-spacing: -.025em; line-height: 1.15; padding: 4px 0; }
+.after .sc-cal { margin-top: 40px; background: #fff; color: var(--ink); border: 2.5px solid var(--ink); padding: 20px 18px 16px; box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
+.after .sc-cal h2 { font-size: 27px; line-height: 1.06; margin-bottom: 16px; }
+.after .sc-cal .cal-alt { text-align: center; margin-top: 14px; font-size: 16px; font-weight: 700; }
+.after .sc-cal .cal-alt a, .after .sc-retake a, .after .live-cal .cal-alt a, .after .live-note a { text-decoration: underline; text-underline-offset: 3px; }
+.after .sc-bring { margin-top: 28px; font-size: 21px; font-weight: 900; letter-spacing: -.02em; }
+.after .sc-retake { margin-top: 12px; font-size: 16px; font-weight: 600; }
+.after .sc-retake a { color: #cfc8ba; }
+html.copy-marks .after .ph-copy { background: #fff3a3; color: var(--ink); box-shadow: 0 0 0 2px #fff3a3; }
+[data-page="score"] .foot, [data-page="live"] .foot { border-top: 1.5px solid #3a352f; }
+
+/* ---------- /live ---------- */
+.after .live-top { position: relative; padding-bottom: 50px; }
+.after .live-wall { display: none; }
+.after .live-top h1 { font-size: 42px; }
+.after .live-cal { margin-top: 26px; max-width: 400px; }
+.after .live-cal .cal-alt { margin-top: 14px; text-align: center; font-size: 16px; font-weight: 700; }
+.after .live-video { margin-top: 22px; }
+.after .live-buy { margin-top: 20px; max-width: 400px; }
+.after .live-nights .wrap { display: grid; gap: 26px; }
+.after .live-pic { display: block; background: #fff; padding: 7px; box-shadow: 0 1px 2px rgba(30, 18, 8, .3), 0 10px 16px -8px rgba(30, 18, 8, .4); transform: rotate(-.8deg); }
+.after .live-pic img { width: 100%; height: auto; }
+.after .live-nights .night-list { border-top: 7px solid var(--ink); }
+.after .live-nights .night-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 2px 14px; flex-wrap: wrap; padding: 13px 0 14px; border-bottom: 1.5px solid rgba(24, 21, 19, .3); line-height: 1.2; }
+.after .live-nights .night-list b { font-size: 21px; font-weight: 900; letter-spacing: -.02em; }
+.after .live-nights .night-list span { font-size: 17.5px; font-weight: 600; color: var(--grey); }
+.after .live-nights .night-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.after .live-note { background: #0b0a09; color: #e6e0d4; padding: 30px 0 34px; }
+.after .live-note .notes { font-size: 17px; font-weight: 600; }
+.after .live-note a { color: #fff; font-weight: 800; }
+
+@media (max-width: 479px) {
+  .after .live-nights .night-list li { flex-direction: column; }
+}
+@media (min-width: 600px) {
+  .after .score { padding-top: 34px; }
+  .after .score h1 { font-size: 52px; }
+  .after #sc-q, .after #sc-gate, .after .sc-start { padding: 16px 30px 32px; }
+  .after .sc-backrow { margin-left: -30px; margin-right: -30px; padding-left: 30px; padding-right: 30px; }
+  .after .score .sc-qtext { font-size: 32px; line-height: 1.12; min-height: 3.36em; }
+  .after #sc-gate h1 { font-size: 42px; }
+  .after .sc-start { padding-top: 26px; } .after .sc-start h2 { font-size: 38px; }
+  .after .sc-cal { padding: 24px 30px 20px; }
+  .after .sc-band-h { font-size: 24px !important; }
+  .after .live-top h1 { font-size: 54px; }
+}
+@media (min-width: 900px) {
+  /* the header floats over the dark ground, as on the registration page */
+  .after .score { padding: 118px 0 110px; }
+  .after .score h1 { font-size: 64px; }
+  .after .sc-lines p { font-size: 20px; } .after .sc-lines p:first-child { font-size: 27px; }
+  .after #sc-intro h1::after { width: 270px; height: 13px; }
+  /* wide screens: the same wall as the registration page behind the top of the page, the sheet on the shadow side */
+  .after .score { position: relative; }
+  .after .score::before, .after .score::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(780px, 100%); pointer-events: none; }
+  .after .score::before { background: #0b0a09 url("/assets/lp/wall/wall_1920.webp") 50% 0 / max(100%, 1440px) auto no-repeat;
+    background-image: image-set(url("/assets/lp/wall/wall_1920.avif") type("image/avif"), url("/assets/lp/wall/wall_1920.webp") type("image/webp")); }
+  .after .score::after { background: linear-gradient(to bottom, rgba(11, 10, 9, .4) 0, rgba(11, 10, 9, 0) 96px, rgba(11, 10, 9, 0) 46%, #0b0a09 100%),
+    linear-gradient(90deg, rgba(8, 7, 6, .78) 0, rgba(8, 7, 6, .66) max(50vw + 40px, 640px), rgba(8, 7, 6, .16) max(50vw + 330px, 880px)); }
+  .after #sc-intro h1 { font-size: clamp(46px, 4.45vw, 64px); max-width: 9em; }
+  .after .sc-lines, .after #sc-result > .sub { max-width: 540px; }
+  .after .sc-wrap { max-width: 1120px; z-index: 1; }
+  .after #score-app > * { max-width: 680px; }
+  .after #sc-intro h1, .after .sc-band-h { text-shadow: 0 2px 28px rgba(0, 0, 0, .8), 0 0 2px rgba(0, 0, 0, .5); }
+  .after .sc-lines p, .after .sc-time, .after #sc-result > .sub { text-shadow: 0 1px 14px rgba(0, 0, 0, .85); }
+  .after .sc-band-h .k { text-shadow: none; }
+
+  .after .live-top { padding: 112px 0 72px; }
+  .after .live-top .wrap { z-index: 1; }
+  .after .live-top h1 { font-size: clamp(46px, 4.45vw, 64px); max-width: 10em; text-shadow: 0 2px 28px rgba(0, 0, 0, .8), 0 0 2px rgba(0, 0, 0, .5); }
+  /* on the night the headline steps back and the video takes the screen (browsers without :has keep the big headline) */
+  .after .live-top:has(#live-video:not([hidden])) { padding-top: 96px; }
+  .after .live-top:has(#live-video:not([hidden])) h1 { font-size: 36px; max-width: none; }
+  .after .live-top .sub { max-width: 520px; text-shadow: 0 1px 14px rgba(0, 0, 0, .85); }
+  /* before the first night: the same wall as the registration page behind the words. It goes when the video is up. */
+  .after .live-wall { display: block; position: absolute; inset: 0; background: #0b0a09 url("/assets/lp/wall/wall_1920.webp") 50% 0 / max(100%, 1440px) auto no-repeat;
+    background-image: image-set(url("/assets/lp/wall/wall_1920.avif") type("image/avif"), url("/assets/lp/wall/wall_1920.webp") type("image/webp")); }
+  .after .live-wall::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(11, 10, 9, .4) 0, rgba(11, 10, 9, 0) 96px, rgba(11, 10, 9, 0) 55%, #0b0a09 100%),
+      linear-gradient(90deg, rgba(8, 7, 6, .6) 0, rgba(8, 7, 6, .42) 40%, rgba(8, 7, 6, 0) 60%); }
+  /* on the night: the whole video stays on the screen, whatever its height */
+  .after .live-video { margin-top: 26px; max-width: max(min(100%, calc((100vh - 262px) * 16 / 9)), min(100%, 560px)); }
+  .after .live-nights .wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .after .live-nights .night-list b { font-size: 24px; } .after .live-nights .night-list span { font-size: 19px; }
+  .after .live-note { padding: 40px 0 44px; }
+}

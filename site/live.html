@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Watch live · Prepared, Not Scared 2027</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/funnel/landing.css" />
+  <link rel="stylesheet" href="/funnel/after.css" />
+  <script src="/funnel/config.js"></script>
+  <script src="/funnel/head.js"></script>
+</head>
+<!-- /live: the link in every calendar entry and email. Holding copy = Copy & Scripts thank-you copy v1.0 §7.
+     When PNS_CONFIG.liveYoutubeId is set, the YouTube embed replaces the holding message;
+     PNS_CONFIG.liveBuyUrl adds one button under the video.
+     Look: Brand & Style, landing v2 look (ook_agents pns/work/brand/pages_after/). Same words, same hooks. Three blocks now
+     carry data-live="holding" (the wall, the line under the headline, the calendar button) plus the paper section. -->
+<body data-page="live" class="after">
+  <header class="top">
+    <div class="wrap">
+      <div>
+        <a class="wm" href="/">Prepared, Not Scared 2027</a>
+        <nav aria-label="Main"><a href="/about">About</a><a href="/contact">Contact</a></nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="a-top live-top">
+      <div class="live-wall" data-live="holding" aria-hidden="true"></div>
+      <div class="wrap">
+        <h1>This is where you <span class="mk mk-swipe" data-mk>watch.</span></h1>
+        <p class="sub" data-live="holding">Prepared, Not Scared 2027 starts Tuesday, January 19 at 6&nbsp;PM Central. Come back to this page that night. Dr. Stella will be live right here.</p>
+        <div id="live-video" class="live-video" hidden><div class="vsl"></div></div>
+        <p id="live-buy" class="live-buy" hidden><a class="btn" href="#">Get started</a></p>
+        <div class="live-cal" data-live="holding">
+          <a class="btn" data-cal="google" href="#">Add to Google Calendar</a>
+          <p class="cal-alt"><a data-cal="ics" href="/prepared-not-scared-2027.ics">Apple or Outlook calendar</a></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="lift" data-live="holding">
+      <section class="sec paper live-nights">
+        <div class="wrap">
+          <picture class="live-pic">
+            <source type="image/avif" srcset="/assets/lp/after/cal_1056.avif" />
+            <source type="image/webp" srcset="/assets/lp/after/cal_1056.webp" />
+            <img src="/assets/lp/after/cal_1056.jpg" width="1056" height="660" alt="A January 2027 calendar on a table. The 19th to the 22nd are ringed in red marker, with 6 PM Central written under them." loading="lazy" decoding="async" />
+          </picture>
+          <ul class="night-list">
+            <li><b>Night 1 · Tue Jan 19</b><span>Why we prepare</span></li>
+            <li><b>Night 2 · Wed Jan 20</b><span>Your first 72 hours</span></li>
+            <li><b>Night 3 · Thu Jan 21</b><span>Water and power</span></li>
+            <li><b>Night 4 · Fri Jan 22</b><span>Every step after that</span></li>
+            <li><b>Every night at 6&nbsp;PM Central</b></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="live-note">
+      <div class="wrap">
+        <p class="notes">Not signed up yet? It is a free online event. <a href="/">Save your free seat.</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
+      <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/text">Text updates</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
+      <p>Prepared, Not Scared 2027 is a free online event about getting your household ready for an emergency. It makes no predictions about what will happen in 2027.</p>
+      <p class="biz-line">We run free live online events and paid educational programs on household preparedness.</p>
+      <p>Educational content only. Not medical, legal or financial advice.</p>
+      <p>This site is not part of Facebook or Meta Platforms, Inc.</p>
+    </div>
+  </footer>
+
+  <script src="/funnel/calendar.js"></script>
+  <script src="/funnel/funnel.js"></script>
+</body>
+</html>

@@ -27,9 +27,9 @@
 
     <div class="card" id="register">
       <!-- Opt-in form. Text and rules: Viktor's draft v1, Part 1 (docs/sms_privacy_terms_a2p_DRAFT.txt). Keep the wording word for word. SMS sender changed to PRGN Live Events LLC (Charles, Dec 12; consent version sms_v2). -->
-      <form id="reg-form" name="registration" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company">
+      <form id="reg-form" name="registration" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="pns_hp">
         <input type="hidden" name="form-name" value="registration" />
-        <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
+        <div class="hp" aria-hidden="true"><input name="pns_hp" tabindex="-1" autocomplete="off" aria-label="Leave empty" /></div>
 
         <div class="field">
           <label for="f-first">First name</label>
@@ -92,7 +92,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
-      <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
+      <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/text">Text updates</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
       <p>Educational content only. Not medical, legal or financial advice.</p>
     </div>
   </footer>
