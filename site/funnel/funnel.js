@@ -165,9 +165,30 @@
       marks.forEach(function (m) { io.observe(m); });
     }
 
+    initNews(still);
+
     var form = $('#reg-form');
     if (!form) return;
     initForm(form);
+  }
+
+  // News carousel (#fear, Charles Dec 19): the list is cloned once (aria-hidden, so it is read once) and the track
+  // scrolls up by exactly one list, at about 24 px a second. It only runs while on screen, and pauses on hover, keyboard
+  // focus or a touch. With reduced motion, ?still or no IntersectionObserver it stays a plain list you can scroll.
+  function initNews(still) {
+    var win = $('[data-news] .news-win'), track = win && win.querySelector('.news-track'), list = track && track.querySelector('.news-list');
+    if (!list || still || !('IntersectionObserver' in window)) return;
+    var copy = list.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    track.appendChild(copy);
+    document.documentElement.classList.add('news-anim');
+    var setDur = function () { track.style.setProperty('--news-dur', Math.max(20, Math.round(list.offsetHeight / 24)) + 's'); };
+    setDur();
+    window.addEventListener('resize', setDur);
+    new IntersectionObserver(function (es) { win.classList.toggle('run', es[0].isIntersecting); }).observe(win);
+    var t;
+    win.addEventListener('touchstart', function () { clearTimeout(t); win.classList.add('hold'); }, { passive: true });
+    win.addEventListener('touchend', function () { clearTimeout(t); t = setTimeout(function () { win.classList.remove('hold'); }, 1500); }, { passive: true });
   }
 
   function initForm(form) {

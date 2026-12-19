@@ -472,3 +472,36 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
 }
 /* Copy's longer night titles (01c): balanced lines, so no word sits alone on the last line of a card. */
 li.night h3 { text-wrap: balance; }
+
+/* ---- News carousel (#fear), Charles Dec 19: replaces the red-string picture and the government strip. Brand will restyle.
+   Cards are paper clippings, not links. Without html.news-anim (no JS, reduced motion, ?still) the window simply scrolls. ---- */
+.fear .news { margin: 26px 0 0; }
+.news-win { position: relative; height: 430px; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%); }
+.news-win:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.news-list { display: flex; flex-direction: column; gap: 12px; padding: 18px 4px 12px; }
+.clip { color: var(--ink); padding: 12px 16px 14px; }
+.clip:nth-child(odd) { transform: rotate(-.6deg); } .clip:nth-child(even) { transform: rotate(.5deg); }
+.clip .src { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6b6458; }
+.clip .hl { display: block; font-size: 21px; font-weight: 900; letter-spacing: -.02em; line-height: 1.12; margin-top: 5px; text-wrap: balance; }
+html.news-anim .news-win { overflow: hidden; }
+html.news-anim .news-track { animation: news-up var(--news-dur, 70s) linear infinite; animation-play-state: paused; will-change: transform; }
+html.news-anim .news-win.run .news-track { animation-play-state: running; }
+html.news-anim .news-win.run:hover .news-track, html.news-anim .news-win.run:focus-within .news-track,
+html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
+@keyframes news-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.news-note { margin-top: 14px; font-size: 13px; line-height: 1.4; color: #b9b2a5; }
+.news-src { margin-top: 8px; font-size: 13px; color: #b9b2a5; }
+.news-src summary { cursor: pointer; font-weight: 800; color: #e9e3d6; display: inline-block; padding: 4px 0; }
+.news-src ol { margin: 8px 0 0 18px; list-style: decimal; display: grid; gap: 6px; }
+.news-src a { color: #e9e3d6; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .fear .wrap { min-height: 0; }
+  .fear .txt { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); column-gap: 64px; align-items: start; padding-top: 0; }
+  .fear .txt > h2 { grid-column: 1; grid-row: 1; align-self: end; }
+  .fear .txt > .line { grid-column: 1; grid-row: 2; }
+  .fear .news { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .news-win { height: 560px; }
+  .clip .hl { font-size: 24px; }
+}
