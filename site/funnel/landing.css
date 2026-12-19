@@ -79,6 +79,7 @@ html.mk-anim .mk-ring.on::after { --mk-a: 360deg; }
 .four li { font-weight: 800; font-size: 15px; border: 2px solid var(--ink); padding: 4px 8px 5px; letter-spacing: -.01em; white-space: nowrap; }
 .video { position: relative; margin-top: 22px; aspect-ratio: 16 / 9; background: #111; overflow: hidden; }
 .video img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.video picture { display: block; width: 100%; height: 100%; }   /* Funnel, Dec 19 sweep: poster as AVIF/WebP in three sizes, cropped 16:9 to what shows (was a 170 KB JPEG) */
 /* the play control sits in the corner: nothing goes over her face */
 .video .play { position: absolute; left: 14px; bottom: 14px; width: 62px; height: 62px; border-radius: 3px; background: var(--red); box-shadow: 0 4px 0 var(--red-d); }
 .video .play::after { content: ""; position: absolute; left: 23px; top: 17px; border-left: 22px solid #fff; border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
@@ -458,8 +459,9 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
   .hero .wall::after { background: linear-gradient(to bottom, rgba(11, 10, 9, .72) 0, rgba(11, 10, 9, .8) 55%, #0b0a09 100%); }
   .hero h1, .hero .eyebrow { text-shadow: 0 2px 18px rgba(0, 0, 0, .85); }
 }
-/* Charles, Dec 19: a fifth chip, Medical, third in the row. Five never fit one line on a phone at 15px, so under 600px they
-   break evenly, three then two (Food Water Medical / Power A family plan), instead of leaving "A family plan" alone. */
+/* Five chips (Charles, Dec 19, asked for a fifth; "Medical" is out: the free nights don't teach it, Accounts + Copy, so Copy's
+   true fifth is "Your bag", night two). Five never fit one line on a phone at 15px, so under 600px they break evenly, three
+   then two (Food Water Power / Your bag A family plan), instead of leaving "A family plan" alone. */
 @media (max-width: 599px) {
   .four { row-gap: 0; }
   .four li:nth-child(n+4) { order: 2; margin-top: 7px; }
