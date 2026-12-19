@@ -1,103 +1,149 @@
-// DRAFT, not approved by Charles or checked by Dr. Stella. Statements copied word for word from
-// pns/work/offer/pack_tool_spec_DRAFT.md part 6; do not reword (the Pack score carries over).
+// Readiness Score v2 (score_version 'rs_v2_stella30'). Spec: ook_agents pns/work/funnel/readiness/SPEC_v2.md.
+// Dr. Stella's own assessment (prepare.drstellamd.com/Assessment, copied with her permission), word for word:
+// pns/work/funnel/readiness/stella_form_source.md. EVERY string lives here; score-core.js holds only the math.
 //
-// Readiness Score content (score_version 'rs_v1_pack20'): EVERY statement, label and result string lives here;
-// the logic (score-core.js, funnel.js) holds no wording. Copy & Scripts' words drop in with one edit.
-// - Statements + scale: the Prepare Pack's "moving score" (part 6), word for word, with the Pack's 3-point scale.
-//   17 of its 20: the three week-5 statements are left out of this public page (the Pack asks them at its Start).
-//   IDs = the Pack week + a letter (w1a, w1b, w2a ...) so a buyer's first Pack score carries over by email.
-// - Profile P1-P4: the Pack's inputs (part 4). P5 (3-month budget) is ours, for segmentation.
-// - Every other string: Copy & Scripts v1.0 (pns/work/copy/funnel/05_readiness_score_strings.md, Dec 18), word for word.
-//   `draft: true` = wording nobody on Copy has reviewed yet; ?marks=1 shows it in yellow. None left today.
-// - The result is words only: never a number, percentage or "out of". Band names are fixed by the PM.
-// - Each band's filmed clip (RS1-RS3) goes above its message: Wistia IDs in config.js `scoreBandWistiaIds`.
+// Changes from her form (all flagged for Charles):
+// - Area 2: the spec's title "First Aid & Household Supplies" and its Q4-Q6 instead of hers (PM executive call,
+//   SPEC_v2 part 2: this page carries the Meta pixel). Her exact wording back = a text swap in q4-q6 + the area name.
+// - Q7: her "h-e-a-l-t-h-y strategies" -> "good strategies" (Funnel call, same reason: no word from the restricted list on
+//   the page; her word back = a one-word swap).
+// - Her strings keep her punctuation (her em dashes too). The progress label is "{Area}: {n} of 10" (spec).
+// - "About your household" (8 questions, NOT scored) is ours: SPEC_v2 part 3, word for word.
+// - Strings marked `draft: true` are ours and not reviewed by Copy yet (?marks=1 shows them in yellow).
+//
+// STABLE CODES (GHL fields, tags and the register function's allow-lists use these; never rename one):
+//   answers      0 Not prepared at all · 1 Just getting started · 2 Somewhat prepared · 3 Mostly prepared · 4 Well prepared
+//                pns_rs_answers = the 30 answers q1..q30 in her order, comma-separated: "4,3,1,..."
+//   areas (1-10, her order): faith · supplies · mind · food · money · safety · income · utilities · family · community
+//                pns_rs_area_N = area N's % (N = position above); pns_rs_lowest_area = an area code
+//   bands        getting_started (0-39) · building (40-59) · growing (60-79) · well_prepared (80-100)
+//   household    home: house|apt|rural|other · people: 1|2|3_4|5_plus · depends (multi): children|parents|pets|special|none
+//                worry (up to 2): power|economy|food|storms|war|cyber|evacuate
+//                held_back: start|cost|time|family|overwhelm|next_steps · budget: under_250|250_1000|1000_3000|3000_plus|no_say
+//                ready: now|weeks|looking · trained (optional): yes|no
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.PNS_SCORE_DATA = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   return {
-    version: 'rs_v1_pack20',
+    version: 'rs_v2_stella30',
 
     intro: {
       title: "Dr. Stella's Readiness Score",
       lines: [
-        'How ready would your family be in an emergency?',
-        'Read each line about your home and tap Not yet, Partly or Yes. Be honest. There are no wrong answers.',
-        'At the end you see where your house stands today, and where to start.',
+        'How prepared are you?',
+        'Take this 3-5 minute assessment to discover your current preparedness level and areas you may need to strengthen.',
       ],
-      time: 'About 3 minutes', // 2 was measured at a fast reader's pace; Copy rounds up so nobody runs over
-      start: 'Start',
+      time: { text: '30 questions in 10 areas, then a few about your household. Takes 3-5 minutes.', draft: true },
+      start: 'Start my assessment',
     },
 
-    // The Pack's scale, exactly.
+    // Her 5 answers, the same for all 30 questions.
     scale: [
-      { v: 0, label: 'Not yet' },
-      { v: 1, label: 'Partly' },
-      { v: 2, label: 'Yes' },
+      { v: 0, label: 'Not prepared at all' },
+      { v: 1, label: 'Just getting started' },
+      { v: 2, label: 'Somewhat prepared' },
+      { v: 3, label: 'Mostly prepared' },
+      { v: 4, label: 'Well prepared' },
     ],
-    gapMax: 1, // "Not yet" or "Partly" = a to-do under "Start here"
+    gapMax: 1, // an answer of 0 or 1 is a "priority item" (hers)
+    gapStatus: { 0: 'Not prepared', 1: 'Getting started' },
 
-    // Profile first (best data first). Not scored. P1-P4 = the Pack's inputs (part 4); no medical-device tick here.
-    profile: [
-      { code: 'p1', field: 'home_type', text: 'Do you live in a house or an apartment?', options: [
-        { code: 'house', label: 'House' }, { code: 'apartment', label: 'Apartment' } ] },
-      { code: 'p2', field: 'adults', text: 'How many adults live in your home, including you?', options: [
-        { code: '1', label: '1' }, { code: '2', label: '2' }, { code: '3', label: '3' }, { code: '4', label: '4' }, { code: '5_plus', label: '5+' } ] },
-      { code: 'p3', field: 'children', text: 'How many children?', options: [
-        { code: '0', label: '0' }, { code: '1', label: '1' }, { code: '2', label: '2' }, { code: '3', label: '3' }, { code: '4_plus', label: '4+' } ] },
-      { code: 'p4', field: 'household_ticks', multi: true, next: 'Next', text: 'Tick any that apply', options: [
-        { code: 'baby', label: 'Baby' }, { code: 'over_70', label: 'Someone over 70' }, { code: 'pet', label: 'A pet' },
-        { code: 'all_electric', label: 'All-electric home' }, { code: 'none', label: 'None of these', exclusive: true } ] },
-      { code: 'p5', field: 'prep_budget', text: 'Over the next 3 months, about how much could you put toward getting your house ready?',
-        help: 'There is no wrong answer. You can start with very little.', options: [
-        { code: 'under_100', label: 'Under $100' }, { code: '100_500', label: '$100 to $500' },
-        { code: '500_2000', label: '$500 to $2,000' }, { code: '2000_plus', label: 'More than $2,000' },
-        { code: 'no_say', label: "I'd rather not say" } ] },
-    ],
-
-    // Areas, in tie-break order (a tie for "Start here" goes to the earlier one). `night` = which night covers it;
-    // `nightLine` = the line under "Start here" (says only what that night has promised; dates match config.sessions).
+    // Her 10 areas in her order. `night` = the night that covers it (SPEC_v2 part 4).
     areas: [
-      { code: 'plan', name: "Your family's plan", night: 2, nightLine: 'Night 2 is where you build this. Your first 72 hours, Wed Jan 20, 6 PM Central.' },
-      { code: 'water', name: 'Water', night: 3, nightLine: 'Night 3 covers this. Water and power, Thu Jan 21, 6 PM Central.' },
-      { code: 'power', name: 'Power and your home', night: 3, nightLine: 'Night 3 covers this. Water and power, Thu Jan 21, 6 PM Central.' },
-      { code: 'food', name: 'Food', night: 4, nightLine: 'Night 4 shows you every step, from three days to three months. Fri Jan 22, 6 PM Central.' },
+      { code: 'faith', name: 'Faith & Spiritual Preparedness', night: 1 },
+      { code: 'supplies', name: 'First Aid & Household Supplies', night: 4 },
+      { code: 'mind', name: 'Mental & Emotional Preparedness', night: 1 },
+      { code: 'food', name: 'Land, Food & Agriculture Preparedness', night: 4 },
+      { code: 'money', name: 'Financial Preparedness', night: 4 },
+      { code: 'safety', name: 'Safety & Security Preparedness', night: 2 },
+      { code: 'income', name: 'Income, Business & Future Readiness', night: 4 },
+      { code: 'utilities', name: 'Energy, Water & Utilities Preparedness', night: 3 },
+      { code: 'family', name: 'Family & Household Preparedness', night: 2 },
+      { code: 'community', name: 'Community Preparedness', night: 2 },
     ],
 
-    // 17 statements, word for word from the Pack (part 6), in Pack-week order. ID = week + letter.
+    // Her 30 questions, word for word, in her order (q4-q6: the spec's replacement).
     questions: [
-      { code: 'w1a', week: 1, area: 'plan', text: 'Our family plan is written on one page and everyone here has seen it' },
-      { code: 'w1b', week: 1, area: 'plan', text: 'We have two meeting places and an out-of-state contact, and everyone knows them' },
-      { code: 'w2a', week: 2, area: 'water', text: 'We have 3 days of drinking water for everyone here' },
-      { code: 'w2b', week: 2, area: 'food', text: 'We have 3 days of food we can eat without cooking' },
-      { code: 'w2c', week: 2, area: 'plan', text: 'There is a packed bag for each person and we could leave in ten minutes' },
-      { code: 'w3a', week: 3, area: 'water', text: 'We have 14 days of water stored' },
-      { code: 'w3b', week: 3, area: 'water', text: 'We have a water filter and have used it once' },
-      { code: 'w4a', week: 4, area: 'food', text: 'We have a written 14-day menu of food we already eat' },
-      { code: 'w4b', week: 4, area: 'food', text: 'We have 14 days of food at home' },
-      { code: 'w6a', week: 6, area: 'power', text: 'We can light the house and charge our phones for 3 days with the power off' },
-      { code: 'w7a', week: 7, area: 'food', text: 'We have 30 days of food at home, dated and rotated' },
-      { code: 'w8a', week: 8, area: 'power', text: 'We can cook a hot meal without power, safely' },
-      { code: 'w8b', week: 8, area: 'power', text: 'We have a toilet and hand-washing plan with no running water' },
-      { code: 'w9a', week: 9, area: 'power', text: 'One room in our home has backup power for what must keep running' },
-      { code: 'w10a', week: 10, area: 'power', text: 'Smoke and carbon monoxide alarms work and everyone knows the shut-offs' },
-      { code: 'w11a', week: 11, area: 'plan', text: 'Our documents are in one folder we can grab, and we keep cash at home' },
-      { code: 'w12a', week: 12, area: 'plan', text: 'One other household near us knows our plan and we know theirs' },
+      { code: 'q1', area: 'faith', text: 'Do you have consistent spiritual practices, such as prayer, Scripture study, worship, or fellowship, that help keep you grounded during uncertainty?' },
+      { code: 'q2', area: 'faith', text: 'Do you have a trusted faith community, church, ministry, or spiritual support system you can turn to during difficult times?' },
+      { code: 'q3', area: 'faith', text: 'Do you feel spiritually prepared to remain anchored in faith and help strengthen your family during a crisis or prolonged period of uncertainty?' },
+      { code: 'q4', area: 'supplies', text: 'Does your household have first-aid supplies and the everyday necessities you rely on readily available?' },
+      { code: 'q5', area: 'supplies', text: 'Do you have a plan for what you would do if the stores, pharmacy or services you normally rely on were closed for a while?' },
+      { code: 'q6', area: 'supplies', text: 'Do you know basic first aid well enough to handle minor injuries until help arrives?' },
+      { code: 'q7', area: 'mind', text: 'Do you have good strategies for managing stress, fear, uncertainty, and unexpected change?' },
+      { code: 'q8', area: 'mind', text: 'Do you feel able to remain calm, think clearly, and make practical decisions when circumstances become stressful?' },
+      { code: 'q9', area: 'mind', text: 'Do you have trusted people, practices, or resources you can turn to for emotional support during difficult periods?' },
+      { code: 'q10', area: 'food', text: 'Does your household keep enough food on hand to manage a temporary disruption in normal grocery access?' },
+      { code: 'q11', area: 'food', text: 'Do you have knowledge or experience with at least one food-resilience skill, such as gardening, growing food, food preservation, farming, raising animals, or long-term food storage?' },
+      { code: 'q12', area: 'food', text: "Do you have a realistic plan for increasing your household's long-term food security or self-sufficiency?" },
+      { code: 'q13', area: 'money', text: 'Do you have accessible emergency savings or financial reserves for unexpected expenses?' },
+      { code: 'q14', area: 'money', text: 'Could your household continue paying essential expenses if your primary income were temporarily interrupted?' },
+      { code: 'q15', area: 'money', text: 'Do you have a financial plan that addresses spending, debt, savings, emergency reserves, and long-term financial stability?' },
+      { code: 'q16', area: 'safety', text: 'Does your household have a clear plan for emergencies such as severe weather, fire, evacuation, extended outages, or other unexpected disruptions?' },
+      { code: 'q17', area: 'safety', text: 'Do members of your household know where important documents, emergency contacts, essential supplies, and evacuation items are located?' },
+      { code: 'q18', area: 'safety', text: 'Have you taken practical measures to improve the safety and security of your home, property, and household?' },
+      { code: 'q19', area: 'income', text: 'Does your household have an alternative source of income\u2014or a realistic plan for generating one\u2014if your primary income is disrupted?' },
+      { code: 'q20', area: 'income', text: 'Do you have useful skills, a business, profession, trade, or other abilities that could help you generate income if circumstances change?' },
+      { code: 'q21', area: 'income', text: 'Are you actively developing opportunities, skills, investments, or income streams that could strengthen your future financial independence?' },
+      { code: 'q22', area: 'utilities', text: 'Does your household have an emergency supply of safe drinking water or a reliable alternative source of water?' },
+      { code: 'q23', area: 'utilities', text: 'Do you have a method for filtering, purifying, collecting, or otherwise obtaining safe water if your normal supply is interrupted?' },
+      { code: 'q24', area: 'utilities', text: 'Could your household maintain essential functions during an extended power or utility outage using backup lighting, charging, cooking, heating/cooling, power, or other alternatives?' },
+      { code: 'q25', area: 'family', text: 'Does your family have a preparedness or emergency plan that household members understand?' },
+      { code: 'q26', area: 'family', text: 'Have you discussed how your family would communicate, where you would meet, and what you would do if family members became separated during an emergency?' },
+      { code: 'q27', area: 'family', text: 'Does your preparedness plan account for the specific needs of children, older adults, pets, people with disabilities, or anyone else who depends on you?' },
+      { code: 'q28', area: 'community', text: 'Do you have trusted people nearby\u2014family, neighbors, friends, church members, or others\u2014whom you could rely on during a significant disruption?' },
+      { code: 'q29', area: 'community', text: 'Are you connected to a community, church, neighborhood, organization, or network that could work together to provide support during difficult circumstances?' },
+      { code: 'q30', area: 'community', text: 'Do you have skills, knowledge, supplies, or other resources that you could use to help others and strengthen your community during a crisis?' },
     ],
 
-    // Fixed band names (PM). Cut-offs on the share of the maximum (sum / (2 x 17)): < 0.40, < 0.75, else.
-    // Messages = what Dr. Stella says in her filmed result clips (RS1, RS2, RS3), which play above them.
+    // Her 4 bands and messages, verbatim. Lookup: the first band where pct <= max.
     bands: [
-      { code: 'just_starting', name: 'Just starting', below: 0.40, message: 'Good. Now you know where you stand. Nobody ever gave you the plan. These four nights were made for exactly where you are.' },
-      { code: 'partway', name: 'Partway there', below: 0.75, message: "You've started. Good. What you need now is the order: what comes next, and what can wait. That is what the four nights give you." },
-      { code: 'well_on_way', name: 'Well on your way', below: Infinity, message: "Good. Come to the four nights and check your plan against Dr. Stella's. And bring somebody who has not started." },
+      { code: 'getting_started', name: 'Getting Started', max: 39, message: "You're just getting started on your preparedness journey. Focus on building the basics in each area, one step at a time." },
+      { code: 'building', name: 'Building Your Foundation', max: 59, message: "You're building your preparedness foundation. Now identify the areas that need attention and take practical steps to strengthen them." },
+      { code: 'growing', name: 'Growing Stronger', max: 79, message: "You're growing stronger in your preparedness journey. Keep building on your progress and shore up the areas that still need attention." },
+      { code: 'well_prepared', name: 'Well Prepared', max: 100, message: "You're well prepared. Keep sharpening your skills and helping others in your community do the same." },
     ],
-    goodFrom: 1.25, // an area whose average answer (0-2) is at least this is "In good shape"
+
+    // The last screen: 8 questions, NOT scored (SPEC_v2 part 3, word for word). `field` = the key posted to the
+    // register function. multi: true = pick several (`max` = the most she can pick; `exclusive` clears the others).
+    household: {
+      title: 'About your household',
+      line: { text: "These don't change your score. They help Dr. Stella speak to your home on the four nights.", draft: true },
+      pickAll: 'Pick all that apply',
+      pickUpTo: 'Pick up to 2',
+      optional: 'Optional',
+      questions: [
+        { code: 'h1', field: 'home', text: 'Where do you live?', options: [
+          { code: 'house', label: 'A house' }, { code: 'apt', label: 'An apartment or condo' },
+          { code: 'rural', label: 'A farm or rural property' }, { code: 'other', label: 'Other' } ] },
+        { code: 'h2', field: 'people', text: 'How many people are you getting ready for?', options: [
+          { code: '1', label: 'Just me' }, { code: '2', label: '2' }, { code: '3_4', label: '3-4' }, { code: '5_plus', label: '5 or more' } ] },
+        { code: 'h3', field: 'depends', multi: true, text: 'Does anyone depend on you?', options: [
+          { code: 'children', label: 'Children' }, { code: 'parents', label: 'Older parents' }, { code: 'pets', label: 'Pets' },
+          { code: 'special', label: 'Someone with special needs' }, { code: 'none', label: 'No one', exclusive: true } ] },
+        { code: 'h4', field: 'worry', multi: true, max: 2, text: 'What worries you most about 2027?', options: [
+          { code: 'power', label: 'The power going out for days' }, { code: 'economy', label: 'The economy or my job' },
+          { code: 'food', label: 'Food prices and empty shelves' }, { code: 'storms', label: 'Storms and disasters' },
+          { code: 'war', label: 'War' }, { code: 'cyber', label: 'A cyber attack' }, { code: 'evacuate', label: 'Having to leave home fast' } ] },
+        { code: 'h5', field: 'held_back', text: 'What has held you back so far?', options: [
+          { code: 'start', label: "Don't know where to start" }, { code: 'cost', label: 'Cost' }, { code: 'time', label: 'Time' },
+          { code: 'family', label: "My family isn't on board" }, { code: 'overwhelm', label: 'It feels overwhelming' },
+          { code: 'next_steps', label: "I've started and need next steps" } ] },
+        { code: 'h6', field: 'budget', text: 'If you had a clear plan, how much could you set aside to get your home ready over the next 3 months?', options: [
+          { code: 'under_250', label: 'Under $250' }, { code: '250_1000', label: '$250-$1,000' }, { code: '1000_3000', label: '$1,000-$3,000' },
+          { code: '3000_plus', label: '$3,000+' }, { code: 'no_say', label: 'Prefer not to say' } ] },
+        { code: 'h7', field: 'ready', text: 'How ready are you to start?', options: [
+          { code: 'now', label: "I'm ready to start now" }, { code: 'weeks', label: 'In the next few weeks' }, { code: 'looking', label: "I'm just looking" } ] },
+        { code: 'h8', field: 'trained', optional: true, text: "Have you joined one of Dr. Stella's trainings before?", options: [
+          { code: 'yes', label: 'Yes' }, { code: 'no', label: 'No' } ] },
+      ],
+      button: 'See my result',
+    },
 
     // Email gate: only when we don't already know who this is (no sign-up on this device, no #r= / #e= link).
-    // It saves the result only; it does NOT register her for the event. So the note is Copy's "stores the result"
-    // version, and it is true: the result is kept on her GHL contact and on this device (the page reopens on it).
+    // It saves the result only; it does NOT register her for the event.
     gate: {
       title: 'Your result is ready',
       line: 'Add your first name and email to see it.',
@@ -109,17 +155,24 @@
       errEmail: "That email doesn't look right. Please check it.",
     },
 
+    // The question screens. Progress: "{Area}: {n} of 10".
+    nav: { next: 'Next', back: 'Back', of: 'of' },
+
     result: {
-      heading: 'Your Readiness Score:',
-      startHere: 'Start here:',
-      notDone: 'These are not done yet:', // above the statements, so "We have 3 days of water..." doesn't read as done
-      noGaps: 'You have the basics here. Keep building on them.',
-      next: 'Next',
-      good: 'In good shape',
-      calendarTitle: 'Add all 4 nights to your calendar',
+      eyebrow: 'Your Readiness Score',
+      // "Your lowest area is {area}. Night {n} covers it." (SPEC_v2 part 4)
+      lowest: ['Your lowest area is ', '. Night ', ' covers it.'],
+      byArea: 'Your score by area',
+      next: 'What should you do next?',
+      // Her intro lines, verbatim. {count} {item|items} {areas} {total}
+      introGaps: 'We identified {count} priority {items} in {areas} of {total} areas, listed with your lowest-scoring area first. Address these before moving on to the rest of your plan.',
+      introNone: 'Great work \u2014 none of your answers were \u201cNot prepared at all\u201d or \u201cJust getting started.\u201d Keep building on your strengths.',
+      clear: 'No priority gaps in this area \u2014 keep building on what you have in place.',
+      plan: "In four nights, you'll get a plan for every priority item above.",
+      seeYou: 'See you Tuesday, Jan 19 at 6 PM Central',
+      calendarLine: 'Add all 4 nights to your calendar.',
       calendarButton: 'Add to Google Calendar',
       calendarAlt: 'Apple or Outlook calendar',
-      bring: 'Bring this with you on night one.',
       retake: 'Take it again',
     },
 
