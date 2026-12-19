@@ -35,7 +35,7 @@
         'How prepared are you?',
         'Take this 3-5 minute assessment to discover your current preparedness level and areas you may need to strengthen.',
       ],
-      time: { text: '30 questions in 10 areas, then a few about your household. Takes 3-5 minutes.', draft: true },
+      time: { text: '30 questions in 10 areas, then a few about your household.', draft: true },
       start: 'Start my assessment',
     },
 
