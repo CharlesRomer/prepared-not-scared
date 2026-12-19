@@ -490,6 +490,10 @@ li.night h3 { text-wrap: balance; }
    The still list (reduced motion, no JS) has no window at all: every card shows, and nothing can hold the page's scroll. */
 html.news-anim .news-win { overflow: hidden; overflow: clip; overscroll-behavior: auto; }
 html:not(.news-anim) .news-win { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+/* With the screenshot cards (handoff4) the whole still list ran to about 5,100 px on a phone: show the first four (six where
+   the cards sit two by two). All 19 stay in the Sources list. */
+html:not(.news-anim) .news-list > li:nth-child(n+5) { display: none; }
+@media (min-width: 600px) and (max-width: 899px), (min-width: 1100px) { html:not(.news-anim) .news-list > li:nth-child(5), html:not(.news-anim) .news-list > li:nth-child(6) { display: revert; } }
 html.news-anim .news-track { animation: news-up var(--news-dur, 70s) linear infinite; animation-play-state: paused; will-change: transform; }
 html.news-anim .news-win.run .news-track { animation-play-state: running; }
 html.news-anim .news-win.run:hover .news-track, html.news-anim .news-win.run:focus-within .news-track,
@@ -536,42 +540,64 @@ html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
 }
 
 /* =====================================================================================================================
-   PART 7 = Brand, the news carousel restyled (Charles, Dec 19). Paste after Part 6. CSS only: no markup or script change.
-   Kept from Funnel's build: plain-text cards (outlet names in our type, no logos), the clone, the pause rules, the
-   reduced-motion / no-JS list. Changed: each card is a cut-out clipping taped to the wall (uneven scissor cuts, a strip of
-   tape, its own shadow, a dateline rule), three paper tones, more tilt; from 1100 px two staggered columns so eight or
-   more headlines show at once.
+   PART 7 = Brand, the news carousel as screenshot cards (Charles, Dec 19: "look like actual screenshots of headlines").
+   REPLACES the old Part 7 (the paper clippings) whole. Needs the new list markup (news_list.html, classes .shot / .st /
+   .ph / .hl / .dt / .kk). Script, clone, pause rules and the plain list without motion are Funnel's and unchanged.
+   Inside Accounts' and Copy's rulings: no logos or wordmarks, no browser bar, no outlet fonts or colours. Each card is a
+   white page: the outlet's name in our type, the plain site address, the real headline word for word, the date, and on
+   ten cards a picture (NOAA / NASA public domain or our own render). The two red marks are drawn over the card and do
+   not recolour the letters.
    ===================================================================================================================== */
-.news-win { height: 480px; margin: 0 -8px; padding: 0 8px; }
-.news-list { gap: 19px; padding: 24px 2px 19px; }
-.clip.sheet { position: relative; background: none; box-shadow: none; padding: 13px 17px 14px; filter: drop-shadow(0 7px 7px rgba(0, 0, 0, .55)); }
-.clip.sheet::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px;
-  clip-path: polygon(0 2.5%, 34% 0, 100% 1.5%, 99.4% 97%, 62% 100%, .5% 98.5%); }
-.clip.sheet:nth-child(3n+2)::before { background-color: #e6dcc6; background-blend-mode: multiply; background-position: 120px 60px; clip-path: polygon(.6% 0, 100% 3%, 99.2% 100%, 40% 98%, 0 99.5%); }
-.clip.sheet:nth-child(3n)::before { background-color: #f1ebdd; background-blend-mode: multiply; background-position: 260px 190px; clip-path: polygon(0 1%, 58% 2.5%, 99.5% 0, 100% 98%, 22% 100%, .8% 97.5%); }
-/* a strip of masking tape holds each one */
-.clip.sheet::after { content: ""; position: absolute; top: -10px; left: 14%; width: 74px; height: 21px; background: rgba(226, 214, 176, .86); transform: rotate(-4deg);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .18); clip-path: polygon(2% 0, 98% 4%, 100% 96%, 0 100%); }
-.clip.sheet:nth-child(3n+2)::after { left: auto; right: 12%; transform: rotate(3deg); width: 66px; }
-.clip.sheet:nth-child(3n)::after { left: calc(50% - 36px); transform: rotate(-1.5deg); }
-.clip:nth-child(odd) { transform: rotate(-.9deg); } .clip:nth-child(even) { transform: rotate(.7deg); } .clip:nth-child(5n) { transform: rotate(-1.6deg); } .clip:nth-child(7n) { transform: rotate(1.4deg); }
-.clip .src { font-size: 11.5px; letter-spacing: .075em; color: var(--ink); padding-bottom: 7px; border-bottom: 1.5px solid var(--ink); }
-.clip .hl { font-size: 21px; line-height: 1.1; margin-top: 8px; }
-/* the words Copy picked (mark tags) get the red marker swipe. The swipe's ends are ragged, so it runs well past the first and last
-   letter, the same overhang as .mk-swipe: every letter, the "%" and the full stop sit on solid red. */
-.clip mark { position: relative; z-index: 0; background: none; color: #fff; white-space: nowrap; margin-right: .3em; }
-.clip mark::before { content: ""; position: absolute; z-index: -1; left: -8%; right: -13%; top: -.03em; bottom: -.07em; background: url("/assets/lp/swipe_1.webp") center / 100% 100% no-repeat; }
+.news-win { height: 540px; margin: 0 -8px; padding: 0 8px; }
+.news-list { gap: 16px; padding: 20px 2px 16px; }
+.shot { display: block; background: #fff; color: #16130f; border-radius: 5px; padding: 0 0 15px; box-shadow: 0 10px 22px rgba(0, 0, 0, .5), 0 1px 2px rgba(0, 0, 0, .4); }
+.shot > span { display: block; }
+/* the site row: outlet name in our type on the left, the plain address on the right */
+.shot .st { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 16px 9px; border-bottom: 1px solid #e3dfd6; border-radius: 5px 5px 0 0; }
+.shot.gb .st { background: #f1eee8; border-bottom-color: #dcd7cc; }
+.shot .st b { font-weight: 800; font-size: 13.5px; line-height: 1.2; letter-spacing: -.005em; }
+.shot .st i { font-style: normal; font-weight: 500; font-size: 12px; line-height: 1.2; color: #6d675e; white-space: nowrap; margin-left: auto; }
+.shot .st b + i { text-align: right; }
+.shot .st i:first-child { margin-left: 0; }
+.shot .ph { margin: 0; background: #1b1a18; }
+.shot .ph img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.shot.hd .ph { margin: 12px 16px 0; }
+.shot.hd .ph img { border-radius: 2px; }
+.shot .hl { font-weight: 800; font-size: 20px; line-height: 1.16; letter-spacing: -.012em; padding: 13px 16px 0; text-wrap: pretty; }
+.shot.sf .hl { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 700; letter-spacing: -.005em; line-height: 1.18; }
+.shot .dt { font-size: 12px; line-height: 1.3; font-weight: 500; color: #6d675e; padding: 8px 16px 0; }
+/* Ready.gov: the page's own title */
+.shot.title .hl { font-size: 30px; line-height: 1.05; padding-top: 18px; padding-bottom: 8px; }
+/* the speech line: a quoted line from the transcript, under the name of the address */
+.shot.quote .kk { font-size: 12.5px; line-height: 1.3; font-weight: 700; color: #6d675e; padding: 13px 16px 0; }
+.shot.quote .hl { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 18.5px; line-height: 1.3; letter-spacing: 0; margin: 10px 16px 0; padding: 1px 0 1px 13px; border-left: 3px solid #16130f; }
+/* the two red marks (Copy): a ring drawn round "Almost 70%", a line drawn under "Make A Plan". Letters stay as they are. */
+.shot mark { position: relative; background: none; color: inherit; white-space: nowrap; }
+.shot mark::after { content: ""; position: absolute; pointer-events: none; left: -15%; top: -50%; width: 131%; height: 208%; background: url("/assets/lp/ring_flat.webp") center / 100% 100% no-repeat; }
+.shot.title mark::after { left: -2%; top: auto; bottom: -.2em; width: 106%; height: .19em; background-image: url("/assets/lp/swipe_1.webp"); }
+/* tablets: two columns, so a picture card is not a whole screen tall */
+@media (min-width: 600px) and (max-width: 899px) {
+  .news-list { display: block; columns: 2; column-gap: 16px; padding: 20px 2px 0; }
+  .shot { break-inside: avoid; margin: 0 0 16px; }
+  .news-win { height: 600px; }
+}
 @media (min-width: 900px) {
   .fear .txt { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); column-gap: 56px; }
-  .news-win { height: 600px; }
-  .clip .hl { font-size: 23px; }
+  .news-win { height: 620px; }
 }
 @media (min-width: 1100px) {
-  .fear .txt { grid-template-columns: minmax(0, 1fr) minmax(0, 532px); column-gap: 36px; }
-  .news-list { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 18px; align-items: start; padding: 26px 2px 86px; }
-  .clip:nth-child(even) { transform: translateY(58px) rotate(.7deg); } .clip:nth-child(10n) { transform: translateY(58px) rotate(-1.2deg); } .clip:nth-child(14n) { transform: translateY(58px) rotate(1.5deg); }
-  .clip.sheet { padding: 14px 16px 15px; }
-  .clip .hl { font-size: 19.5px; }
+  .fear .txt { grid-template-columns: minmax(0, 1fr) minmax(0, 548px); column-gap: 36px; }
+  /* two columns of screenshots, filled top to bottom so no gaps open under the short cards */
+  .news-list { display: block; columns: 2; column-gap: 16px; padding: 20px 2px 0; }
+  .shot { break-inside: avoid; margin: 0 0 16px; }
+  .shot .st { padding: 10px 13px 8px; }
+  .shot .st b { font-size: 12.5px; } .shot .st i { font-size: 11px; }
+  .shot .hl { font-size: 17px; padding: 11px 13px 0; }
+  .shot .dt { padding: 7px 13px 0; font-size: 11.5px; }
+  .shot.hd .ph { margin: 11px 13px 0; }
+  .shot.title .hl { font-size: 26px; padding-top: 15px; }
+  .shot.quote .kk { padding: 11px 13px 0; font-size: 11.5px; }
+  .shot.quote .hl { font-size: 16px; margin: 9px 13px 0; padding-left: 11px; }
 }
 
 /* =====================================================================================================================
