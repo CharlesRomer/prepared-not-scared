@@ -402,3 +402,32 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
   .fear .tagwall::after { background: linear-gradient(to bottom, var(--ink) 0, rgba(24, 21, 19, 0) 10%, rgba(24, 21, 19, 0) 90%, var(--ink) 100%),
     linear-gradient(to right, var(--ink) 0, rgba(24, 21, 19, 0) 5%, rgba(24, 21, 19, 0) 95%, var(--ink) 100%); }
 }
+
+/* PART 5 = Brand's section pictures, drop 2 (pns/work/brand/visuals/handoff2/visuals2.css @ 5d729d1), pasted as is. */
+/* =====================================================================
+   PART 5: SECTION PICTURES, drop 2 (Brand & Style). Paste at the end of /funnel/landing.css, after PART 4.
+   New classes only: .np (the picture on a night card) and .seat-pic (the workbooks under "Free with your seat").
+   One rule it adds to an existing block: .night grid rows from 900 px. Nothing else on the page changes.
+   Markup: visuals2.html. Pictures: /assets/lp/vis/ (n1_720 ... n4_720, seat_1120).
+   ===================================================================== */
+
+/* ---------- 3 THE FOUR NIGHTS: each card shows its night ---------- */
+.night .np { display: block; grid-column: 1 / -1; background: #1c120b; border-bottom: 1.5px solid var(--ink); overflow: hidden; }
+.night .np img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 25%; }   /* phone: a little off the bottom, so four cards stay short */
+.night.two .np { border-bottom-color: #6b645b; }
+
+/* ---------- 5 FREE WITH YOUR SEAT: the four workbooks and the score, on the table ---------- */
+.seat .seat-pic { margin: 26px 0 4px; transform: rotate(-1deg); }
+
+@media (min-width: 600px) and (max-width: 899px) {
+  /* tablet: picture, number, words in one row */
+  .night { grid-template-columns: 228px 92px 1fr; }
+  .night .np { grid-column: 1; border-bottom: 0; border-right: 1.5px solid var(--ink); }
+  .night.two .np { border-right-color: #6b645b; }
+  .night .np img { aspect-ratio: 3 / 2; height: 100%; object-position: 50% 50%; }
+}
+@media (min-width: 900px) {
+  .night { grid-template-rows: auto auto 1fr; }
+  .night .np img { aspect-ratio: 3 / 2; object-position: 50% 50%; }
+  .seat .seat-pic { margin: 36px 0 0; max-width: 470px; }
+}
