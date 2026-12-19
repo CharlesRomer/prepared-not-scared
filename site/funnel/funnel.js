@@ -566,7 +566,8 @@
       $$('[data-name-h1]').forEach(function (el) { el.hidden = false; $('[data-fill="first-name"]', el).textContent = reg.first_name; });
       $$('[data-noname-h1]').forEach(function (el) { el.hidden = true; });
     }
-    wistia($('#vip-vsl'), C.vipVslWistiaId);
+    // No VIP video yet: hide the box rather than show "Video coming" to a buyer.
+    if (C.vipVslWistiaId) wistia($('#vip-vsl'), C.vipVslWistiaId); else if ($('#vip-vsl')) $('#vip-vsl').hidden = true;
     var handoff = '#r=' + b64url(JSON.stringify(reg));
     $$('[data-vip-decline]').forEach(function (a) { a.href = '/confirmed' + handoff; });
 
