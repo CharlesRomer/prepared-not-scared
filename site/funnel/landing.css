@@ -603,7 +603,8 @@ html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
 .shot.quote .hl { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 18.5px; line-height: 1.3; letter-spacing: 0; margin: 10px 16px 0; padding: 1px 0 1px 13px; border-left: 3px solid #16130f; }
 /* the two red marks (Copy): a ring drawn round "Almost 70%", a line drawn under "Make A Plan". Letters stay as they are. */
 .shot mark { position: relative; background: none; color: inherit; white-space: nowrap; }
-.shot mark::after { content: ""; position: absolute; pointer-events: none; left: -15%; top: -50%; width: 131%; height: 208%; background: url("/assets/lp/ring_flat.webp") center / 100% 100% no-repeat; }
+.shot mark::after { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -15%; top: -36%; width: 131%; height: 172%; background: url("/assets/lp/ring_flat.webp") center / 100% 100% no-repeat; }
+.shot { isolation: isolate; }   /* Funnel, Dec 19 sweep: the ring was drawn over the next line ("ERCOT" read as struck through); now flatter and behind the letters, inside the card */
 .shot.title mark::after { left: -2%; top: auto; bottom: -.2em; width: 106%; height: .19em; background-image: url("/assets/lp/swipe_1.webp"); }
 /* tablets: two columns, so a picture card is not a whole screen tall */
 @media (min-width: 600px) and (max-width: 899px) {
