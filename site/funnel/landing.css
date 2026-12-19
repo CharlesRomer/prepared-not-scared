@@ -506,6 +506,9 @@ html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
   .clip .hl { font-size: 24px; }
 }
 
+/* Copy's red words in the carousel (v1.3): a marked phrase never splits across two lines (Brand's Part 7 styles the swipe). */
+.clip mark { white-space: nowrap; }
+
 /* ---- "You've had the warnings" and the Dr. Stella section, rebuilt (Copy 01c, Message's brief). Brand will restyle. ---- */
 .warn .start { font-size: 22px; font-weight: 700; line-height: 1.3; margin-top: 18px; color: #3a352f; text-wrap: pretty; }
 .warn .qlabel { font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); margin-top: 30px; }
