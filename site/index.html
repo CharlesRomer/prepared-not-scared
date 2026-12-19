@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Prepared, Not Scared 2027 · A free online event with Dr. Stella Immanuel</title>
+  <title>Prepared, Not Scared 2027 · A free online event with Dr.&nbsp;Stella Immanuel</title>
   <meta name="description" content="Prepared, Not Scared 2027 is a free online event with Dr. Stella Immanuel. 4 nights live, Jan 19 to 22, 6 PM Central. You watch from home." />
   <meta property="og:title" content="Prepared, Not Scared 2027 · A free online event" />
   <meta property="og:description" content="4 nights live with Dr. Stella Immanuel. Jan 19 to 22, 6 PM Central. You watch from home." />
@@ -12,9 +12,13 @@
   <meta property="og:image" content="https://preparednotscared.org/assets/lp/share_1200x630.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Dr. Stella Immanuel" />
+  <meta property="og:image:alt" content="Prepared, Not Scared 2027. Four free nights with Dr. Stella Immanuel, Jan 19 to 22, 6 PM Central." />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://preparednotscared.org/" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/funnel/landing.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" media="print" onload="this.media='all'" />
@@ -55,11 +59,11 @@
           <!-- Headline A = control (default). B = the hv-variant arm, only shown when PNS_CONFIG.heroTest is on (or ?hero=variant). -->
           <div class="hv-control">
             <h1>If something crazy happens in 2027, will your family be okay?</h1>
-            <p class="sub">Get your house ready, step by step, in four free nights with Dr. Stella Immanuel. Live online.</p>
+            <p class="sub">Get your house ready, step by step, in four free nights with Dr.&nbsp;Stella Immanuel. Live online.</p>
           </div>
           <div class="hv-variant">
             <h1>You've had the warnings. You never had the plan.</h1>
-            <p class="sub">Get the plan to get your house ready for an emergency. Free, live online, over four nights with Dr. Stella Immanuel.</p>
+            <p class="sub">Get the plan to get your house ready for an emergency. Free, live online, over four nights with Dr.&nbsp;Stella Immanuel.</p>
           </div>
           <ul class="four"><li>Food</li><li>Water</li><li>Power</li><li>Your bag</li><li>A family plan</li></ul>
         </div>
@@ -78,9 +82,9 @@
           <h2>Save your free seat</h2>
             <!-- Registration form. Netlify Forms keeps a backup copy of every submission (form name "funnel-registration");
                  /funnel/funnel.js also sends it to the register function (GHL + Meta CAPI). -->
-            <form id="reg-form" name="funnel-registration" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="company" novalidate data-optin-on-phone>
+            <form id="reg-form" name="funnel-registration" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="pns_hp" novalidate data-optin-on-phone>
               <input type="hidden" name="form-name" value="funnel-registration" />
-              <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
+              <div class="hp" aria-hidden="true"><input name="pns_hp" tabindex="-1" autocomplete="off" aria-label="Leave empty" /></div>
 
               <div class="field">
                 <label for="f-name">Full name</label>
@@ -137,7 +141,7 @@
               <input type="hidden" name="hero_variant" />
               <input type="hidden" name="internal" />
 
-              <div class="form-error" role="alert" aria-live="polite"></div>
+              <div class="form-error" id="reg-error" role="alert" aria-live="polite"></div>
               <button type="submit" class="btn btn-block">Save my free seat</button>
               <p class="reassure">Free. We email you the link to watch.</p>
               <p class="disclosure">By registering, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
@@ -344,7 +348,7 @@
       <div class="wrap two">
         <div>
           <p class="kicker">February 2021</p>
-          <h2>The power went out across Texas for days. Dr. Stella's house <span class="nb"><span class="mk mk-swipe" data-mk>had power.</span></span></h2>
+          <h2>The power went out across Texas for days. Dr.&nbsp;Stella's house <span class="nb"><span class="mk mk-swipe" data-mk>had power.</span></span></h2>
           <div class="photo shot">
             <picture>
               <source type="image/avif" srcset="/assets/lp/vis/host_1120.avif" />
@@ -352,7 +356,7 @@
               <img src="/assets/lp/vis/host_1120.jpg" width="1120" height="1200" loading="lazy" decoding="async"
                    alt="Two photos of Dr. Stella Immanuel taped to a wall beside a February 2021 newspaper clipping about the Texas freeze and two handwritten cards." />
             </picture>
-            <p class="name ink">Dr. Stella Immanuel · pastor · your host</p>
+            <p class="name ink">Dr.&nbsp;Stella Immanuel · pastor · your host</p>
           </div>
         </div>
         <div>
@@ -405,8 +409,8 @@
         </div>
         <div>
           <ul class="ticket sheet">
-            <li>Four live nights with Dr. Stella</li>
-            <li>Dr. Stella's Readiness Score test</li>
+            <li>Four live nights with Dr.&nbsp;Stella</li>
+            <li>Dr.&nbsp;Stella's Readiness Score test</li>
             <li>A workbook for every night</li>
             <li>A free replay of every night</li>
           </ul>
@@ -422,12 +426,12 @@
         <h2>Quick answers</h2>
         <div class="faq">
           <details><summary>Is it really free?</summary><p>Yes. All four nights are free. You don't need a card to save your seat.</p></details>
-          <details><summary>What is it, exactly?</summary><p>A free online event. Four live classes with Dr. Stella Immanuel, one each night, on getting your house ready for an emergency.</p></details>
+          <details><summary>What is it, exactly?</summary><p>A free online event. Four live classes with Dr.&nbsp;Stella Immanuel, one each night, on getting your house ready for an emergency.</p></details>
           <details><summary>When is it?</summary><p>Tuesday, January 19 to Friday, January 22, 2027. Every night starts at 6&nbsp;PM Central (US time).</p></details>
           <details><summary>How do I watch?</summary><p>On your phone or your computer, from home. We email you the link. There is nothing to download.</p></details>
-          <details><summary>What if I'm working?</summary><p>Every night has a free replay. Come live if you can: on night two you build your plan with Dr. Stella.</p></details>
+          <details><summary>What if I'm working?</summary><p>Every night has a free replay. Come live if you can: on night two you build your plan with Dr.&nbsp;Stella.</p></details>
           <!-- Shown only when PNS_CONFIG.showOfferFaq is true (pending Charles: Dec 12 rule says registration assets say nothing about an offer). -->
-          <details data-offer-faq hidden><summary>Is there an offer?</summary><p>Yes. On the last night Dr. Stella tells you about a paid program. It is optional, and the four nights are free.</p></details>
+          <details data-offer-faq hidden><summary>Is there an offer?</summary><p>Yes. On the last night Dr.&nbsp;Stella tells you about a paid program. It is optional, and the four nights are free.</p></details>
           <details><summary>Is this about fear?</summary><p>No. Nobody knows what 2027 will bring. This is about having a plan, so you are prepared and not scared.</p></details>
         </div>
       </div>
@@ -449,7 +453,7 @@
 
   <footer class="foot">
     <div class="wrap">
-      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
+      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr.&nbsp;Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
       <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/text">Text updates</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
       <p>Prepared, Not Scared 2027 is a free online event about getting your household ready for an emergency. It makes no predictions about what will happen in 2027.</p>
       <p class="biz-line">We run free live online events and paid educational programs on household preparedness.</p>

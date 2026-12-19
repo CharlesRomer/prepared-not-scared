@@ -145,7 +145,10 @@
         queued = false;
         var vh = window.innerHeight || document.documentElement.clientHeight;
         var formGone = card.getBoundingClientRect().bottom < 0;
-        var btnOnScreen = btns.some(function (b) { var r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < vh; });
+        // A section button within 200px of the screen counts as on screen (Dec 19 sweep): the bar no longer flashes on for
+        // the 40-80px gaps between one section's button and the next.
+        var NEAR = 200;
+        var btnOnScreen = btns.some(function (b) { var r = b.getBoundingClientRect(); return r.bottom > -NEAR && r.top < vh + NEAR; });
         mCta.classList.toggle('show', formGone && !btnOnScreen);
       };
       var queue = function () { if (!queued) { queued = true; (window.requestAnimationFrame || setTimeout)(check); } };
@@ -282,6 +285,7 @@
           });
         },
         countryOrder: ['us', 'ca', 'gb', 'au', 'nz', 'ng', 'za', 'gh', 'ke'],
+        placeholderNumberPolicy: 'OFF',  // Dec 19 sweep: a grey sample number ("+1 201-555-0123") can look already filled in (v29 name)
         separateDialCode: false, // typing "+" must not open the country search (OOK lesson: it swallowed +44 numbers)
         countrySearch: true,
         formatAsYouType: true,
@@ -313,6 +317,11 @@
       if (focusEl) { try { focusEl.focus(); } catch (e) {} }
     }
 
+    [form.full_name, form.email, phoneEl].forEach(function (el) {
+      if (el) el.addEventListener('input', function () { if (el.hasAttribute('aria-invalid')) { el.removeAttribute('aria-invalid'); errEl.textContent = ''; } });
+    });
+    if (errEl.id) [form.full_name, form.email, phoneEl].forEach(function (el) { if (el) el.setAttribute('aria-describedby', errEl.id); });
+
     var submitting = false;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -327,11 +336,20 @@
       var smsYes = !boxes.sms.wrap.hidden && boxes.sms.input.checked;
       var waYes = !boxes.whatsapp.wrap.hidden && boxes.whatsapp.input.checked;
 
-      if (!fullName) return fail('Please type your full name.', form.full_name);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("That email doesn't look right. Please check it.", form.email);
-      if (digits.length > 0 && digits.length < 7) return fail('That mobile number looks too short. Please check it.', phoneEl);
-      if (C.phoneRequired && digits.length === 0) return fail('Please add your mobile number.', phoneEl);
-      if ((smsYes || waYes) && digits.length === 0) return fail('Please add your mobile number to get messages, or untick the box.', phoneEl);
+      // Dec 19 sweep: check every field at once and outline each one that needs fixing (aria-invalid), so nobody has to
+      // submit three times to find three problems. The message (Copy's words) is still the first problem's, and the
+      // cursor goes to that field.
+      var bad = [];
+      if (!fullName) bad.push(['Please type your full name.', form.full_name]);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) bad.push(["That email doesn't look right. Please check it.", form.email]);
+      if (digits.length > 0 && digits.length < 7) bad.push(['That mobile number looks too short. Please check it.', phoneEl]);
+      else if (C.phoneRequired && digits.length === 0) bad.push(['Please add your mobile number.', phoneEl]);
+      else if ((smsYes || waYes) && digits.length === 0) bad.push(['Please add your mobile number to get messages, or untick the box.', phoneEl]);
+      [form.full_name, form.email, phoneEl].forEach(function (el) { if (el) el.removeAttribute('aria-invalid'); });
+      if (bad.length) {
+        bad.forEach(function (b) { if (b[1]) b[1].setAttribute('aria-invalid', 'true'); });
+        return fail(bad[0][0], bad[0][1]);
+      }
 
       var e164 = '', country = '';
       if (digits.length) {
@@ -359,7 +377,7 @@
         fbp: cookie('_fbp'),
         fbc: cookie('_fbc') || (attr.fbclid ? 'fb.1.' + (attr.at || Date.now()) + '.' + attr.fbclid : ''),
         internal: !!window.PNS_INTERNAL,
-        company: form.company ? form.company.value : '',
+        company: form.pns_hp ? form.pns_hp.value : '',   // spam trap; the field is pns_hp, not "company", so browser autofill never fills it (Dec 19 sweep)
       };
       ATTR_KEYS.forEach(function (k) { data[k] = attr[k] || ''; }); // this URL's ad, else the last ad click (45 days)
 
@@ -371,6 +389,7 @@
       var nf = new URLSearchParams();
       nf.set('form-name', 'funnel-registration');
       Object.keys(data).forEach(function (k) { nf.set(k, data[k] === true ? 'true' : data[k] === false ? 'false' : String(data[k])); });
+      nf.set('pns_hp', data.company);   // Netlify's honeypot field (form attribute netlify-honeypot)
       var backup = fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: nf.toString() })
         .then(function (r) { return r.ok; }).catch(function () { return false; });
       // 2) GHL + Meta CAPI through the register function
@@ -495,7 +514,7 @@
       btn.textContent = 'Saving...';
       var now = new Date().toISOString();
       var data = { event: 'messaging_optin', email: o.email, phone: o.phone, phone_country: o.cc, page_url: location.origin + location.pathname,
-        internal: !!o.internal, company: (form.company && form.company.value) || '' };
+        internal: !!o.internal, company: (form.pns_hp && form.pns_hp.value) || '' };
       data[o.ch + '_consent'] = true;
       data[o.ch + '_consent_at'] = now;
       data[o.ch + '_consent_version'] = wrap.getAttribute('data-consent-version') || '';
@@ -503,6 +522,7 @@
       var nf = new URLSearchParams();
       nf.set('form-name', 'messaging-optin');
       Object.keys(data).forEach(function (k) { if (k !== 'event') nf.set(k, data[k] === true ? 'true' : data[k] === false ? 'false' : String(data[k])); });
+      nf.set('pns_hp', data.company);
       var backup = fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: nf.toString() })
         .then(function (r) { return r.ok; }).catch(function () { return false; });
       var server = fetch('/.netlify/functions/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })

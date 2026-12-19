@@ -47,9 +47,9 @@
          must stay identical to the boxes on / (tests/consent-wording.test.js checks it). -->
     <section class="optin-again" id="optin-again" hidden>
       <div class="wrap">
-        <form class="optin-card" name="messaging-optin" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="company" novalidate>
+        <form class="optin-card" name="messaging-optin" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="pns_hp" novalidate>
           <input type="hidden" name="form-name" value="messaging-optin" />
-          <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
+          <div class="hp" aria-hidden="true"><input name="pns_hp" tabindex="-1" autocomplete="off" aria-label="Leave empty" /></div>
           <h2 data-ch="sms">Get text reminders before each night</h2>
           <h2 data-ch="whatsapp" hidden>Get WhatsApp reminders before each night</h2>
           <p class="optin-to">To <b data-fill="optin-phone"></b></p>

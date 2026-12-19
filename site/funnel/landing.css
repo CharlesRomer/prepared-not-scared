@@ -269,6 +269,7 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
 .form .optin label strong { font-size: 14.5px; color: var(--ink); font-weight: 800; }
 .form .form-error { color: #b3261e; font-size: 15px; font-weight: 700; margin: 12px 0 0; }
 .form .form-error:empty { display: none; }
+.form input[aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 2px #b3261e; }   /* Dec 19 sweep: every field that needs fixing, outlined at once */
 .form .btn { margin-top: 18px; }
 .form .reassure { font-size: 14.5px; text-align: center; margin-top: 16px; font-weight: 600; }
 .form .disclosure { font-size: 12px; line-height: 1.5; color: var(--grey); margin-top: 8px; font-weight: 500; text-align: center; }
@@ -462,6 +463,20 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
 /* Five chips (Charles, Dec 19, asked for a fifth; "Medical" is out: the free nights don't teach it, Accounts + Copy, so Copy's
    true fifth is "Your bag", night two). Five never fit one line on a phone at 15px, so under 600px they break evenly, three
    then two (Food Water Power / Your bag A family plan), instead of leaving "A family plan" alone. */
+/* Funnel, Dec 19 sweep: the header button was 40px tall (under the 44px tap minimum); now 44. "Dr. Stella" never splits
+   (no-break space in the HTML), and paragraphs and list lines avoid a last line of one short word where browsers can. */
+.top .btn { padding-top: 13px; padding-bottom: 14px; }
+main p, main li:not(.shot), .faq summary { text-wrap: pretty; }
+/* Funnel, Dec 19 sweep: on laptops the form started at y=526 and its button at y=898, below a 768-800px screen, while the
+   right column showed only the wall. From 1100px up the headline and video take the left column and the form starts at the
+   top of the right one, so name, email, phone and the button are all on the first screen (button at y=490). The headline
+   caps at 58px so it stays on three lines in the narrower column. 900 to 1099 keeps the old order. */
+@media (min-width: 1100px) {
+  .hero .head { grid-column: 1; grid-row: 1; margin-bottom: 30px; }
+  .hero .l { grid-column: 1; grid-row: 2; }
+  .hero .form { grid-column: 2; grid-row: 1 / span 2; margin-top: 8px; }
+  .hero h1 { font-size: clamp(46px, 4.62vw, 58px); }
+}
 /* Funnel, Dec 19 sweep: from 900 to 1099px (iPad landscape, small laptops) the 620px final photo sat over "6 PM Central" and
    behind the button. Keep the photo's left edge 480px from the text, as it is from 1100 up, by sizing it to the room left. */
 @media (min-width: 900px) and (max-width: 1099px) {
