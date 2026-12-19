@@ -530,3 +530,40 @@ html.news-anim .news-win.run.hold .news-track { animation-play-state: paused; }
   .host h2 { font-size: 52px; }
   .host .close { font-size: 30px; }
 }
+
+/* =====================================================================================================================
+   PART 7 = Brand, the news carousel restyled (Charles, Dec 19). Paste after Part 6. CSS only: no markup or script change.
+   Kept from Funnel's build: plain-text cards (outlet names in our type, no logos), the clone, the pause rules, the
+   reduced-motion / no-JS list. Changed: each card is a cut-out clipping taped to the wall (uneven scissor cuts, a strip of
+   tape, its own shadow, a dateline rule), three paper tones, more tilt; from 1100 px two staggered columns so eight or
+   more headlines show at once.
+   ===================================================================================================================== */
+.news-win { height: 480px; margin: 0 -8px; padding: 0 8px; }
+.news-list { gap: 19px; padding: 24px 2px 19px; }
+.clip.sheet { position: relative; background: none; box-shadow: none; padding: 13px 17px 14px; filter: drop-shadow(0 7px 7px rgba(0, 0, 0, .55)); }
+.clip.sheet::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px;
+  clip-path: polygon(0 2.5%, 34% 0, 100% 1.5%, 99.4% 97%, 62% 100%, .5% 98.5%); }
+.clip.sheet:nth-child(3n+2)::before { background-color: #e6dcc6; background-blend-mode: multiply; background-position: 120px 60px; clip-path: polygon(.6% 0, 100% 3%, 99.2% 100%, 40% 98%, 0 99.5%); }
+.clip.sheet:nth-child(3n)::before { background-color: #f1ebdd; background-blend-mode: multiply; background-position: 260px 190px; clip-path: polygon(0 1%, 58% 2.5%, 99.5% 0, 100% 98%, 22% 100%, .8% 97.5%); }
+/* a strip of masking tape holds each one */
+.clip.sheet::after { content: ""; position: absolute; top: -10px; left: 14%; width: 74px; height: 21px; background: rgba(226, 214, 176, .86); transform: rotate(-4deg);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .18); clip-path: polygon(2% 0, 98% 4%, 100% 96%, 0 100%); }
+.clip.sheet:nth-child(3n+2)::after { left: auto; right: 12%; transform: rotate(3deg); width: 66px; }
+.clip.sheet:nth-child(3n)::after { left: calc(50% - 36px); transform: rotate(-1.5deg); }
+.clip:nth-child(odd) { transform: rotate(-.9deg); } .clip:nth-child(even) { transform: rotate(.7deg); } .clip:nth-child(5n) { transform: rotate(-1.6deg); } .clip:nth-child(7n) { transform: rotate(1.4deg); }
+.clip .src { font-size: 11.5px; letter-spacing: .075em; color: var(--ink); padding-bottom: 7px; border-bottom: 1.5px solid var(--ink); }
+.clip .hl { font-size: 21px; line-height: 1.1; margin-top: 8px; }
+/* optional, only if Copy picks the words: <mark> round a few words gets the red marker swipe */
+.clip mark { background: url("/assets/lp/swipe_1.webp") center / 100% 100% no-repeat; color: #fff; padding: 0 .16em; margin: 0 -.06em; }
+@media (min-width: 900px) {
+  .fear .txt { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); column-gap: 56px; }
+  .news-win { height: 600px; }
+  .clip .hl { font-size: 23px; }
+}
+@media (min-width: 1100px) {
+  .fear .txt { grid-template-columns: minmax(0, 1fr) minmax(0, 532px); column-gap: 36px; }
+  .news-list { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 18px; align-items: start; padding: 26px 2px 86px; }
+  .clip:nth-child(even) { transform: translateY(58px) rotate(.7deg); } .clip:nth-child(10n) { transform: translateY(58px) rotate(-1.2deg); } .clip:nth-child(14n) { transform: translateY(58px) rotate(1.5deg); }
+  .clip.sheet { padding: 14px 16px 15px; }
+  .clip .hl { font-size: 19.5px; }
+}
