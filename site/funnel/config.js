@@ -25,6 +25,11 @@ window.PNS_CONFIG = {
   liveYoutubeId: '',     // YouTube video ID of the live stream -> 16:9 embed on /live
   liveBuyUrl: '',        // set during the pitch -> one solid button under the video
   liveBuyLabel: 'Get started', // PLACEHOLDER button text for liveBuyUrl
+  // /replay (replay ads + emails): one YouTube ID per night; blank = "goes up the morning after". Free replays end here.
+  replayYoutubeIds: ['', '', '', ''],
+  replayEndsAt: '2027-01-24T23:59:59-06:00',
+  // /pack (offer ads + sales emails): the sales page or checkout. Blank = a holding page. Email + ad tags are added.
+  packUrl: '',
 
   // Funnel order (Charles, Dec 12): sign-up -> VIP offer -> thank-you.
   // vipLive:false = sign-ups go straight to the thank-you page (VIP checkout not ready yet).

@@ -112,6 +112,8 @@
   else if (page === 'live') initLive();
   else if (page === 'vip') initVip();
   else if (page === 'score') initScore();
+  else if (page === 'replay') initReplay();
+  else if (page === 'pack') initPack();
 
   // =====================================================================
   // Registration page
@@ -613,6 +615,24 @@
       }
     }
   }
+  // /replay: one YouTube embed per night as the IDs arrive; after replayEndsAt, the "ended" line only.
+  function initReplay() {
+    var closed = C.replayEndsAt && Date.now() > Date.parse(C.replayEndsAt) && !/[?&]open=1/.test(location.search);
+    $$('[data-replay-open]').forEach(function (el) { el.hidden = !!closed; });
+    $$('[data-replay-closed]').forEach(function (el) { el.hidden = !closed; });
+    if (closed) return;
+    $$('[data-replay]').forEach(function (li) {
+      var id = (C.replayYoutubeIds || [])[+li.getAttribute('data-replay')];
+      if (!id) return;
+      var box = $('.vsl', li); box.hidden = false; $('.rp-soon', li).hidden = true;
+      box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&playsinline=1" title="Prepared, Not Scared 2027, replay" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>';
+    });
+  }
+  // /pack: forwards to the offer (with email + ad tags) once C.packUrl is set; until then the holding page shows.
+  function initPack() {
+    if (C.packUrl) location.replace(checkoutUrl(C.packUrl, (readReg() || {}).email));
+  }
+
   // =====================================================================
   // Readiness Score v2 (/score): Dr. Stella's 30 questions, one area (3 questions) per screen, then "About your
   // household" (8, not scored), then the gate (only if we don't know her), then the result: her %, area bars, band,
