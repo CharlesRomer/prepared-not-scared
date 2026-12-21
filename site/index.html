@@ -44,8 +44,8 @@
       <!-- Hero wall B (Brand, hero_wall.html @ 9ac1bc3): a real <img>, phones get the 780 px picture only. -->
       <div class="wall" aria-hidden="true">
         <picture>
-          <source media="(max-width: 599px)" type="image/avif" srcset="/assets/lp/wall/wall_phone_780.avif" />
-          <source media="(max-width: 599px)" type="image/webp" srcset="/assets/lp/wall/wall_phone_780.webp" />
+          <!-- Phones: no wall (Charles, Dec 21: too much going on at the top); a 1-px blank so phones download nothing. -->
+          <source media="(max-width: 599px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
           <source media="(max-width: 899px)" type="image/avif" srcset="/assets/lp/wall/wall_phone_1560.avif" />
           <source media="(max-width: 899px)" type="image/webp" srcset="/assets/lp/wall/wall_phone_1560.webp" />
           <source type="image/avif" srcset="/assets/lp/wall/wall_1920.avif 1920w, /assets/lp/wall/wall_2880.avif 2880w" sizes="max(100vw, 1440px)" />
