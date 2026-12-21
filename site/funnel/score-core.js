@@ -87,5 +87,14 @@
     return out;
   }
 
-  return { maxValue: maxValue, bandFor: bandFor, compute: compute, answerString: answerString, parseAnswers: parseAnswers, cleanHousehold: cleanHousehold };
+  // The questions in the order they are ASKED: areas in data.displayOrder (else her order), her order inside each area.
+  // Display only: compute(), answerString() and the server always use data.questions / data.areas (her order).
+  function displayQuestions(data) {
+    var order = data.displayOrder || data.areas.map(function (a) { return a.code; });
+    var out = [];
+    order.forEach(function (code) { data.questions.forEach(function (q) { if (q.area === code) out.push(q); }); });
+    return out;
+  }
+
+  return { displayQuestions: displayQuestions, maxValue: maxValue, bandFor: bandFor, compute: compute, answerString: answerString, parseAnswers: parseAnswers, cleanHousehold: cleanHousehold };
 });
