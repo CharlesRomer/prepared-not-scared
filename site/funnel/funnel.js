@@ -603,20 +603,48 @@
   // =====================================================================
   function initLive() {
     fillCalendar(document, false);
-    var id = C.liveYoutubeId;
-    if (id) {
+    var shownVideo = '', shownBuy = '';
+    function setVideo(id) {
+      if (!id || id === shownVideo) return;
+      shownVideo = id;
       $$('[data-live="holding"]').forEach(function (el) { el.hidden = true; });
       var box = $('#live-video');
       box.hidden = false;
-      $('.vsl', box).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&playsinline=1" title="Prepared, Not Scared 2027, live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-      if (C.liveBuyUrl) {
-        var buy = $('#live-buy');
-        buy.hidden = false;
-        var a = $('a', buy);
-        a.href = checkoutUrl(C.liveBuyUrl, (readReg() || {}).email);
-        a.textContent = C.liveBuyLabel || a.textContent;
-      }
+      $('.vsl', box).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&playsinline=1&autoplay=1" title="Prepared, Not Scared 2027, live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
     }
+    // The button under the video. url '' = hidden. Appears with a short slide-up, no refresh needed.
+    function setBuy(url, label, note) {
+      var buy = $('#live-buy'), a = $('a', buy), n = $('.live-note', buy);
+      var sig = url ? url + '|' + label + '|' + note : '';
+      if (sig === shownBuy) return;
+      shownBuy = sig;
+      if (!url) { buy.hidden = true; buy.classList.remove('drop'); return; }
+      a.href = checkoutUrl(url, (readReg() || {}).email);
+      a.textContent = label || C.liveBuyLabel || 'Get started';
+      if (n) { n.textContent = note || ''; n.hidden = !note; }
+      buy.hidden = false;
+      void buy.offsetWidth; buy.classList.add('drop');
+      window.pnsTrack && pnsTrack('live_buy_shown', { label: a.textContent });
+    }
+    $('#live-buy a').addEventListener('click', function () { window.pnsTrack && pnsTrack('live_buy_click', { label: this.textContent }); });
+    // Fixed settings in config.js still work (fallback if the switchboard is ever down).
+    setVideo(C.liveYoutubeId);
+    if (C.liveBuyUrl) setBuy(C.liveBuyUrl, C.liveBuyLabel, '');
+    // The switchboard (/api/live): checked on load, every ~15 s while the tab is open, and when the tab comes back.
+    var POLL = 15000, t = null;
+    function check() {
+      clearTimeout(t);
+      if (document.hidden) return;
+      fetch('/api/live', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+        if (!s) return;
+        setVideo(s.video || C.liveYoutubeId);
+        var b = s.buy || {};
+        if (b.on && b.url) setBuy(b.url, b.label, s.note);
+        else setBuy(C.liveBuyUrl || '', C.liveBuyLabel, '');
+      }).catch(function () {}).then(function () { t = setTimeout(check, POLL + Math.random() * 4000); });
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    check();
   }
   // PostHog: one person = a SHA-256 of their email (never the email itself).
   function phIdentify(email) {
@@ -669,7 +697,7 @@
   }
 
   // =====================================================================
-  // Readiness Score v2 (/score): Dr. Stella's 30 questions, ONE question per screen (areas asked in D.displayOrder; data
+  // Readiness Score v2 (/score): 3 household questions, then Dr. Stella's 30 questions, ONE question per screen (areas asked in D.displayOrder; data
   // stays in her order), then the 8 "About your household" screens (not scored), the gate (only if we don't know her), then
   // the result: her %, band, lowest area + its night, area bars, her priority list, the calendar.
   // Tap an answer = it fills in, then the next screen ~250 ms later. Multi-select screens have a Next button.
@@ -682,8 +710,13 @@
     var reg = readReg();
     var areaOf = function (code) { return D.areas.filter(function (a) { return a.code === code; })[0]; };
     // The 38 screens, in the order asked.
-    var steps = S.displayQuestions(D).map(function (q) { return { kind: 'q', q: q }; })
-      .concat(D.household.questions.map(function (q, k) { return { kind: 'h', q: q, first: k === 0 }; }));
+    // h1-h3 first (easy start), then the 30, then the rest of the household questions (Charles, Dec 21).
+    var HQ = D.household.questions, nFirst = D.household.askFirst || 0;
+    var hStep = function (q, k) { return { kind: 'h', q: q, line: k === 0 ? D.household.line : (k === nFirst ? D.household.lineLater : null) }; };
+    var hAll = HQ.map(hStep);
+    var steps = hAll.slice(0, nFirst)
+      .concat(S.displayQuestions(D).map(function (q) { return { kind: 'q', q: q }; }))
+      .concat(hAll.slice(nFirst));
     var TOTAL = steps.length, ADVANCE_MS = 250;
     var i = -1, answers = {}, house = {}, timer = null;
     var sec = { intro: $('#sc-intro', app), q: $('#sc-q', app), gate: $('#sc-gate', app), result: $('#sc-result', app) };
@@ -749,7 +782,7 @@
       put(head, q.text);
       var help = $('.sc-help', sec.q), hint = '';
       if (st.kind === 'h') hint = q.optional ? H.optional : q.multi ? (q.max ? H.pickUpTo : H.pickAll) : '';
-      var helpHtml = (st.kind === 'h' && st.first ? '<span class="sc-help-line">' + txt(H.line) + '</span>' : '') + (hint ? '<b>' + esc(hint) + '</b>' : '');
+      var helpHtml = (st.kind === 'h' && st.line ? '<span class="sc-help-line">' + txt(st.line) + '</span>' : '') + (hint ? '<b>' + esc(hint) + '</b>' : '');
       help.hidden = !helpHtml; help.innerHTML = helpHtml;
       opts.className = 'sc-opts' + (st.kind === 'h' && q.multi ? ' is-multi' : '');
       sec.q.classList.toggle('is-house', st.kind === 'h'); // short questions: no reserved height

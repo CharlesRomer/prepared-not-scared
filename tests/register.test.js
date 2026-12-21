@@ -313,7 +313,7 @@ const score = (over = {}) => Object.assign({
   pns_rs_area_1: 100, pns_rs_area_2: 25, pns_rs_area_3: 75, pns_rs_area_4: 75, pns_rs_area_5: 75, pns_rs_area_6: 75,
   pns_rs_area_7: 75, pns_rs_area_8: 75, pns_rs_area_9: 75, pns_rs_area_10: 75,
   pns_rs_home: 'rural', pns_rs_people: '3_4', pns_rs_depends: 'children,parents', pns_rs_worry: 'power,cyber', pns_rs_held_back: 'start',
-  pns_rs_budget: '1000_3000', pns_rs_ready: 'now', pns_rs_trained: 'no', pns_rs_at: '2026-12-19T10:00:00.000Z', internal: false,
+  pns_rs_budget: '500_2000', pns_rs_ready: 'now', pns_rs_trained: 'no', pns_rs_at: '2026-12-19T10:00:00.000Z', internal: false,
 }, over);
 
 test('score: PNS upsert with the pns_rs_* fields + tags only; no email, no Meta, no CDR, no first-ad write; name optional', async () => {
@@ -331,13 +331,13 @@ test('score: PNS upsert with the pns_rs_* fields + tags only; no email, no Meta,
   assert.deepEqual(cf, {
     version: 'rs_v2_stella30', pct: '73', band: 'growing', lowest_area: 'supplies', night: '4', priority_count: '2', answers: ANSWERS,
     area_1: '100', area_2: '25', area_3: '75', area_4: '75', area_5: '75', area_6: '75', area_7: '75', area_8: '75', area_9: '75', area_10: '75',
-    home: 'rural', people: '3_4', depends: 'children,parents', worry: 'power,cyber', held_back: 'start', budget: '1000_3000', ready: 'now',
+    home: 'rural', people: '3_4', depends: 'children,parents', worry: 'power,cyber', held_back: 'start', budget: '500_2000', ready: 'now',
     at: '2026-12-19T10:00:00.000Z',
   }, 'pns_rs_trained is not in this GHL yet -> skipped, the rest written');
   const tags = f.calls.filter(c => /\/tags$/.test(c.url)).map(c => c.body.tags);
   assert.deepEqual(tags, [['pns2027-score-done', 'pns2027-score-growing', 'pns2027-lowest-supplies',
     'pns_home_rural', 'pns_people_3_4', 'pns_dep_children', 'pns_dep_parents', 'pns_worry_power', 'pns_worry_cyber',
-    'pns_heldback_start', 'pns_budget_1000_3000', 'pns_ready_now', 'pns_trained_no', 'pns2027-hot-lead']]);
+    'pns_heldback_start', 'pns_budget_500_2000', 'pns_ready_now', 'pns_trained_no', 'pns2027-hot-lead']]);
   assert.equal(f.calls.filter(c => c.url.endsWith('/conversations/messages')).length, 0, 'no email');
   assert.equal(f.calls.filter(c => /graph\.facebook\.com/.test(c.url)).length, 0, 'no CAPI');
   assert.equal(f.calls.filter(c => c.method === 'PUT').length, 0, 'no pns_first_* write');
@@ -355,7 +355,7 @@ test('score: the server recomputes from the answers; only the answers are requir
   assert.equal(cf.pct, '25'); assert.equal(cf.band, 'getting_started'); assert.equal(cf.lowest_area, 'faith'); assert.equal(cf.night, '1');
   assert.equal(cf.priority_count, '30'); assert.equal(cf.area_7, '25');
   assert.deepEqual(f.calls.find(c => /\/tags$/.test(c.url)).body.tags, ['pns2027-score-done', 'pns2027-score-getting-started', 'pns2027-lowest-faith',
-    'pns_home_rural', 'pns_people_3_4', 'pns_dep_none', 'pns_worry_war', 'pns_heldback_start', 'pns_budget_1000_3000', 'pns_ready_looking', 'pns2027-internal']);
+    'pns_home_rural', 'pns_people_3_4', 'pns_dep_none', 'pns_worry_war', 'pns_heldback_start', 'pns_budget_500_2000', 'pns_ready_looking', 'pns2027-internal']);
 });
 
 test('score: strict validation -> 400 (answers, numbers that disagree, household allow-lists, version); honeypot; no env', async () => {

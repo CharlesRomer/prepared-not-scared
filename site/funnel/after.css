@@ -446,3 +446,13 @@
 
 .ty-steps .step-pic { max-height: none; }
 .ty-steps .step-pic img { height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+
+/* /live: the button Charles drops from /live-control (no refresh). Slides up once, then a soft glow. */
+.after .live-buy { max-width: 560px; }
+.after .live-buy .btn { display: block; width: 100%; font-size: 22px; padding: 18px 20px; text-align: center; }
+.after .live-note { margin: 0 0 10px; color: #fff; font-size: 18px; font-weight: 700; }
+.after .live-buy.drop { animation: liveDrop .5s cubic-bezier(.2, .9, .3, 1.2) both; }
+.after .live-buy.drop .btn { animation: liveGlow 2.4s ease-in-out .6s infinite; }
+@keyframes liveDrop { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes liveGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0); } 50% { box-shadow: 0 0 0 8px rgba(255, 196, 0, .35); } }
+@media (prefers-reduced-motion: reduce) { .after .live-buy.drop, .after .live-buy.drop .btn { animation: none; } }

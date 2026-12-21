@@ -87,7 +87,7 @@ test('content: "About your household" = SPEC_v2 part 3 (8 questions, words, limi
   assert.deepEqual(H.questions.map(q => q.field), ['home', 'people', 'depends', 'worry', 'held_back', 'budget', 'ready', 'trained']);
   assert.deepEqual(H.questions.map(q => q.text), [
     'Where do you live?', 'How many people are you getting ready for?', 'Does anyone depend on you?', 'What worries you most about 2027?',
-    'What has held you back so far?', 'If you had a clear plan, how much could you set aside to get your home ready over the next 3 months?',
+    'What has held you back so far?', "What's your current budget to invest in preparedness?",
     'How ready are you to start?', "Have you joined one of Dr. Stella's trainings before?",
   ]);
   const labels = f => H.questions.find(q => q.field === f).options.map(o => o.label);
@@ -96,7 +96,7 @@ test('content: "About your household" = SPEC_v2 part 3 (8 questions, words, limi
   assert.deepEqual(labels('depends'), ['Children', 'Older parents', 'Pets', 'Someone with special needs', 'No one']);
   assert.deepEqual(labels('worry'), ['The power going out for days', 'The economy or my job', 'Food prices and empty shelves', 'Storms and disasters', 'War', 'A cyber attack', 'Having to leave home fast']);
   assert.deepEqual(labels('held_back'), ["Don't know where to start", 'Cost', 'Time', "My family isn't on board", 'It feels overwhelming', "I've started and need next steps"]);
-  assert.deepEqual(labels('budget'), ['Under $250', '$250-$1,000', '$1,000-$3,000', '$3,000+', 'Prefer not to say']);
+  assert.deepEqual(labels('budget'), ['Nothing set aside yet', 'Under $100', '$100-$500', '$500-$2,000', '$2,000+', 'Prefer not to say']);
   assert.deepEqual(labels('ready'), ["I'm ready to start now", 'In the next few weeks', "I'm just looking"]);
   assert.deepEqual(labels('trained'), ['Yes', 'No']);
   const q = f => H.questions.find(x => x.field === f);
@@ -187,7 +187,7 @@ test('answer string: 30 digits in her order; parse is strict', () => {
 });
 
 test('household validation: allow-lists, required, "No one" exclusive, worry up to 2, Q8 optional', () => {
-  const ok = { home: 'house', people: '3_4', depends: 'children,pets', worry: 'power,war', held_back: 'cost', budget: '250_1000', ready: 'now', trained: '' };
+  const ok = { home: 'house', people: '3_4', depends: 'children,pets', worry: 'power,war', held_back: 'cost', budget: '100_500', ready: 'now', trained: '' };
   assert.deepEqual(S.cleanHousehold(ok, D), ok);
   assert.deepEqual(S.cleanHousehold(Object.assign({}, ok, { depends: ['pets', 'children', 'pets'], trained: 'yes' }), D), Object.assign({}, ok, { trained: 'yes' }), 'arrays, dedupe, option order');
   assert.deepEqual(S.cleanHousehold(Object.assign({}, ok, { trained: undefined }), D).trained, '', 'Q8 may be missing');

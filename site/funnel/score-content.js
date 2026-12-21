@@ -20,7 +20,7 @@
 //   bands        getting_started (0-39) · building (40-59) · growing (60-79) · well_prepared (80-100)
 //   household    home: house|apt|rural|other · people: 1|2|3_4|5_plus · depends (multi): children|parents|pets|special|none
 //                worry (up to 2): power|economy|food|storms|war|cyber|evacuate
-//                held_back: start|cost|time|family|overwhelm|next_steps · budget: under_250|250_1000|1000_3000|3000_plus|no_say
+//                held_back: start|cost|time|family|overwhelm|next_steps · budget: none|under_100|100_500|500_2000|2000_plus|no_say (Charles, Dec 21: small amounts)
 //                ready: now|weeks|looking · trained (optional): yes|no
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -36,7 +36,7 @@
         'How prepared are you?',
         'Take this 3-5 minute assessment to discover your current preparedness level and areas you may need to strengthen.',
       ],
-      time: { text: '30 questions in 10 areas, then a few about your household.', draft: true },
+      time: { text: '3 quick questions about your home, then 30 questions in 10 areas.', draft: true },
       start: 'Start my assessment',
     },
 
@@ -111,11 +111,14 @@
       { code: 'well_prepared', name: 'Well Prepared', max: 100, message: "You're well prepared. Keep sharpening your skills and helping others in your community do the same." },
     ],
 
-    // The last screen: 8 questions, NOT scored (SPEC_v2 part 3, word for word). `field` = the key posted to the
+    // 8 questions, NOT scored (h1-h3 first, h4-h8 last) (SPEC_v2 part 3, word for word). `field` = the key posted to the
     // register function. multi: true = pick several (`max` = the most she can pick; `exclusive` clears the others).
     household: {
       title: 'About your household',
       line: { text: "These don't change your score. They help Dr. Stella speak to your home on the four nights.", draft: true },
+      // The first `askFirst` questions are asked BEFORE the 30 (easy start, Charles Dec 21); the rest come last, before the result.
+      askFirst: 3,
+      lineLater: { text: "Almost done. These don't change your score.", draft: true },
       pickAll: 'Pick all that apply',
       pickUpTo: 'Pick up to 2',
       optional: 'Optional',
@@ -136,9 +139,9 @@
           { code: 'start', label: "Don't know where to start" }, { code: 'cost', label: 'Cost' }, { code: 'time', label: 'Time' },
           { code: 'family', label: "My family isn't on board" }, { code: 'overwhelm', label: 'It feels overwhelming' },
           { code: 'next_steps', label: "I've started and need next steps" } ] },
-        { code: 'h6', field: 'budget', text: 'If you had a clear plan, how much could you set aside to get your home ready over the next 3 months?', options: [
-          { code: 'under_250', label: 'Under $250' }, { code: '250_1000', label: '$250-$1,000' }, { code: '1000_3000', label: '$1,000-$3,000' },
-          { code: '3000_plus', label: '$3,000+' }, { code: 'no_say', label: 'Prefer not to say' } ] },
+        { code: 'h6', field: 'budget', text: "What's your current budget to invest in preparedness?", options: [
+          { code: 'none', label: 'Nothing set aside yet' }, { code: 'under_100', label: 'Under $100' }, { code: '100_500', label: '$100-$500' },
+          { code: '500_2000', label: '$500-$2,000' }, { code: '2000_plus', label: '$2,000+' }, { code: 'no_say', label: 'Prefer not to say' } ] },
         { code: 'h7', field: 'ready', text: 'How ready are you to start?', options: [
           { code: 'now', label: "I'm ready to start now" }, { code: 'weeks', label: 'In the next few weeks' }, { code: 'looking', label: "I'm just looking" } ] },
         { code: 'h8', field: 'trained', optional: true, text: "Have you joined one of Dr. Stella's trainings before?", options: [

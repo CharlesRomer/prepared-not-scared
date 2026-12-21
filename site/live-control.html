@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Live control · Prepared, Not Scared 2027</title>
+  <!-- Charles's switchboard for /live. Changes reach every viewer in about 20 seconds, no refresh.
+       The key is the LIVE_CONTROL_KEY env var in Netlify. It is kept in this tab only (sessionStorage), never saved anywhere else. -->
+  <style>
+    body { margin: 0; font: 17px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: #15110d; color: #f4ede2; }
+    main { max-width: 560px; margin: 0 auto; padding: 24px 18px 60px; }
+    h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 28px 0 10px; }
+    p.small { color: #b9ad9c; font-size: 14px; margin: 4px 0; }
+    label { display: block; font-weight: 700; margin: 12px 0 4px; }
+    input { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border-radius: 6px; border: 1px solid #6b5d4b; background: #221b14; color: #fff; }
+    button { font: inherit; font-weight: 800; border: 0; border-radius: 6px; padding: 16px; width: 100%; margin-top: 12px; cursor: pointer; }
+    .go { background: #ffc400; color: #15110d; font-size: 20px; } .stop { background: #3a2f24; color: #fff; } .plain { background: #2a221a; color: #f4ede2; }
+    .now { border: 2px solid #3a2f24; border-radius: 8px; padding: 14px; margin-top: 18px; }
+    .now b.on { color: #6fdc8c; } .now b.off { color: #ff7a6e; }
+    #msg { min-height: 1.4em; font-weight: 700; margin-top: 10px; } #msg.err { color: #ff7a6e; } #msg.ok { color: #6fdc8c; }
+    a { color: #ffc400; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Live control</h1>
+  <p class="small">What everyone on <a href="/live" target="_blank" rel="noopener">/live</a> sees. Changes show on their screens in about 20 seconds, with no refresh.</p>
+
+  <div class="now" id="now">Loading what viewers see now…</div>
+
+  <div id="login">
+    <label for="key">Control key</label>
+    <input id="key" type="password" autocomplete="off" />
+    <p class="small">Kept in this tab only.</p>
+  </div>
+
+  <h2>The button under the video</h2>
+  <label for="url">Link (https://…)</label>
+  <input id="url" type="url" placeholder="https://whop.com/…" />
+  <label for="label">Button words</label>
+  <input id="label" type="text" maxlength="40" placeholder="Get the Prepare Pack" />
+  <label for="note">Short line above it (optional)</label>
+  <input id="note" type="text" maxlength="140" placeholder="Open now, for tonight only" />
+  <button class="go" id="show">Show the button to everyone</button>
+  <button class="stop" id="hide">Take the button away</button>
+
+  <h2>Tonight's video</h2>
+  <label for="video">YouTube link or video id</label>
+  <input id="video" type="text" placeholder="https://youtube.com/live/…" />
+  <button class="plain" id="setvideo">Switch everyone to this video</button>
+
+  <p id="msg" role="status"></p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'pns_live_key';
+  try { $('key').value = sessionStorage.getItem(KEY) || ''; } catch (e) {}
+  function say(t, ok) { var m = $('msg'); m.textContent = t; m.className = ok ? 'ok' : 'err'; }
+  function esc(x) { return String(x || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function paint(s) {
+    var b = s.buy || {};
+    $('now').innerHTML = 'Button: ' + (b.on ? '<b class="on">SHOWING</b> “' + esc(b.label || 'Get started') + '” → ' + esc(b.url) : '<b class="off">hidden</b>') +
+      (s.note && b.on ? '<br>Line: ' + esc(s.note) : '') + '<br>Video: ' + (s.video ? esc(s.video) : 'the one in config.js (or the holding page)') +
+      (s.at ? '<br><span class="small">Last change ' + new Date(s.at).toLocaleTimeString() + '</span>' : '');
+    if (!$('url').value && b.url) $('url').value = b.url;
+    if (!$('label').value && b.label) $('label').value = b.label;
+    if (!$('note').value && s.note) $('note').value = s.note;
+  }
+  function load() { fetch('/api/live', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(paint).catch(function () {}); }
+  function send(body, done) {
+    var k = $('key').value.trim();
+    if (!k) { say('Type the control key first.'); $('key').focus(); return; }
+    try { sessionStorage.setItem(KEY, k); } catch (e) {}
+    say('Sending…', true);
+    fetch('/api/live', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-live-key': k }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
+      .then(function (x) {
+        if (x.r.status === 401) return say('That key is wrong.');
+        if (x.r.status === 503) return say('Live control is off: LIVE_CONTROL_KEY is not set in Netlify.');
+        if (!x.j.ok) return say('Not saved. Check the link starts with https:// and the video id.');
+        paint(x.j.state); say(done + ' Viewers see it within about 20 seconds.', true);
+      }).catch(function () { say('No connection. Try again.'); });
+  }
+  function ytId(v) {
+    v = v.trim(); var m = v.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,20})/);
+    return m ? m[1] : v;
+  }
+  $('show').onclick = function () {
+    var u = $('url').value.trim();
+    if (!/^https:\/\//.test(u)) { say('The link must start with https://'); $('url').focus(); return; }
+    send({ buy: { on: true, url: u, label: $('label').value.trim() }, note: $('note').value.trim() }, 'Button is showing.');
+  };
+  $('hide').onclick = function () { send({ buy: { on: false } }, 'Button taken away.'); };
+  $('setvideo').onclick = function () { send({ video: ytId($('video').value) }, 'Video switched.'); };
+  load(); setInterval(load, 10000);
+})();
+</script>
+</body>
+</html>

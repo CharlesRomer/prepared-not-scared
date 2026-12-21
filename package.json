@@ -1,0 +1,8 @@
+{
+  "name": "prepared-not-scared",
+  "private": true,
+  "description": "Functions dependencies only. The site itself is plain static files in site/.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
