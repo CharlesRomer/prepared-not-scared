@@ -53,6 +53,10 @@ window.PNS_CONFIG = {
 
   supportEmail: 'support@preparednotscared.org',
 
+  // PostHog project API key (phc_...) and host (US cloud default). Blank = PostHog off.
+  posthogKey: '',
+  posthogHost: 'https://us.i.posthog.com',
+
   // Meta pixel (dataset ID on Dr. Stella's ad account). Blank = no pixel loads.
   metaPixelId: '',
 

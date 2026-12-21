@@ -108,7 +108,7 @@
   }
 
   if (page === 'register') initRegister();
-  else if (page === 'confirmed') initConfirmed();
+  else if (page === 'confirmed') { initConfirmed(); initSteps(); }
   else if (page === 'live') initLive();
   else if (page === 'vip') initVip();
   else if (page === 'score') initScore();
@@ -421,6 +421,7 @@
           try { window.fbq('track', 'CompleteRegistration', { content_name: 'pns2027' }, { eventID: data.meta_event_id }); } catch (x) {}
           wait = 350; // let the pixel request leave before the page changes
         }
+        phIdentify(reg.email); window.pnsTrack && window.pnsTrack('registered', { utm_source: attr.utm_source || '', utm_content: attr.utm_content || '', sms: !!reg.sms });
         setTimeout(function () { location.href = (C.vipLive ? '/vip' : '/confirmed') + '#r=' + b64url(JSON.stringify(reg)); }, wait);
       });
     });
@@ -571,7 +572,8 @@
     // No VIP video yet: hide the box rather than show "Video coming" to a buyer.
     if (C.vipVslWistiaId) wistia($('#vip-vsl'), C.vipVslWistiaId); else { if ($('#vip-vsl')) $('#vip-vsl').hidden = true; if ($('.vip-lead')) $('.vip-lead').hidden = true; }
     var handoff = '#r=' + b64url(JSON.stringify(reg));
-    $$('[data-vip-decline]').forEach(function (a) { a.href = '/confirmed' + handoff; });
+    $$('[data-vip-decline]').forEach(function (a) { a.href = '/confirmed' + handoff; a.addEventListener('click', function () { window.pnsTrack && window.pnsTrack('vip_decline', { where: a.getAttribute('data-vip-decline') }); }); });
+    window.pnsTrack && window.pnsTrack('vip_offer_seen');
 
     var url = checkoutUrl(C.vipCheckoutUrl, reg.email);
     var sent = false;
@@ -584,6 +586,7 @@
       }
       a.href = url;
       a.addEventListener('click', function () {
+        window.pnsTrack && window.pnsTrack('vip_buy_click', { where: a.getAttribute('data-vip-buy') });
         if (sent || !reg.email) return;
         sent = true;
         // Tells GHL the checkout started (tag only, never a second registration). keepalive survives the page change.
@@ -615,6 +618,38 @@
       }
     }
   }
+  // PostHog: one person = a SHA-256 of their email (never the email itself).
+  function phIdentify(email) {
+    try {
+      if (!window.posthog || !window.posthog.identify || !email || !window.crypto || !crypto.subtle) return;
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email).trim().toLowerCase())).then(function (b) {
+        var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+        window.posthog.identify('e_' + h.slice(0, 32));
+      });
+    } catch (e) {}
+  }
+
+  // /confirmed: tapping a step's button ticks it (here and in the strip at the top) and, for the calendar, brings the
+  // next step up (Google Calendar opens in a new tab, so this page is waiting when they come back). Remembered per tab.
+  function initSteps() {
+    var KEY = 'pns_steps';
+    var done = {}; try { done = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
+    function mark(k, scroll) {
+      done[k] = 1; try { sessionStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+      var st = $('[data-step="' + k + '"]'); if (st) st.classList.add('done');
+      var ck = $('[data-check="' + k + '"]'); if (ck) ck.classList.add('done');
+      if (scroll && st) {
+        var next = st.nextElementSibling;
+        while (next && next.classList.contains('done')) next = next.nextElementSibling;
+        if (next && next.getBoundingClientRect().top > innerHeight * 0.5) setTimeout(function () { next.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700);
+      }
+    }
+    Object.keys(done).forEach(function (k) { mark(k, false); });
+    $$('[data-step-done]').forEach(function (a) {
+      a.addEventListener('click', function () { var k = a.getAttribute('data-step-done'); window.pnsTrack && window.pnsTrack('ty_step', { step: k }); mark(k, k === 'cal'); });
+    });
+  }
+
   // /replay: one YouTube embed per night as the IDs arrive; after replayEndsAt, the "ended" line only.
   function initReplay() {
     var closed = C.replayEndsAt && Date.now() > Date.parse(C.replayEndsAt) && !/[?&]open=1/.test(location.search);
@@ -678,7 +713,7 @@
     put($('[data-sc="time"]', sec.intro), D.intro.time);
     var startBtn = $('[data-sc="start"]', sec.intro);
     put(startBtn, D.intro.start);
-    startBtn.addEventListener('click', function () { i = 0; renderStep(); });
+    startBtn.addEventListener('click', function () { window.pnsTrack && window.pnsTrack('score_started'); i = 0; renderStep(); });
     put($('.sc-back', prog), D.nav.back);
     put($('.sc-back', sec.gate), D.back);
 
@@ -836,6 +871,7 @@
       try { fetch('/', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: nf.toString() }).catch(function () {}); } catch (e) {}
       // Pixel: the event name only. No answers, no band, no area (nothing she told us goes to Meta).
       if (window.fbq && !window.PNS_INTERNAL) { try { window.fbq('trackCustom', 'ReadinessScoreCompleted'); } catch (e) {} }
+      window.pnsTrack && window.pnsTrack('score_completed', { band: res.band, pct: res.pct });
     }
     function fill(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
     function renderResult(res) {

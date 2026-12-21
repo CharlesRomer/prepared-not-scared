@@ -402,3 +402,44 @@
 .after .guarantee .seal span { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
 .after .guarantee h2 { margin-top: 0; }
 @media (max-width: 420px) { .after .guarantee { grid-template-columns: 1fr; } .after .guarantee .seal { width: 84px; height: 84px; } }
+
+/* =====================================================================================================================
+   Thank-you page, Charles Dec 21: "Confirmed. 3 quick steps left." A checklist strip, three compact steps that tick
+   when done, then two short notes (workbooks, email). Less to see, clear order.
+   ===================================================================================================================== */
+[data-page="confirmed"] .a-top h1 .l2 { display: block; }
+.ty-check { display: flex; gap: 6px; margin-top: 18px; counter-reset: tc -1; flex-wrap: wrap; }
+.ty-check li { counter-increment: tc; font-size: 14px; font-weight: 800; padding: 6px 10px 6px 8px; border: 1.5px solid rgba(255,255,255,.35); color: #e9e2d6; display: flex; align-items: center; gap: 6px; }
+.ty-check li::before { content: counter(tc); display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.14); font-size: 12px; }
+.ty-check li:first-child::before { content: "✓"; }
+.ty-check li.done { border-color: #3d8b4f; background: #1f4a2a; color: #fff; }
+.ty-check li.done::before { content: "✓"; background: #3d8b4f; }
+.a-steps.ty { padding-top: 40px; }
+.ty-steps { display: grid; gap: 22px; max-width: 640px; }
+.ty-steps .step { background: #fff; border-top: 6px solid var(--ink); padding: 18px 18px 20px; box-shadow: 0 1px 2px rgba(30,18,8,.3), 0 10px 16px -8px rgba(30,18,8,.4); position: relative; }
+.ty-steps .step-head { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; }
+.ty-steps .step-num { width: 46px; height: 46px; font-size: 26px; line-height: 46px; text-align: center; font-weight: 900; background: var(--ink); color: #fff; margin: 0; }
+.ty-steps .step h2 { font-size: 22px; line-height: 1.12; letter-spacing: -.02em; margin: 2px 0 0; }
+.ty-steps .step-line { margin-top: 4px; font-size: 16px; line-height: 1.35; color: #4a443d; }
+.ty-steps .step-pic { display: block; margin: 14px 0 14px; max-height: 190px; overflow: hidden; }
+.ty-steps .step-pic img { width: 100%; height: 190px; object-fit: cover; display: block; }
+.ty-steps .step .btn { margin-top: 0; }
+.ty-steps .step.done { border-top-color: #3d8b4f; }
+.ty-steps .step.done .step-num { background: #3d8b4f; font-size: 0; }
+.ty-steps .step.done .step-num::after { content: "✓"; font-size: 26px; }
+.ty-notes { display: grid; gap: 14px; max-width: 640px; margin-top: 30px; }
+.ty-notes > div { padding: 14px 16px; border-left: 4px solid var(--red); background: rgba(255,255,255,.55); }
+.ty-notes h2 { font-size: 19px; letter-spacing: -.01em; }
+.ty-notes p { margin-top: 4px; font-size: 16px; line-height: 1.4; }
+.ty-notes .ty-mail { border-left-color: var(--ink); }
+@media (min-width: 900px) {
+  .ty-steps { grid-template-columns: repeat(3, 1fr); max-width: none; }
+  .ty-steps .step { display: flex; flex-direction: column; }
+  .ty-steps .step .btn, .ty-steps .step > div[data-score] { margin-top: auto; }
+  .ty-steps .step-pic { margin-top: 16px; }
+  .ty-notes { grid-template-columns: 1fr 1fr; max-width: none; }
+}
+
+.ty-steps .step-head { border-bottom: 0; padding-bottom: 0; margin: 0; }
+@media (max-width: 599px) { [data-page="confirmed"] .a-top .small-line { display: none; } [data-page="confirmed"] .a-top { padding-top: 26px; } }
+.ty-steps .btn-2 { display: block; width: 100%; text-align: center; margin-top: 14px; }
