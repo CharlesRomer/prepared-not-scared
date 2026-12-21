@@ -161,115 +161,10 @@
 }
 
 /* =====================================================================
-   /score (Readiness Score) and /live (the watch page) in the same look. Added Dec 18; nothing above this line changed.
-   /score: from <main> down the markup is Funnel's, untouched (the script fills it). A dark ground, the questions on one
-   sheet of paper, tick boxes for the answers.
-   ===================================================================== */
-[data-page="score"], [data-page="live"] { background: #0b0a09; }
-.after .score { background: #0b0a09; color: #fff; padding: 22px 0 64px; min-height: 82vh; overflow: hidden; }
-.after .sc-wrap { max-width: 720px; }
-.after .score h1 { font-size: 40px; }
-.after .score h1:focus { outline: none; }
-
-/* the first screen */
-.after #sc-intro h1 { position: relative; padding-bottom: 20px; margin-bottom: 20px; }
-.after #sc-intro h1::after { content: ""; position: absolute; left: -4px; bottom: 0; width: 196px; height: 11px; background: url("/assets/lp/swipe_1.webp") 0 50% / 100% 100% no-repeat; }
-.after .sc-lines p { font-size: 18px; line-height: 1.42; margin-bottom: 12px; color: #e6e0d4; }
-.after .sc-lines p:first-child { font-size: 23px; line-height: 1.22; font-weight: 800; letter-spacing: -.015em; color: #fff; margin-bottom: 14px; }
-.after .sc-time { margin: 22px 0 14px; font-size: 16px; font-weight: 800; }
-.after #sc-intro .btn { max-width: 400px; }
-.after #sc-intro noscript p { margin-top: 16px; font-weight: 700; }
-
-/* the sheet: one question at a time. The red line along its top edge is how far she has come. */
-.after .sc-progress { height: 8px; background: #3a352f; }
-.after .sc-progress span { display: block; height: 100%; width: 0; background: var(--red); transition: width .25s ease; }
-.after #sc-q, .after #sc-gate { background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; color: var(--ink); padding: 14px 18px 24px; box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
-.after .sc-backrow { font-size: 15.5px; font-weight: 700; margin: 0 -18px 18px; padding: 0 18px 12px; border-bottom: 1.5px solid rgba(24, 21, 19, .28); }
-.after .sc-back { color: var(--grey); text-decoration: underline; text-underline-offset: 3px; }
-.after .sc-back:hover { color: var(--ink); }
-.after .score .sc-qtext { font-size: 24px; line-height: 1.14; letter-spacing: -.02em; min-height: 4.56em; text-wrap: pretty; }   /* room for the longest statement, so the three answers stay where her thumb is */
-.after .sc-help { margin-top: 10px; font-size: 16.5px; color: var(--grey); font-weight: 600; }
-.after .sc-opts { display: grid; gap: 10px; margin: 20px 0 0; }
-.after .sc-opt { position: relative; display: block; width: 100%; min-height: 62px; padding: 14px 14px 15px 60px; border: 0; border-radius: 2px; background: #fff; color: var(--ink);
-  font: 700 19px/1.25 var(--f); letter-spacing: -.01em; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--ink); -webkit-tap-highlight-color: transparent; }
-.after .sc-opt::before { content: ""; position: absolute; left: 16px; top: 50%; width: 26px; height: 26px; margin-top: -13px; border: 2.5px solid var(--ink); background: #fff; }
-.after .sc-opt::after { content: ""; position: absolute; left: 11px; top: 50%; width: 46px; height: 39px; margin-top: -25px; background: url("/assets/lp/tick_ink.webp") center / contain no-repeat; opacity: 0; }
-@media (hover: hover) { .after .sc-opt:hover { box-shadow: inset 0 0 0 3px var(--ink); } }
-.after .sc-opt:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.after .sc-opt[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); font-weight: 900; }
-.after .sc-opt[aria-pressed="true"]::after { opacity: 1; }
-.after .sc-next { margin-top: 18px; }
-.after .sc-next[disabled] { opacity: .4; box-shadow: none; }
-
-/* the name + email step (only when we don't know who this is) */
-.after #sc-gate h1 { font-size: 34px; }
-.after #sc-gate .sub { margin-top: 10px; font-size: 18.5px; }
-.after #sc-gate .field label { display: block; font-size: 15px; font-weight: 700; margin: 16px 0 6px; }
-.after #sc-gate .field input { width: 100%; height: 56px; border: 1.5px solid var(--ink); border-radius: 2px; font: 500 18px var(--f); padding: 0 12px; background: #fff; color: var(--ink); }
-.after #sc-gate .field input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
-.after #sc-gate .form-error { color: #b3261e; font-size: 15.5px; font-weight: 700; margin: 12px 0 0; }
-.after #sc-gate .form-error:empty { display: none; }
-.after #sc-gate .btn { margin-top: 18px; }
-.after #sc-gate .field-hint { margin-top: 12px; font-size: 14.5px; line-height: 1.4; color: var(--grey); font-weight: 500; }
-
-/* Readiness Score v2 (Dec 19): one area (three questions) per sheet, the household sheet, and her report
-   (the %, area bars, band, priority cards). Same look: paper sheets, tick boxes, the red marker. */
-.after #sc-q .sc-qtext { min-height: 0; }
-.after .sc-qtext .sc-of { color: var(--grey); font-weight: 700; white-space: nowrap; }
-.after .sc-item { margin-top: 24px; padding-top: 18px; border-top: 1.5px solid rgba(24, 21, 19, .28); }
-.after .sc-help + .sc-qs .sc-item:first-child, .after .sc-qtext + .sc-help[hidden] + .sc-qs .sc-item:first-child { margin-top: 18px; }
-.after .sc-q { font-size: 19px; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; text-wrap: pretty; }
-.after .sc-hint { margin-top: 4px; font-size: 15.5px; font-weight: 700; color: var(--grey); }
-.after .sc-item .sc-opts { gap: 8px; margin-top: 12px; }
-.after .sc-item .sc-opt { min-height: 50px; padding: 11px 12px 12px 54px; font-size: 17px; }
-.after .sc-item .sc-opt::before { left: 14px; width: 22px; height: 22px; margin-top: -11px; }
-.after .sc-item .sc-opt::after { left: 9px; width: 40px; height: 34px; margin-top: -22px; }
-.after .sc-opt[disabled] { opacity: .45; cursor: not-allowed; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.after #sc-q .sc-next { margin-top: 26px; }
-
-/* the result */
-.after .sc-eyebrow { font-size: 15px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #cfc8ba; }
-.after .score .sc-pct { margin-top: 6px; font-size: min(28vw, 132px); line-height: .95; font-weight: 900; letter-spacing: -.04em; }
-.after .sc-band { margin-top: 10px; }
-.after .sc-band .k { position: relative; z-index: 0; display: inline-block; margin-left: .16em; font-size: min(8.6vw, 44px); font-weight: 900; letter-spacing: -.025em; line-height: 1.1; color: #fff; }
-.after .sc-band .k::before { content: ""; position: absolute; z-index: -1; left: -.2em; right: -.3em; top: -.08em; bottom: -.1em; background: url("/assets/lp/swipe_1.webp") center / 100% 100% no-repeat; }
-.after #sc-result > .sub { margin-top: 20px; font-size: 20px; line-height: 1.4; max-width: 620px; }
-.after .sc-lowest { margin-top: 18px; font-size: 21px; line-height: 1.3; font-weight: 700; max-width: 620px; }
-.after .sc-lowest b { font-weight: 900; color: #fff; }
-.after .sc-sheet { margin-top: 30px; background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; color: var(--ink); padding: 20px 18px 24px; box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
-.after .sc-sheet h2 { font-size: 29px; line-height: 1.05; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
-.after .sc-bars li { padding: 12px 0 2px; }
-.after .sc-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16.5px; line-height: 1.25; font-weight: 700; }
-.after .sc-bar-head b { font-weight: 900; font-variant-numeric: tabular-nums; }
-.after .sc-bar { margin-top: 6px; height: 12px; background: rgba(24, 21, 19, .14); }
-.after .sc-bar i { display: block; height: 100%; min-width: 3px; background: var(--ink); }
-.after .sc-bar i.is-low { background: var(--red); }
-.after .sc-intro-line { margin-top: 14px; font-size: 17.5px; line-height: 1.4; font-weight: 600; }
-.after .sc-focus { margin-top: 8px; }
-.after .sc-card { padding: 16px 0 6px; border-top: 1.5px solid rgba(24, 21, 19, .28); margin-top: 12px; }
-.after .sc-card-head { display: flex; align-items: baseline; gap: 12px; }
-.after .sc-rank { font-size: 15px; font-weight: 900; color: var(--red); font-variant-numeric: tabular-nums; }
-.after .sc-card-area { flex: 1; min-width: 0; font-size: 20px; line-height: 1.15; font-weight: 900; letter-spacing: -.015em; }
-.after .sc-card-pct { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
-.after .sc-gaps li { position: relative; padding: 10px 0 10px 34px; border-bottom: 1.5px solid rgba(24, 21, 19, .16); font-size: 16.5px; line-height: 1.35; font-weight: 600; }
-.after .sc-gaps li:last-child { border-bottom: 0; }
-.after .sc-gaps li::before { content: ""; position: absolute; left: 1px; top: 12px; width: 18px; height: 18px; border: 2.5px solid var(--ink); background: #fff; }
-.after .sc-gaps .sc-clear { padding-left: 0; color: var(--grey); }
-.after .sc-gaps .sc-clear::before { display: none; }
-.after .sc-gq { display: block; }
-.after .sc-tag { display: inline-block; margin-top: 6px; padding: 2px 8px 3px; font-size: 13.5px; font-weight: 800; letter-spacing: .02em; color: #fff; background: var(--ink); }
-.after .sc-tag.is-none { background: var(--red); }
-.after .sc-card.is-clear .sc-card-area, .after .sc-card.is-clear .sc-card-pct { color: var(--grey); }
-.after .sc-promise { margin-top: 14px; padding-top: 14px; border-top: 1.5px solid var(--ink); font-size: 19px; line-height: 1.3; font-weight: 900; letter-spacing: -.01em; }
-.after .sc-cal { margin-top: 34px; background: #fff; color: var(--ink); border: 2.5px solid var(--ink); padding: 20px 18px 16px; box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
-.after .sc-cal h2 { font-size: 27px; line-height: 1.06; }
-.after .sc-cal > p:not(.cal-alt) { margin: 10px 0 16px; font-size: 17.5px; font-weight: 600; }
-.after .sc-cal .cal-alt { text-align: center; margin-top: 14px; font-size: 16px; font-weight: 700; }
-.after .sc-cal .cal-alt a, .after .sc-retake a, .after .live-cal .cal-alt a, .after .live-note a { text-decoration: underline; text-underline-offset: 3px; }
-.after .sc-retake { margin-top: 22px; font-size: 16px; font-weight: 600; }
-.after .sc-retake a { color: #cfc8ba; }
-html.copy-marks .after .ph-copy { background: #fff3a3; color: var(--ink); box-shadow: 0 0 0 2px #fff3a3; }
-[data-page="score"] .foot, [data-page="live"] .foot { border-top: 1.5px solid #3a352f; }
+   /live (the watch page) in the same look. Added Dec 18. (/score has its own block at the end of this file.) */
+[data-page="live"] { background: #0b0a09; }
+.after .live-cal .cal-alt a, .after .live-note a { text-decoration: underline; text-underline-offset: 3px; }
+[data-page="live"] .foot { border-top: 1.5px solid #3a352f; }
 
 /* ---------- /live ---------- */
 .after .live-top { position: relative; padding-bottom: 50px; }
@@ -295,37 +190,10 @@ html.copy-marks .after .ph-copy { background: #fff3a3; color: var(--ink); box-sh
   .after .live-nights .night-list li { flex-direction: column; }
 }
 @media (min-width: 600px) {
-  .after .score { padding-top: 34px; }
-  .after .score h1 { font-size: 52px; }
-  .after #sc-q, .after #sc-gate { padding: 16px 30px 32px; }
-  .after .sc-backrow { margin-left: -30px; margin-right: -30px; padding-left: 30px; padding-right: 30px; }
-  .after .score .sc-qtext { font-size: 32px; line-height: 1.12; }
-  .after .sc-q { font-size: 21px; }
-  .after #sc-gate h1 { font-size: 42px; }
-  .after .sc-sheet { padding: 26px 30px 30px; } .after .sc-sheet h2 { font-size: 36px; }
-  .after .sc-cal { padding: 24px 30px 20px; }
   .after .live-top h1 { font-size: 54px; }
 }
 @media (min-width: 900px) {
   /* the header floats over the dark ground, as on the registration page */
-  .after .score { padding: 118px 0 110px; }
-  .after .score h1 { font-size: 64px; }
-  .after .sc-lines p { font-size: 20px; } .after .sc-lines p:first-child { font-size: 27px; }
-  .after #sc-intro h1::after { width: 270px; height: 13px; }
-  /* wide screens: the same wall as the registration page behind the top of the page, the sheet on the shadow side */
-  .after .score { position: relative; }
-  .after .score::before, .after .score::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(780px, 100%); pointer-events: none; }
-  .after .score::before { background: #0b0a09 url("/assets/lp/wall/wall_1920.webp") 50% 0 / max(100%, 1440px) auto no-repeat;
-    background-image: image-set(url("/assets/lp/wall/wall_1920.avif") type("image/avif"), url("/assets/lp/wall/wall_1920.webp") type("image/webp")); }
-  .after .score::after { background: linear-gradient(to bottom, rgba(11, 10, 9, .4) 0, rgba(11, 10, 9, 0) 96px, rgba(11, 10, 9, 0) 46%, #0b0a09 100%),
-    linear-gradient(90deg, rgba(8, 7, 6, .78) 0, rgba(8, 7, 6, .66) max(50vw + 40px, 640px), rgba(8, 7, 6, .16) max(50vw + 330px, 880px)); }
-  .after #sc-intro h1 { font-size: clamp(46px, 4.45vw, 64px); max-width: 9em; }
-  .after .sc-lines, .after #sc-result > .sub, .after .sc-lowest { max-width: 540px; }
-  .after .sc-wrap { max-width: 1120px; z-index: 1; }
-  .after #score-app > * { max-width: 680px; }
-  .after #sc-intro h1, .after .sc-pct { text-shadow: 0 2px 28px rgba(0, 0, 0, .8), 0 0 2px rgba(0, 0, 0, .5); }
-  .after .sc-lines p, .after .sc-time, .after #sc-result > .sub, .after .sc-lowest, .after .sc-eyebrow { text-shadow: 0 1px 14px rgba(0, 0, 0, .85); }
-  .after .sc-band .k { text-shadow: none; }
 
   .after .live-top { padding: 112px 0 72px; }
   .after .live-top .wrap { z-index: 1; }
@@ -347,6 +215,152 @@ html.copy-marks .after .ph-copy { background: #fff3a3; color: var(--ink); box-sh
   .after .live-note { padding: 40px 0 44px; }
 }
 
-/* Dec 21: the score start screen shows what you get (was a big empty block on phones) */
-.sc-pic { display: block; margin-top: 26px; box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 22px -10px rgba(0,0,0,.6); }
-.sc-pic img { display: block; width: 100%; height: auto; }
+
+/* =====================================================================
+   /score: Readiness Score v2, Dec 21 redo (Charles: "make it nicer and easier to use for people of all ages; it must
+   work incredibly well on mobile"). Brand's paper, ink, red and type, on a calm paper page: one question per screen,
+   big full-width answers (filled ink + white tick when chosen), a sticky "Question 7 of 38" bar, no footer while
+   answering. Everything is scoped to [data-page="score"]; the markup is score.html + what funnel.js initScore writes.
+   ===================================================================== */
+[data-page="score"] { background: var(--paper) url("/assets/lp/paper_tile.jpg") 0 0 / 440px; }
+[data-page="score"] .top { position: relative; background: #0b0a09; }
+[data-page="score"] .top .wrap { padding-top: 12px; padding-bottom: 12px; }
+[data-page="score"].sc-focus .top .wrap { padding-top: 9px; padding-bottom: 9px; }
+[data-page="score"].sc-focus .top .wm { font-size: 16px; }
+[data-page="score"].sc-focus .foot { display: none; }
+[data-page="score"] .foot { margin-top: 0; }
+.after .score { color: var(--ink); padding: 0 0 56px; min-height: 70vh; overflow-x: clip; }
+.after .sc-wrap { max-width: 640px; }
+.after .score h1 { font-weight: 900; letter-spacing: -.025em; color: var(--ink); }
+.after .score h1:focus, .after .score h2:focus { outline: none; }
+.after .score [hidden] { display: none !important; }
+
+/* ---- the start screen ---- */
+.after #sc-intro { padding-top: 34px; }
+.after #sc-intro h1 { position: relative; font-size: 40px; line-height: 1.02; padding-bottom: 18px; margin-bottom: 20px; }
+.after #sc-intro h1::after { content: ""; position: absolute; left: -4px; bottom: 0; width: 190px; height: 11px; background: url("/assets/lp/swipe_1.webp") 0 50% / 100% 100% no-repeat; }
+.after .sc-lines p { font-size: 19px; line-height: 1.45; margin: 0 0 12px; font-weight: 500; }
+.after .sc-lines p:first-child { font-size: 25px; line-height: 1.2; font-weight: 900; letter-spacing: -.02em; margin-bottom: 10px; }
+.after .sc-time { margin: 16px 0 22px; font-size: 17px; line-height: 1.4; font-weight: 700; color: var(--grey); }
+.after #sc-intro .btn { max-width: 440px; }
+.after .sc-pic { display: block; margin-top: 30px; box-shadow: 0 1px 2px rgba(30, 18, 8, .3), 0 14px 26px -12px rgba(30, 18, 8, .55); }
+.after .sc-pic img { display: block; width: 100%; height: auto; }
+.after #sc-intro noscript p { margin-top: 16px; font-weight: 700; }
+
+/* ---- progress: Back + "Question 7 of 38" + a thin red bar, stuck to the top while she scrolls ---- */
+.after .sc-progress { position: sticky; top: 0; z-index: 20; margin: 0 -20px; padding: 0 20px; background: var(--paper);
+  box-shadow: 0 1px 0 rgba(24, 21, 19, .16), 0 6px 14px -10px rgba(30, 18, 8, .35); }
+.after .sc-prog-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; }
+.after .sc-progress .sc-back { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; min-width: 64px; padding-right: 8px;
+  font-size: 17px; font-weight: 800; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.after .sc-progress .sc-back::before { content: ""; width: 9px; height: 9px; border: solid var(--ink); border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); margin-right: 2px; }
+.after .sc-count { font-size: 16px; font-weight: 800; color: var(--grey); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.after .sc-track { height: 6px; margin: 0 -20px; background: rgba(24, 21, 19, .12); }
+.after .sc-track span { display: block; height: 100%; width: 0; background: var(--red); transition: width .3s ease; }
+
+/* ---- one question per screen ---- */
+.after #sc-q { padding-top: 24px; }
+.after .sc-area { font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--red-d); margin: 0 0 10px; }
+.after .score .sc-qtext { font-size: 22px; line-height: 1.28; letter-spacing: -.012em; font-weight: 800; text-wrap: pretty;
+  min-height: 6.4em; }   /* five lines: most questions fit, so the answers stay in the same place from screen to screen */
+.after #sc-q.is-house .sc-qtext { min-height: 0; }   /* the household questions are one or two lines */
+.after .sc-help { margin: 8px 0 0; font-size: 17px; line-height: 1.4; color: var(--grey); font-weight: 600; }
+.after .sc-help b { display: block; color: var(--ink); font-weight: 800; }
+.after .sc-help-line { display: block; margin-bottom: 6px; }
+.after .sc-opts { display: grid; gap: 10px; margin: 18px 0 0; }
+.after .sc-opt { position: relative; display: flex; align-items: center; width: 100%; min-height: 58px; margin: 0; padding: 14px 52px 14px 18px;
+  border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); font: 700 18px/1.25 var(--f); letter-spacing: -.005em;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform .08s ease; }   /* the chosen state shows at once: it is the confirmation before the next screen */
+.after .sc-opt::after { content: ""; position: absolute; right: 21px; top: 50%; width: 9px; height: 18px; margin-top: -12px;
+  border: solid #fff; border-width: 0 3.5px 3.5px 0; transform: rotate(45deg); opacity: 0; }
+@media (hover: hover) { .after .sc-opt:not([disabled]):hover { background: #efe8d9; } }
+.after .sc-opt:active { transform: scale(.985); }
+.after .sc-opt:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.after .sc-opt[aria-pressed="true"], .after .sc-opt[aria-pressed="true"]:hover { background: var(--ink); color: #fff; }
+.after .sc-opt[aria-pressed="true"]::after { opacity: 1; }
+.after .sc-opt[disabled] { opacity: .38; cursor: default; }
+.after #sc-q .sc-next { margin-top: 22px; }
+.after .sc-next[disabled] { opacity: .35; box-shadow: none; cursor: default; transform: none; }
+
+/* ---- name + email (only when we don't know her) ---- */
+.after #sc-gate { padding-top: 26px; }
+.after .sc-backrow { margin: 0 0 18px; font-size: 17px; font-weight: 800; }
+.after .sc-backrow .sc-back { display: inline-block; min-height: 44px; line-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.after #sc-gate h1 { font-size: 34px; line-height: 1.05; }
+.after #sc-gate .sub { margin-top: 10px; font-size: 19px; }
+.after #sc-gate .field label { display: block; font-size: 17px; font-weight: 800; margin: 18px 0 6px; }
+.after #sc-gate .field input { width: 100%; height: 58px; border: 2px solid var(--ink); border-radius: 6px; font: 500 19px var(--f); padding: 0 14px; background: #fff; color: var(--ink); }
+.after #sc-gate .field input:focus { outline: 3px solid var(--red); outline-offset: 1px; }
+.after #sc-gate .form-error { color: #b3261e; font-size: 16.5px; font-weight: 700; margin: 12px 0 0; }
+.after #sc-gate .form-error:empty { display: none; }
+.after #sc-gate .btn { margin-top: 20px; }
+.after #sc-gate .field-hint { margin-top: 14px; font-size: 16px; line-height: 1.45; color: var(--grey); font-weight: 500; }
+
+/* ---- the result ---- */
+.after #sc-result { padding-top: 30px; }
+.after .sc-eyebrow { font-size: 15px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.after .score .sc-pct { margin-top: 2px; font-size: min(31vw, 140px); line-height: .92; font-weight: 900; letter-spacing: -.045em; }
+.after .sc-band { margin-top: 14px; }
+.after .sc-band .k { position: relative; z-index: 0; display: inline-block; margin-left: .2em; margin-right: .45em; font-size: min(8.4vw, 40px); font-weight: 900; letter-spacing: -.025em; line-height: 1.1; color: #fff; }
+.after .sc-band .k::before { content: ""; position: absolute; z-index: -1; left: -.22em; right: -.42em; top: -.1em; bottom: -.12em; background: url("/assets/lp/swipe_1.webp") center / 100% 100% no-repeat; }
+.after .sc-msg { margin-top: 18px; font-size: 20px; line-height: 1.45; font-weight: 500; }
+.after .sc-lowest { margin-top: 20px; padding: 16px 18px; background: #fff; border-left: 6px solid var(--red); font-size: 20px; line-height: 1.35; font-weight: 600; }
+.after .sc-lowest b { font-weight: 900; }
+.after .sc-block { margin-top: 44px; padding-top: 14px; border-top: 6px solid var(--ink); }
+.after .sc-block h2 { font-size: 28px; line-height: 1.08; letter-spacing: -.02em; }
+.after .sc-bars { margin-top: 6px; }
+.after .sc-bars li { padding: 14px 0 4px; }
+.after .sc-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-size: 17.5px; line-height: 1.25; font-weight: 700; }
+.after .sc-bar-head b { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.after .sc-bars li.is-low .sc-bar-head b { color: var(--red-d); }
+.after .sc-bar { margin-top: 8px; height: 14px; border-radius: 7px; background: rgba(24, 21, 19, .12); overflow: hidden; }
+.after .sc-bar i { display: block; height: 100%; min-width: 6px; border-radius: 7px; background: var(--ink); }
+.after .sc-bars li.is-low .sc-bar i { background: var(--red); }
+.after .sc-intro-line { margin-top: 12px; font-size: 18px; line-height: 1.45; font-weight: 500; }
+.after .sc-focus { margin-top: 14px; }
+.after .sc-card { margin-top: 14px; padding: 16px 16px 6px; background: #fff; border-radius: 6px; box-shadow: 0 1px 2px rgba(30, 18, 8, .18); }
+.after .sc-card-head { display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; }
+.after .sc-rank { font-size: 15px; font-weight: 900; color: var(--red); font-variant-numeric: tabular-nums; }
+.after .sc-card-area { flex: 1; min-width: 0; font-size: 20px; line-height: 1.2; font-weight: 900; letter-spacing: -.015em; }
+.after .sc-card-pct { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.after .sc-gaps li { padding: 12px 0 14px; border-top: 1.5px solid rgba(24, 21, 19, .12); font-size: 17.5px; line-height: 1.42; font-weight: 600; }
+.after .sc-tag { display: inline-block; margin-bottom: 6px; padding: 3px 9px 4px; border-radius: 3px; font-size: 14px; line-height: 1.2; font-weight: 800; letter-spacing: .02em; }
+.after .sc-tag.is-none { background: var(--red); color: #fff; }
+.after .sc-tag.is-started { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.after .sc-gq { display: block; }
+.after .sc-card.is-clear { background: none; box-shadow: none; border-radius: 0; padding: 12px 0 10px; margin-top: 0; border-top: 1.5px solid rgba(24, 21, 19, .16); }
+.after .sc-card.is-clear .sc-card-head { padding-bottom: 2px; }
+.after .sc-card.is-clear .sc-card-area { font-size: 18px; font-weight: 800; }
+.after .sc-card.is-clear .sc-card-pct { font-size: 17px; }
+.after .sc-card.is-clear .sc-rank { color: var(--grey); }
+.after .sc-card:not(.is-clear) + .sc-card.is-clear { margin-top: 22px; }
+.after .sc-clear { padding-left: 32px; font-size: 16px; line-height: 1.4; color: var(--grey); font-weight: 600; }
+.after .sc-promise { margin-top: 22px; font-size: 21px; line-height: 1.3; font-weight: 900; letter-spacing: -.015em; }
+.after .sc-cal { margin-top: 36px; background: #fff; border: 2.5px solid var(--ink); border-radius: 6px; padding: 22px 18px 18px; box-shadow: 0 16px 30px -16px rgba(30, 18, 8, .5); }
+.after .sc-cal h2 { font-size: 27px; line-height: 1.1; letter-spacing: -.02em; }
+.after .sc-cal > p:not(.cal-alt) { margin: 10px 0 18px; font-size: 18px; font-weight: 600; }
+.after .sc-cal .cal-alt { text-align: center; margin-top: 16px; font-size: 17px; font-weight: 700; }
+.after .sc-cal .cal-alt a, .after .sc-retake a { display: inline-block; min-height: 44px; line-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.after .sc-retake { margin-top: 14px; font-size: 16.5px; font-weight: 600; text-align: center; }
+.after .sc-retake a { color: var(--grey); }
+
+@media (max-width: 359px) {
+  .after .score .sc-qtext { font-size: 21px; }
+  .after #sc-intro h1 { font-size: 36px; }
+}
+@media (min-width: 600px) {
+  .after #sc-intro { padding-top: 56px; }
+  .after #sc-intro h1 { font-size: 54px; }
+  .after #sc-q { padding-top: 40px; }
+  .after .score .sc-qtext { font-size: 28px; min-height: 5.2em; }
+  .after #sc-q.is-house .sc-qtext { min-height: 0; }
+  .after .sc-opt { font-size: 19px; min-height: 60px; }
+  .after #sc-result { padding-top: 52px; }
+  .after .sc-block h2 { font-size: 34px; }
+  .after .sc-card { padding: 18px 22px 8px; }
+  .after .sc-cal { padding: 26px 28px 20px; }
+}
+@media (min-width: 900px) {
+  .after .sc-progress { margin: 0 -40px; padding: 0 40px; } .after .sc-track { margin: 0 -40px; }
+}
