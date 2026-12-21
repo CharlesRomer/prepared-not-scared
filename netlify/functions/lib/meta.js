@@ -51,4 +51,26 @@ async function sendCompleteRegistration(d, headers, env = process.env) {
   return 'failed';
 }
 
-module.exports = { sendCompleteRegistration, buildEvent, sha256 };
+// Server copy of a Purchase (Whop webhook). event_id = "vip_<payment id>", the same ID the browser Purchase uses on
+// /confirmed?vip=1 (it reads the payment id from Whop's redirect), so Meta counts one sale. Never logs the token.
+async function sendPurchase({ email, value, eventId, contentName, ip, ua }, env = process.env) {
+  const dataset = env.META_DATASET_ID, token = env.META_CAPI_TOKEN;
+  if (!dataset || !token || !email || !eventId) return 'skipped';
+  const user_data = { em: [sha256(String(email).trim().toLowerCase())] };
+  if (ip) user_data.client_ip_address = ip;
+  if (ua) user_data.client_user_agent = ua;
+  const body = { data: [{ event_name: 'Purchase', event_time: Math.floor(Date.now() / 1000), event_id: String(eventId).slice(0, 99),
+    action_source: 'website', event_source_url: 'https://preparednotscared.org/confirmed', user_data,
+    custom_data: { value, currency: 'USD', content_name: contentName } }] };
+  if (env.META_TEST_EVENT_CODE) body.test_event_code = env.META_TEST_EVENT_CODE;
+  try {
+    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(dataset)}/events?access_token=${encodeURIComponent(token)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(4000),
+    });
+    if (r.ok) return 'ok';
+    console.error('whop: Meta CAPI Purchase error', r.status, (await r.text()).slice(0, 300));
+  } catch (e) { console.error('whop: Meta CAPI Purchase failed', e.message); }
+  return 'failed';
+}
+
+module.exports = { sendCompleteRegistration, sendPurchase, buildEvent, sha256 };

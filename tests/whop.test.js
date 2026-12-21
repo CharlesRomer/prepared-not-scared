@@ -68,3 +68,16 @@ test('GHL failure returns 502 so Whop retries', async () => {
   const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, env);
   assert.equal(r.statusCode, 502);
 });
+
+test('VIP purchase also sends a deduplicated Meta Purchase when Meta is configured', async () => {
+  const f = mockFetch([
+    [['POST', /\/contacts\/upsert/], () => ({ json: { contact: { id: 'c1' } } })],
+    [['POST', /\/contacts\/c1\/tags/], () => ({ json: {} })],
+    [['POST', /graph\.facebook\.com/], () => ({ json: { events_received: 1 } })],
+  ]); global.fetch = f;
+  const body = ev({ id: 'pay_9', user: { email: 'b@c.co' }, product: { id: 'prod_vip' } });
+  const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, { ...env, META_DATASET_ID: 'ds', META_CAPI_TOKEN: 't' });
+  assert.equal(JSON.parse(r.body).meta, 'ok');
+  const m = f.calls.find(c => /graph\.facebook/.test(c.url)).body.data[0];
+  assert.equal(m.event_name, 'Purchase'); assert.equal(m.event_id, 'vip_pay_9'); assert.equal(m.custom_data.value, 47);
+});

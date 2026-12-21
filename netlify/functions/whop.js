@@ -13,6 +13,7 @@
 // Unknown product + amount 47 = VIP (so a first test still works before the ids are filled in); anything else = logged, 200.
 const crypto = require('crypto');
 const ghl = require('./lib/ghl');
+const meta = require('./lib/meta');
 
 const PNS_LOCATION_DEFAULT = 'TVXBIkNqrQ4ZS0UvnoKk';
 const TOLERANCE_S = 5 * 60;
@@ -83,7 +84,11 @@ async function handle(event, env = process.env, now = Date.now()) {
     // (it can replace the existing list, e.g. drop pns2027-registered). The tag goes on with addTags.
     const { id } = await api.upsert({ email: order.email });
     await api.addTags(id, [tag]);
-    return json(200, { ok: true, tag });
+    // Meta Purchase, server copy (deduplicated with the browser's by the shared "vip_<payment id>" ID). Never blocks the 200.
+    const vip = tag === 'pns2027-vip';
+    const m = order.receipt ? await meta.sendPurchase({ email: order.email, value: vip ? 47 : 997, eventId: (vip ? 'vip_' : 'pack_') + order.receipt,
+      contentName: vip ? 'pns2027_vip' : 'pns2027_pack' }, env) : 'skipped';
+    return json(200, { ok: true, tag, meta: m });
   } catch (e) {
     console.error('whop: GHL failed', e.message);
     return json(502, { ok: false }); // non-2xx -> Whop retries
