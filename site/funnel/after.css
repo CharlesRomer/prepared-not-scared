@@ -377,3 +377,28 @@
 @media (min-width: 900px) {
   .after .sc-progress { margin: 0 -40px; padding: 0 40px; } .after .sc-track { margin: 0 -40px; }
 }
+
+/* =====================================================================================================================
+   VIP page, Charles Dec 21: a real "loading" bar (two golds, moving stripes), "VIP access" stack, refund guarantee,
+   a "No thanks" that is easy to see but stays quiet.
+   ===================================================================================================================== */
+.vip-bar { height: 10px; background: #2b2723; }
+.vip-bar span {
+  background-color: #C9A558;
+  background-image: repeating-linear-gradient(-45deg, #E2C47E 0 12px, #C9A558 12px 24px);
+  background-size: 34px 34px;
+  animation: vipFill 2.8s cubic-bezier(.2, .7, .2, 1) forwards, vipStripes .9s linear infinite;
+}
+@keyframes vipStripes { from { background-position: 0 0; } to { background-position: 34px 0; } }
+@media (prefers-reduced-motion: reduce) { .vip-bar span { animation: none; width: 88%; } }
+.after .offer-box .vip-kicker { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8E7131; }
+.after .offer-box h2 { margin-top: 2px; }
+.after .no-thanks a { display: inline-block; padding: 10px 18px; border: 1.5px solid rgba(120, 110, 98, .45); border-radius: 3px; text-decoration: none; font-size: 16px; }
+.after .no-thanks a:hover { border-color: currentColor; }
+.after .vip-bottom .no-thanks a { border-color: rgba(255, 255, 255, .35); }
+.after .guarantee { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: start; }
+.after .guarantee .seal { width: 96px; height: 96px; border-radius: 50%; border: 3px solid #8E7131; outline: 2px dashed #C9A558; outline-offset: -10px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6f5826; transform: rotate(-8deg); background: #f6ecd2; }
+.after .guarantee .seal b { font-size: 24px; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+.after .guarantee .seal span { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
+.after .guarantee h2 { margin-top: 0; }
+@media (max-width: 420px) { .after .guarantee { grid-template-columns: 1fr; } .after .guarantee .seal { width: 84px; height: 84px; } }

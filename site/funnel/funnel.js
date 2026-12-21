@@ -569,7 +569,7 @@
       $$('[data-noname-h1]').forEach(function (el) { el.hidden = true; });
     }
     // No VIP video yet: hide the box rather than show "Video coming" to a buyer.
-    if (C.vipVslWistiaId) wistia($('#vip-vsl'), C.vipVslWistiaId); else if ($('#vip-vsl')) $('#vip-vsl').hidden = true;
+    if (C.vipVslWistiaId) wistia($('#vip-vsl'), C.vipVslWistiaId); else { if ($('#vip-vsl')) $('#vip-vsl').hidden = true; if ($('.vip-lead')) $('.vip-lead').hidden = true; }
     var handoff = '#r=' + b64url(JSON.stringify(reg));
     $$('[data-vip-decline]').forEach(function (a) { a.href = '/confirmed' + handoff; });
 
