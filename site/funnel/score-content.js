@@ -7,7 +7,8 @@
 //   SPEC_v2 part 2: this page carries the Meta pixel). Her exact wording back = a text swap in q4-q6 + the area name.
 // - Q7: her "h-e-a-l-t-h-y strategies" -> "good strategies" (Funnel call, same reason: no word from the restricted list on
 //   the page; her word back = a one-word swap).
-// - Her strings keep her punctuation (her em dashes too). The progress label is "{Area}: {n} of 10" (spec).
+// - Her strings keep her punctuation (her em dashes too).
+// - One question per screen; the areas are ASKED in `displayOrder` (PM, Dec 21). Data order stays hers.
 // - "About your household" (8 questions, NOT scored) is ours: SPEC_v2 part 3, word for word.
 // - Strings marked `draft: true` are ours and not reviewed by Copy yet (?marks=1 shows them in yellow).
 //
@@ -50,19 +51,23 @@
     gapMax: 1, // an answer of 0 or 1 is a "priority item" (hers)
     gapStatus: { 0: 'Not prepared', 1: 'Getting started' },
 
-    // Her 10 areas in her order. `night` = the night that covers it (SPEC_v2 part 4).
+    // Her 10 areas in her order (DATA order: pns_rs_area_1..10, pns_rs_answers and every code follow it; never reorder).
+    // `night` = the night that covers it (SPEC_v2 part 4). `short` = the small label above each question.
     areas: [
-      { code: 'faith', name: 'Faith & Spiritual Preparedness', night: 1 },
-      { code: 'supplies', name: 'First Aid & Household Supplies', night: 4 },
-      { code: 'mind', name: 'Mental & Emotional Preparedness', night: 1 },
-      { code: 'food', name: 'Land, Food & Agriculture Preparedness', night: 4 },
-      { code: 'money', name: 'Financial Preparedness', night: 4 },
-      { code: 'safety', name: 'Safety & Security Preparedness', night: 2 },
-      { code: 'income', name: 'Income, Business & Future Readiness', night: 4 },
-      { code: 'utilities', name: 'Energy, Water & Utilities Preparedness', night: 3 },
-      { code: 'family', name: 'Family & Household Preparedness', night: 2 },
-      { code: 'community', name: 'Community Preparedness', night: 2 },
+      { code: 'faith', name: 'Faith & Spiritual Preparedness', short: 'Faith & Spiritual', night: 1 },
+      { code: 'supplies', name: 'First Aid & Household Supplies', short: 'First Aid & Household Supplies', night: 4 },
+      { code: 'mind', name: 'Mental & Emotional Preparedness', short: 'Mental & Emotional', night: 1 },
+      { code: 'food', name: 'Land, Food & Agriculture Preparedness', short: 'Land, Food & Agriculture', night: 4 },
+      { code: 'money', name: 'Financial Preparedness', short: 'Financial', night: 4 },
+      { code: 'safety', name: 'Safety & Security Preparedness', short: 'Safety & Security', night: 2 },
+      { code: 'income', name: 'Income, Business & Future Readiness', short: 'Income & Business', night: 4 },
+      { code: 'utilities', name: 'Energy, Water & Utilities Preparedness', short: 'Energy, Water & Utilities', night: 3 },
+      { code: 'family', name: 'Family & Household Preparedness', short: 'Family & Household', night: 2 },
+      { code: 'community', name: 'Community Preparedness', short: 'Community', night: 2 },
     ],
+    // The order the areas are ASKED in (PM executive call, Dec 21: practical areas first, Faith near the end, Charles).
+    // Display only: questions inside an area keep her order, and the data above keeps hers.
+    displayOrder: ['supplies', 'utilities', 'food', 'safety', 'family', 'money', 'income', 'mind', 'faith', 'community'],
 
     // Her 30 questions, word for word, in her order (q4-q6: the spec's replacement).
     questions: [
@@ -155,8 +160,8 @@
       errEmail: "That email doesn't look right. Please check it.",
     },
 
-    // The question screens. Progress: "{Area}: {n} of 10".
-    nav: { next: 'Next', back: 'Back', of: 'of' },
+    // The question screens: one question per screen, "Question {n} of {total}" + the area's short name above it.
+    nav: { next: 'Next', back: 'Back', question: 'Question', of: 'of' },
 
     result: {
       eyebrow: 'Your Readiness Score',

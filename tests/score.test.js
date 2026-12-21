@@ -202,3 +202,29 @@ test('household validation: allow-lists, required, "No one" exclusive, worry up 
   assert.equal(S.cleanHousehold(Object.assign({}, ok, { trained: 'maybe' }), D), null);
   assert.equal(S.cleanHousehold(null, D), null);
 });
+
+test('display order (asked) differs from data order; the data stays in her order', () => {
+  // PM, Dec 21: practical areas first, Faith near the end. Display only.
+  assert.deepEqual(D.displayOrder, ['supplies', 'utilities', 'food', 'safety', 'family', 'money', 'income', 'mind', 'faith', 'community']);
+  assert.deepEqual([...D.displayOrder].sort(), [...AREA_CODES].sort(), 'every area once');
+  assert.deepEqual(D.areas.map(a => a.code), AREA_CODES, 'data order unchanged');
+  const shown = S.displayQuestions(D).map(q => q.code);
+  assert.deepEqual(shown, ['q4', 'q5', 'q6', 'q22', 'q23', 'q24', 'q10', 'q11', 'q12', 'q16', 'q17', 'q18', 'q25', 'q26', 'q27',
+    'q13', 'q14', 'q15', 'q19', 'q20', 'q21', 'q7', 'q8', 'q9', 'q1', 'q2', 'q3', 'q28', 'q29', 'q30']);
+  assert.notDeepEqual(shown, CODES);
+  assert.deepEqual([...shown].sort(), [...CODES].sort(), 'every question once');
+  // She answers in the asked order: the k-th screen gets value k % 5. The data comes out in HER order.
+  const a = {};
+  shown.forEach((c, k) => { a[c] = k % 5; });
+  const s = S.answerString(a, D);
+  assert.equal(s.split(',').length, 30);
+  CODES.forEach((c, k) => assert.equal(Number(s.split(',')[k]), shown.indexOf(c) % 5, c));
+  assert.equal(s.split(',')[0], String(shown.indexOf('q1') % 5), 'position 1 = q1 (faith), though it was asked 25th');
+  assert.deepEqual(S.parseAnswers(s, D), a, 'the server reads it back to the same answers');
+  const r = S.compute(a, D);
+  assert.equal(r.areas[0].code, 'faith', 'pns_rs_area_1 is faith');
+  assert.equal(r.areas[1].code, 'supplies', 'pns_rs_area_2 is supplies');
+  // her sorting rules on the result, not the display order: all-equal areas keep HER order
+  assert.deepEqual(S.compute(all(2), D).sorted.map(x => x.code), AREA_CODES);
+  for (const ar of D.areas) assert.ok(ar.short && ar.short.length <= 32, ar.code + ' short label');
+});
