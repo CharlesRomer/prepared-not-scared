@@ -702,3 +702,8 @@ html.news-anim .news-win.run:focus-visible .news-track { animation-play-state: p
   .hero .facts { display: none; }
   .hero .form { margin-top: 22px; }
 }
+
+/* Charles, Dec 21: the Readiness Score as a sign-up bonus, inside the form (no second button or link on the page) */
+.form .bonus { margin: 10px 0 4px; padding: 9px 12px 10px 40px; position: relative; background: #fdf3e7; border-left: 4px solid var(--red); font-size: 15px; line-height: 1.35; color: var(--ink); }
+.form .bonus::before { content: ""; position: absolute; left: 8px; top: 9px; width: 24px; height: 20px; background: url("/assets/lp/tick_ink.webp") center / contain no-repeat; }
+.form .bonus b { color: var(--red); font-weight: 900; }
