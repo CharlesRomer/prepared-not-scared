@@ -18,7 +18,7 @@ function paragraphs(greeting) {
     [greeting],
     ["You're in. Your seat is saved for Prepared, Not Scared 2027, my free online event."],
     ['Four nights, live. You watch from home, on your phone or your computer.'],
-    ['Tuesday, January 19: Why we prepare', 'Wednesday, January 20: Your first 72 hours', 'Thursday, January 21: Water and power', 'Friday, January 22: Every step after that'],
+    ['Tuesday, January 19: Why we prepare', "Wednesday, January 20: Your family's 72-hour plan", 'Thursday, January 21: Water and power', 'Friday, January 22: Every step, up to three months'],
     ['Every night at 6 PM Central.'],
     ['This is your link to watch. Keep this email:', '{live_link}'],
     ['Now do two things.'],

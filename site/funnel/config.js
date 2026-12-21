@@ -17,7 +17,7 @@ window.PNS_CONFIG = {
     '2027-01-21T18:00:00-06:00',
     '2027-01-22T18:00:00-06:00',
   ],
-  nightTitles: ['Why we prepare', 'Your first 72 hours', 'Water and power', 'Every step after that'], // Copy v2.2: sentence case everywhere
+  nightTitles: ['Why we prepare', "Your family's 72-hour plan", 'Water and power', 'Every step, up to three months'], // Copy v2.2: sentence case everywhere
   sessionMinutes: 90,    // PLACEHOLDER: confirm session length with Charles (only used for calendar end times)
   vipMinutesBefore: 60,  // VIP hour at 5 PM Central, before each night
   liveUrl: 'https://preparednotscared.org/live', // calendar + emails point here; it becomes the live-room link later

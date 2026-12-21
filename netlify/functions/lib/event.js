@@ -12,7 +12,7 @@ const EVENT = {
     '2027-01-21T18:00:00-06:00',
     '2027-01-22T18:00:00-06:00',
   ],
-  nightTitles: ['Why we prepare', 'Your first 72 hours', 'Water and power', 'Every step after that'],
+  nightTitles: ['Why we prepare', "Your family's 72-hour plan", 'Water and power', 'Every step, up to three months'],
   sessionMinutes: 90,
   vipMinutesBefore: 60,
   liveUrl: 'https://preparednotscared.org/live',

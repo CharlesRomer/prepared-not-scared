@@ -28,8 +28,8 @@ UID:pns2027-night2@preparednotscared.org
 DTSTAMP:20261215T000000Z
 DTSTART:20270121T000000Z
 DTEND:20270121T013000Z
-SUMMARY:Prepared\, Not Scared 2027 · Night 2: Your first 72 hours (Dr. Ste
- lla\, live online)
+SUMMARY:Prepared\, Not Scared 2027 · Night 2: Your family's 72-hour plan (
+ Dr. Stella\, live online)
 DESCRIPTION:Dr. Stella Immanuel's free online event. Watch here: https://pr
  eparednotscared.org/live\nStarts at 6 PM Central. Bring a pen and paper. S
  tay to the end for the password to tonight's workbook.
@@ -37,8 +37,8 @@ LOCATION:https://preparednotscared.org/live
 URL:https://preparednotscared.org/live
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Prepared\, Not Scared 2027 · Night 2: Your first 72 hours (Dr.
-  Stella\, live online)
+DESCRIPTION:Prepared\, Not Scared 2027 · Night 2: Your family's 72-hour pl
+ an (Dr. Stella\, live online)
 TRIGGER:-PT30M
 END:VALARM
 END:VEVENT
@@ -66,8 +66,8 @@ UID:pns2027-night4@preparednotscared.org
 DTSTAMP:20261215T000000Z
 DTSTART:20270123T000000Z
 DTEND:20270123T013000Z
-SUMMARY:Prepared\, Not Scared 2027 · Night 4: Every step after that (Dr. S
- tella\, live online)
+SUMMARY:Prepared\, Not Scared 2027 · Night 4: Every step\, up to three mon
+ ths (Dr. Stella\, live online)
 DESCRIPTION:Dr. Stella Immanuel's free online event. Watch here: https://pr
  eparednotscared.org/live\nStarts at 6 PM Central. Bring a pen and paper. S
  tay to the end for the password to tonight's workbook.
@@ -75,8 +75,8 @@ LOCATION:https://preparednotscared.org/live
 URL:https://preparednotscared.org/live
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Prepared\, Not Scared 2027 · Night 4: Every step after that (D
- r. Stella\, live online)
+DESCRIPTION:Prepared\, Not Scared 2027 · Night 4: Every step\, up to three
+  months (Dr. Stella\, live online)
 TRIGGER:-PT30M
 END:VALARM
 END:VEVENT
