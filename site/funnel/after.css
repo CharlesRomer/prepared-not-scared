@@ -443,3 +443,6 @@
 .ty-steps .step-head { border-bottom: 0; padding-bottom: 0; margin: 0; }
 @media (max-width: 599px) { [data-page="confirmed"] .a-top .small-line { display: none; } [data-page="confirmed"] .a-top { padding-top: 26px; } }
 .ty-steps .btn-2 { display: block; width: 100%; text-align: center; margin-top: 14px; }
+
+.ty-steps .step-pic { max-height: none; }
+.ty-steps .step-pic img { height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
