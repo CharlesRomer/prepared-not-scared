@@ -614,20 +614,26 @@
     }
   }
   // =====================================================================
-  // Readiness Score v2 (/score): Dr. Stella's 30 questions, one area (3 questions) per screen, then "About your
-  // household" (8, not scored), then the gate (only if we don't know her), then the result: her %, area bars, band,
-  // lowest area + its night, her priority list, and the calendar. Every word: /funnel/score-content.js; math: score-core.js.
+  // Readiness Score v2 (/score): Dr. Stella's 30 questions, ONE question per screen (areas asked in D.displayOrder; data
+  // stays in her order), then the 8 "About your household" screens (not scored), the gate (only if we don't know her), then
+  // the result: her %, band, lowest area + its night, area bars, her priority list, the calendar.
+  // Tap an answer = it fills in, then the next screen ~250 ms later. Multi-select screens have a Next button.
+  // Every word: /funnel/score-content.js; math: /funnel/score-core.js.
   // =====================================================================
   function initScore() {
     var D = window.PNS_SCORE_DATA, S = window.PNSScore;
     var app = $('#score-app');
     if (!D || !S || !app) return;
     var reg = readReg();
-    var AREAS = D.areas.length, HOUSE = AREAS; // screens 0..9 = areas, 10 = household
-    var i = -1, answers = {}, house = {};
+    var areaOf = function (code) { return D.areas.filter(function (a) { return a.code === code; })[0]; };
+    // The 38 screens, in the order asked.
+    var steps = S.displayQuestions(D).map(function (q) { return { kind: 'q', q: q }; })
+      .concat(D.household.questions.map(function (q, k) { return { kind: 'h', q: q, first: k === 0 }; }));
+    var TOTAL = steps.length, ADVANCE_MS = 250;
+    var i = -1, answers = {}, house = {}, timer = null;
     var sec = { intro: $('#sc-intro', app), q: $('#sc-q', app), gate: $('#sc-gate', app), result: $('#sc-result', app) };
-    var bar = $('.sc-progress span', app);
-    var nextBtn = $('.sc-next', sec.q);
+    var prog = $('.sc-progress', app), bar = $('.sc-track span', prog), count = $('.sc-count', prog);
+    var nextBtn = $('.sc-next', sec.q), opts = $('.sc-opts', sec.q), head = $('.sc-qtext', sec.q);
 
     function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     // A string, or {text, draft}: drafts are wrapped so ?marks=1 shows them in yellow.
@@ -636,10 +642,13 @@
       return (draft || (x && x.draft)) ? '<span class="ph-copy">' + esc(t) + '</span>' : esc(t);
     }
     function put(el, x, draft) { if (el) el.innerHTML = txt(x, draft); }
+    // One section at a time. During the questions and the gate the page is just the sheet (no footer: body.sc-focus).
     function show(name) {
       Object.keys(sec).forEach(function (k) { sec[k].hidden = k !== name; });
-      $('.sc-progress', app).hidden = name !== 'q';
-      // a new sheet starts at the top at once (the page's smooth scrolling is for in-page links)
+      prog.hidden = name !== 'q';
+      document.body.classList.toggle('sc-focus', name === 'q' || name === 'gate');
+      document.body.setAttribute('data-sc-view', name);
+      // a new screen starts at the top at once (the page's smooth scrolling is for in-page links)
       try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
     }
 
@@ -650,97 +659,89 @@
     var startBtn = $('[data-sc="start"]', sec.intro);
     put(startBtn, D.intro.start);
     startBtn.addEventListener('click', function () { i = 0; renderStep(); });
-    put($('.sc-back', sec.q), D.back);
+    put($('.sc-back', prog), D.nav.back);
     put($('.sc-back', sec.gate), D.back);
 
-    // ---- One block of answer buttons ----
-    function block(id, label, hint, opts) {
-      return '<div class="sc-item" role="group" aria-labelledby="' + id + '"><p class="sc-q" id="' + id + '">' + label + '</p>'
-        + (hint ? '<p class="sc-hint">' + hint + '</p>' : '')
-        + '<div class="sc-opts">' + opts + '</div></div>';
+    // ---- One question per screen ----
+    function selected(st) {
+      if (st.kind === 'q') return typeof answers[st.q.code] === 'number' ? [String(answers[st.q.code])] : [];
+      return house[st.q.field] || [];
     }
-    function opt(q, val, label, on, extra) {
-      return '<button type="button" class="sc-opt" data-q="' + esc(q) + '" data-val="' + esc(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (extra || '') + '>' + label + '</button>';
+    function options(st) {
+      if (st.kind === 'q') return D.scale.map(function (s) { return { val: String(s.v), label: s.label }; });
+      return st.q.options.map(function (o) { return { val: o.code, label: o.label, exclusive: !!o.exclusive }; });
     }
-
-    // ---- Screens ----
-    function areaQuestions(n) { return D.questions.filter(function (q) { return q.area === D.areas[n].code; }); }
-    function complete() {
-      if (i < HOUSE) return areaQuestions(i).every(function (q) { return typeof answers[q.code] === 'number'; });
-      return D.household.questions.every(function (q) { return q.optional || (house[q.field] || []).length; });
-    }
-    function refresh() {
-      // pressed state, "pick up to" limits, Next
-      $$('.sc-opt', sec.q).forEach(function (b) {
-        var qc = b.getAttribute('data-q'), v = b.getAttribute('data-val');
-        if (i < HOUSE) { b.setAttribute('aria-pressed', String(answers[qc]) === v ? 'true' : 'false'); return; }
-        var hq = D.household.questions.filter(function (x) { return x.field === qc; })[0];
-        var sel = house[qc] || [];
-        var on = sel.indexOf(v) !== -1;
+    function refresh(advancing) {
+      var st = steps[i], sel = selected(st), max = st.kind === 'h' && st.q.max;
+      $$('.sc-opt', opts).forEach(function (b) {
+        var on = sel.indexOf(b.getAttribute('data-val')) !== -1;
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        b.disabled = !!(hq.max && !on && sel.length >= hq.max);
+        b.disabled = !!(max && !on && sel.length >= max);
       });
-      nextBtn.disabled = !complete();
+      var multi = st.kind === 'h' && st.q.multi, optional = st.kind === 'h' && st.q.optional;
+      // Next: always on multi-select screens (disabled until one is picked); on a single-answer screen only when it is
+      // already answered (she came Back) or optional (she may skip it).
+      if (advancing) return; // the screen is about to change: leave the Next button as it was (no jump)
+      nextBtn.hidden = !(multi || optional || sel.length);
+      nextBtn.disabled = multi && !sel.length;
     }
     function renderStep() {
-      bar.style.width = Math.round(100 * i / (AREAS + 1)) + '%';
-      var head = $('.sc-qtext', sec.q), help = $('.sc-help', sec.q), list = $('.sc-qs', sec.q);
-      var h = '';
-      if (i < HOUSE) {
-        var area = D.areas[i];
-        head.innerHTML = esc(area.name) + '<span class="sc-of">: ' + (i + 1) + ' ' + esc(D.nav.of) + ' ' + AREAS + '</span>';
-        help.hidden = true; help.innerHTML = '';
-        h = areaQuestions(i).map(function (q) {
-          var n = D.questions.indexOf(q) + 1;
-          return block('sc-' + q.code, n + '. ' + esc(q.text), '', D.scale.map(function (s) { return opt(q.code, s.v, esc(s.label), answers[q.code] === s.v); }).join(''));
-        }).join('');
-        put(nextBtn, D.nav.next);
-      } else {
-        var H = D.household;
-        put(head, H.title);
-        help.hidden = false; help.innerHTML = txt(H.line);
-        h = H.questions.map(function (q, k) {
-          var hint = q.optional ? H.optional : q.multi ? (q.max ? H.pickUpTo : H.pickAll) : '';
-          return block('sc-' + q.code, (k + 1) + '. ' + esc(q.text), hint ? esc(hint) : '', q.options.map(function (o) {
-            return opt(q.field, o.code, esc(o.label), false, o.exclusive ? ' data-exclusive="1"' : '');
-          }).join(''));
-        }).join('');
-        put(nextBtn, H.button);
-      }
-      list.innerHTML = h;
+      if (timer) { clearTimeout(timer); timer = null; }
+      var st = steps[i], q = st.q, H = D.household;
+      bar.style.width = Math.round(100 * (i + 1) / TOTAL) + '%';
+      count.textContent = D.nav.question + ' ' + (i + 1) + ' ' + D.nav.of + ' ' + TOTAL;
+      $('.sc-area', sec.q).textContent = st.kind === 'q' ? areaOf(q.area).short : H.title;
+      put(head, q.text);
+      var help = $('.sc-help', sec.q), hint = '';
+      if (st.kind === 'h') hint = q.optional ? H.optional : q.multi ? (q.max ? H.pickUpTo : H.pickAll) : '';
+      var helpHtml = (st.kind === 'h' && st.first ? '<span class="sc-help-line">' + txt(H.line) + '</span>' : '') + (hint ? '<b>' + esc(hint) + '</b>' : '');
+      help.hidden = !helpHtml; help.innerHTML = helpHtml;
+      opts.className = 'sc-opts' + (st.kind === 'h' && q.multi ? ' is-multi' : '');
+      sec.q.classList.toggle('is-house', st.kind === 'h'); // short questions: no reserved height
+      opts.innerHTML = options(st).map(function (o) {
+        return '<button type="button" class="sc-opt" data-val="' + esc(o.val) + '"' + (o.exclusive ? ' data-exclusive="1"' : '') + ' aria-pressed="false"><span>' + esc(o.label) + '</span></button>';
+      }).join('');
+      var last = i === TOTAL - 1;
+      put(nextBtn, last ? H.button : D.nav.next);
       refresh();
       show('q');
       try { head.focus({ preventScroll: true }); } catch (e) {}
     }
-    $('.sc-qs', sec.q).addEventListener('click', function (e) {
+    opts.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.sc-opt') : null;
-      if (!b || b.disabled) return;
-      var qc = b.getAttribute('data-q'), v = b.getAttribute('data-val');
-      if (i < HOUSE) answers[qc] = Number(v);
+      if (!b || b.disabled || timer) return;
+      var st = steps[i], v = b.getAttribute('data-val');
+      if (st.kind === 'q') answers[st.q.code] = Number(v);
+      else if (!st.q.multi) house[st.q.field] = [v];
       else {
-        var hq = D.household.questions.filter(function (x) { return x.field === qc; })[0];
-        var sel = (house[qc] || []).slice();
-        if (!hq.multi) sel = (hq.optional && sel[0] === v) ? [] : [v];
-        else if (sel.indexOf(v) !== -1) sel.splice(sel.indexOf(v), 1);
+        var sel = (house[st.q.field] || []).slice();
+        if (sel.indexOf(v) !== -1) sel.splice(sel.indexOf(v), 1);
         else if (b.hasAttribute('data-exclusive')) sel = [v];
         else {
-          var excl = hq.options.filter(function (o) { return o.exclusive; }).map(function (o) { return o.code; });
+          var excl = st.q.options.filter(function (o) { return o.exclusive; }).map(function (o) { return o.code; });
           sel = sel.filter(function (x) { return excl.indexOf(x) === -1; });
-          if (!hq.max || sel.length < hq.max) sel.push(v);
+          if (!st.q.max || sel.length < st.q.max) sel.push(v);
         }
-        house[qc] = sel;
+        house[st.q.field] = sel;
+        refresh();
+        return;
       }
-      refresh();
+      // single answer: show it filled in, then move on
+      refresh(true);
+      timer = setTimeout(function () { timer = null; forward(); }, ADVANCE_MS);
     });
-    nextBtn.addEventListener('click', function () {
-      if (!complete()) return;
-      if (i < HOUSE) { i++; return renderStep(); }
+    function complete(st) { return (st.kind === 'h' && st.q.optional) || selected(st).length > 0; }
+    function forward() {
+      if (!complete(steps[i])) return;
+      if (i < TOTAL - 1) { i++; return renderStep(); }
       if (reg.email) return finish();
       renderGate();
-    });
-    $('.sc-back', sec.q).addEventListener('click', function (e) {
+    }
+    nextBtn.addEventListener('click', function () { if (!timer) forward(); });
+    $('.sc-back', prog).addEventListener('click', function (e) {
       e.preventDefault();
-      if (i <= 0) { i = -1; show('intro'); return; }
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (i <= 0) { i = -1; show('intro'); try { startBtn.focus({ preventScroll: true }); } catch (e2) {} return; }
       i--; renderStep();
     });
 
@@ -753,8 +754,9 @@
       put($('[data-sc="gate-button"]', sec.gate), D.gate.button);
       put($('[data-sc="gate-note"]', sec.gate), D.gate.note);
       show('gate');
+      try { $('[data-sc="gate-title"]', sec.gate).focus({ preventScroll: true }); } catch (e) {}
     }
-    $('.sc-back', sec.gate).addEventListener('click', function (e) { e.preventDefault(); i = HOUSE; renderStep(); });
+    $('.sc-back', sec.gate).addEventListener('click', function (e) { e.preventDefault(); i = TOTAL - 1; renderStep(); });
     var gateForm = $('#sc-gate-form', sec.gate);
     gateForm.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -791,8 +793,9 @@
         return k;
       } catch (e) { return null; }
     }
-    // The post to the register function: the spec's GHL field names (pns_rs_*). The server recomputes every number
-    // from pns_rs_answers and refuses a post whose numbers don't match.
+    // The post to the register function: the spec's GHL field names (pns_rs_*), all in HER order (D.questions, D.areas),
+    // whatever order the questions were asked in. The server recomputes every number from pns_rs_answers and refuses
+    // a post whose numbers don't match.
     function save(res) {
       var data = {
         event: 'score_completed', email: reg.email, first_name: reg.first_name || '',
@@ -818,34 +821,39 @@
     function renderResult(res) {
       var band = D.bands.filter(function (b) { return b.code === res.band; })[0];
       var R = D.result;
-      var lowest = D.areas.filter(function (a) { return a.code === res.lowest; })[0];
+      var lowest = areaOf(res.lowest);
       var h = '';
-      h += '<p class="sc-eyebrow">' + txt(R.eyebrow) + '</p>';
+      h += '<div class="sc-hero"><p class="sc-eyebrow">' + txt(R.eyebrow) + '</p>';
       h += '<h1 class="sc-pct" tabindex="-1">' + res.pct + '%</h1>';
       h += '<p class="sc-band"><span class="k">' + esc(band.name) + '</span></p>';
-      h += '<p class="sub">' + esc(band.message) + '</p>';
-      h += '<p class="sc-lowest">' + esc(R.lowest[0]) + '<b>' + esc(lowest.name) + '</b>' + esc(R.lowest[1]) + lowest.night + esc(R.lowest[2]) + '</p>';
-      h += '<div class="sc-sheet sc-report"><h2>' + txt(R.byArea) + '</h2><ul class="sc-bars">' + res.areas.map(function (a) {
-        return '<li><div class="sc-bar-head"><span>' + esc(D.areas[a.index].name) + '</span><b>' + a.pct + '%</b></div>'
-          + '<div class="sc-bar"><i' + (a.low ? ' class="is-low"' : '') + ' style="width:' + a.pct + '%"></i></div></li>';
-      }).join('') + '</ul></div>';
-      var intro = res.priorityCount
-        ? fill(R.introGaps, { count: res.priorityCount, items: res.priorityCount === 1 ? 'item' : 'items', areas: res.gapAreas, total: AREAS })
-        : R.introNone;
-      h += '<div class="sc-sheet sc-plan"><h2>' + txt(R.next) + '</h2><p class="sc-intro-line">' + esc(intro) + '</p><ol class="sc-focus">' + res.sorted.map(function (a, k) {
-        var items = a.gaps.length ? a.gaps.map(function (c) {
-          var q = D.questions.filter(function (x) { return x.code === c; })[0];
-          var v = Number(answers[c]);
-          return '<li><span class="sc-gq">' + esc(q.text) + '</span><span class="sc-tag ' + (v === 0 ? 'is-none' : 'is-started') + '">' + esc(D.gapStatus[v]) + '</span></li>';
-        }).join('') : '<li class="sc-clear">' + esc(R.clear) + '</li>';
-        return '<li class="sc-card' + (a.gaps.length ? '' : ' is-clear') + '"><div class="sc-card-head"><span class="sc-rank">' + (k < 9 ? '0' : '') + (k + 1) + '</span>'
-          + '<span class="sc-card-area">' + esc(D.areas[a.index].name) + '</span><span class="sc-card-pct">' + a.pct + '%</span></div><ul class="sc-gaps">' + items + '</ul></li>';
-      }).join('') + '</ol>';
-      if (res.priorityCount) h += '<p class="sc-promise">' + txt(R.plan) + '</p>';
-      h += '</div>';
-      h += '<div class="sc-cal"><h2>' + txt(R.seeYou) + '</h2><p>' + txt(R.calendarLine) + '</p>'
+      h += '<p class="sc-msg">' + esc(band.message) + '</p>';
+      h += '<p class="sc-lowest">' + esc(R.lowest[0]) + '<b>' + esc(lowest.name) + '</b>' + esc(R.lowest[1]) + lowest.night + esc(R.lowest[2]) + '</p></div>';
+      // the one big button, after her priority list ("In four nights..." leads into it)
+      var cal = '<div class="sc-cal"><h2>' + txt(R.seeYou) + '</h2><p>' + txt(R.calendarLine) + '</p>'
         + '<a class="btn btn-block" data-cal="google" href="#">' + txt(R.calendarButton) + '</a>'
         + '<p class="cal-alt"><a data-cal="ics" href="/prepared-not-scared-2027.ics">' + txt(R.calendarAlt) + '</a></p></div>';
+      // Her bars: her area order, her names.
+      h += '<section class="sc-block"><h2>' + txt(R.byArea) + '</h2><ul class="sc-bars">' + res.areas.map(function (a) {
+        return '<li' + (a.low ? ' class="is-low"' : '') + '><div class="sc-bar-head"><span>' + esc(D.areas[a.index].name) + '</span><b>' + a.pct + '%</b></div>'
+          + '<div class="sc-bar"><i style="width:' + a.pct + '%"></i></div></li>';
+      }).join('') + '</ul></section>';
+      // Her priority list: her sort (gaps first, lowest %, most gaps). Areas with gaps as cards; clear areas as short rows.
+      var intro = res.priorityCount
+        ? fill(R.introGaps, { count: res.priorityCount, items: res.priorityCount === 1 ? 'item' : 'items', areas: res.gapAreas, total: D.areas.length })
+        : R.introNone;
+      h += '<section class="sc-block"><h2>' + txt(R.next) + '</h2><p class="sc-intro-line">' + esc(intro) + '</p><ol class="sc-focus">' + res.sorted.map(function (a, k) {
+        var head = '<div class="sc-card-head"><span class="sc-rank">' + (k < 9 ? '0' : '') + (k + 1) + '</span>'
+          + '<span class="sc-card-area">' + esc(D.areas[a.index].name) + '</span><span class="sc-card-pct">' + a.pct + '%</span></div>';
+        if (!a.gaps.length) return '<li class="sc-card is-clear">' + head + '<p class="sc-clear">' + esc(R.clear) + '</p></li>';
+        return '<li class="sc-card">' + head + '<ul class="sc-gaps">' + a.gaps.map(function (c) {
+          var q = D.questions.filter(function (x) { return x.code === c; })[0];
+          var v = Number(answers[c]);
+          return '<li><span class="sc-tag ' + (v === 0 ? 'is-none' : 'is-started') + '">' + esc(D.gapStatus[v]) + '</span><span class="sc-gq">' + esc(q.text) + '</span></li>';
+        }).join('') + '</ul></li>';
+      }).join('') + '</ol>';
+      if (res.priorityCount) h += '<p class="sc-promise">' + txt(R.plan) + '</p>';
+      h += '</section>';
+      h += cal;
       h += '<p class="sc-retake"><a href="#" data-sc="retake">' + txt(R.retake) + '</a></p>';
       sec.result.innerHTML = h;
       fillCalendar(sec.result, false);
@@ -858,7 +866,7 @@
     }
 
     var kept = recall();
-    if (kept) { answers = kept.answers; house = kept.house || {}; i = HOUSE; renderResult(S.compute(answers, D)); }
+    if (kept) { answers = kept.answers; house = kept.house || {}; i = TOTAL - 1; renderResult(S.compute(answers, D)); }
     else show('intro');
   }
 })();

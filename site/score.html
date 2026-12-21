@@ -6,13 +6,13 @@
   <title>Dr. Stella's Readiness Score · Prepared, Not Scared 2027</title>
   <meta name="robots" content="noindex" />
   <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/funnel/landing.css?v=395480f" />
-  <link rel="stylesheet" href="/funnel/after.css?v=395480f" />
-  <script src="/funnel/config.js?v=395480f"></script>
-  <script src="/funnel/head.js?v=395480f"></script>
+  <link rel="stylesheet" href="/funnel/landing.css?v=rs3" />
+  <link rel="stylesheet" href="/funnel/after.css?v=rs3" />
+  <script src="/funnel/config.js?v=rs3"></script>
+  <script src="/funnel/head.js?v=rs3"></script>
 </head>
-<!-- Readiness Score v2 (rs_v2_stella30): Dr. Stella's own assessment, 30 questions in 10 areas, one area per screen, then
-     "About your household" (8, not scored). Every word is in /funnel/score-content.js (ours show in yellow with ?marks=1);
+<!-- Readiness Score v2 (rs_v2_stella30): Dr. Stella's own assessment, 30 questions in 10 areas, ONE question per screen
+     (38 screens with the 8 "About your household" ones, not scored); areas asked in score-content.js `displayOrder`. Every word is in /funnel/score-content.js (ours show in yellow with ?marks=1);
      the math (hers) is in /funnel/score-core.js. Spec: ook_agents pns/work/funnel/readiness/SPEC_v2.md.
      Who she is: #r= (our pages + the confirmation email) or #e=<email>&n=<first name> (GHL campaign emails), else stored
      on the device; if none, a name + email gate before the result. No words from the restricted list on this page (Meta pixel page):
@@ -29,7 +29,11 @@
 
   <main class="score">
     <div class="wrap sc-wrap" id="score-app">
-      <div class="sc-progress" aria-hidden="true" hidden><span></span></div>
+      <!-- During the questions: sticky at the top on phones. Back + "Question 7 of 38" + a thin bar. -->
+      <div class="sc-progress" hidden>
+        <div class="sc-prog-row"><a href="#" class="sc-back">Back</a><span class="sc-count"></span></div>
+        <div class="sc-track" aria-hidden="true"><span></span></div>
+      </div>
 
       <section id="sc-intro">
         <h1 data-sc="title">Dr. Stella's Readiness Score</h1>
@@ -45,16 +49,16 @@
       </section>
 
       <section id="sc-q" hidden>
-        <p class="sc-backrow"><a href="#" class="sc-back">Back</a></p>
-        <h1 class="sc-qtext" tabindex="-1"></h1>
+        <p class="sc-area"></p>
+        <h1 class="sc-qtext" id="sc-qtext" tabindex="-1"></h1>
         <p class="sc-help" hidden></p>
-        <div class="sc-qs"></div>
-        <button type="button" class="btn btn-block sc-next" disabled>Next</button>
+        <div class="sc-opts" role="group" aria-labelledby="sc-qtext"></div>
+        <button type="button" class="btn btn-block sc-next" hidden>Next</button>
       </section>
 
       <section id="sc-gate" hidden>
         <p class="sc-backrow"><a href="#" class="sc-back">Back</a></p>
-        <h1 data-sc="gate-title"></h1>
+        <h1 data-sc="gate-title" tabindex="-1"></h1>
         <p class="sub" data-sc="gate-line"></p>
         <form id="sc-gate-form" novalidate>
           <div class="field">
@@ -99,9 +103,9 @@
     </div>
   </footer>
 
-  <script src="/funnel/calendar.js?v=395480f"></script>
-  <script src="/funnel/score-content.js?v=395480f"></script>
-  <script src="/funnel/score-core.js?v=395480f"></script>
-  <script src="/funnel/funnel.js?v=395480f"></script>
+  <script src="/funnel/calendar.js?v=rs3"></script>
+  <script src="/funnel/score-content.js?v=rs3"></script>
+  <script src="/funnel/score-core.js?v=rs3"></script>
+  <script src="/funnel/funnel.js?v=rs3"></script>
 </body>
 </html>
