@@ -53,6 +53,10 @@ window.PNS_CONFIG = {
   tyVslFallbackWistiaId: 'ow9hu5a007',
   // Readiness Score result clips, by band: V-13 just starting (getting_started), V-14 partway there (building + growing),
   // V-15 well on your way (well_prepared). Blank = no clip for that band.
+  // Poster frames for the players above (Viktor's stills; Wistia's own thumbnails are the blue-default ones). Path on this site.
+  wistiaStills: { '9xduumj0mn': '/assets/lp/stills/PNS-V-01_still.jpg', 'xx1ok7uney': '/assets/lp/stills/PNS-V-02_still.jpg',
+    'ci64qeg643': '/assets/lp/stills/PNS-V-09_still.jpg', 'ow9hu5a007': '/assets/lp/stills/PNS-V-11_still.jpg',
+    'h461b53m7w': '/assets/lp/stills/PNS-V-13_still.jpg', 'ao2zs7ruwt': '/assets/lp/stills/PNS-V-14_still.jpg', 'qc1j2yv3ls': '/assets/lp/stills/PNS-V-15_still.jpg' },
   scoreResultWistiaIds: { getting_started: 'h461b53m7w', building: 'ao2zs7ruwt', growing: 'ao2zs7ruwt', well_prepared: 'qc1j2yv3ls' },
 
   // Readiness Score (built in-house, v2: Dr. Stella's own 30-question assessment; /score, words in /funnel/score-content.js).

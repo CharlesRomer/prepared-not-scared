@@ -98,7 +98,9 @@
   var PLAYER_COLOR = 'D6281B';
   function wistia(box, id) {
     if (!box || !id) return;
-    box.innerHTML = '<iframe src="https://fast.wistia.net/embed/iframe/' + encodeURIComponent(id) + '?playerColor=' + PLAYER_COLOR + '" title="Video" allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>';
+    var still = (C.wistiaStills || {})[id];
+    var q = '?playerColor=' + PLAYER_COLOR + (still ? '&stillUrl=' + encodeURIComponent(location.origin + still) : '');
+    box.innerHTML = '<iframe src="https://fast.wistia.net/embed/iframe/' + encodeURIComponent(id) + q + '" title="Video" allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>';
   }
   function fillCalendar(root, vip) {
     if (!cal) return;
