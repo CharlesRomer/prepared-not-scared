@@ -603,56 +603,131 @@
   // =====================================================================
   function initLive() {
     fillCalendar(document, false);
-    var shownVideo = '', shownBuy = '';
-    function setVideo(id) {
-      if (!id || id === shownVideo) return;
-      shownVideo = id;
-      $$('[data-live="holding"]').forEach(function (el) { el.hidden = true; });
-      $$('[data-live="on"]').forEach(function (el) { el.hidden = false; });
-      // "Night 2 · Your family's 72-hour plan": tonight's night by the Central date (else the next one, else the last).
-      var lbl = $('[data-fill="night-label"]'), ses = C.sessions || [], k = -1, now = Date.now();
-      var day = function (t) { return new Date(new Date(t).getTime() - 6 * 3600e3).toISOString().slice(0, 10); };
+    var S = null;                                  // the switchboard state (/api/live); null until the first answer
+    var ses = (C.sessions || []).map(function (t) { return new Date(t).getTime(); });
+    var BEFORE = 15 * 60e3, AFTER = 4 * 3600e3;     // auto mode: the video shows from 15 min before 6 PM to 4 h after
+    var reg = readReg() || {};
+    var shown = { video: '', chat: '', buy: '', work: '' };
+    var day = function (t) { return new Date(t - 6 * 3600e3).toISOString().slice(0, 10); };
+    function nightIndex(now) {                     // tonight by the Central date, else the next night, else the last
+      var k = -1;
       ses.forEach(function (t, j) { if (day(t) === day(now)) k = j; });
-      if (k < 0) { ses.forEach(function (t, j) { if (k < 0 && new Date(t).getTime() > now) k = j; }); }
-      if (k < 0) k = ses.length - 1;
-      if (lbl && k >= 0) lbl.textContent = 'Night ' + (k + 1) + ' \u00b7 ' + ((C.nightTitles || [])[k] || '');
-      var yt = $('.yt-alt a'); if (yt) yt.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
-      var box = $('#live-video');
-      box.hidden = false;
-      $('.vsl', box).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&playsinline=1&autoplay=1" title="Prepared, Not Scared 2027, live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+      if (k < 0) ses.forEach(function (t, j) { if (k < 0 && t > now) k = j; });
+      return k < 0 ? ses.length - 1 : k;
     }
-    // The button under the video. url '' = hidden. Appears with a short slide-up, no refresh needed.
-    function setBuy(url, label, note) {
-      var buy = $('#live-buy'), a = $('a', buy), n = $('.live-line', buy);
-      var sig = url ? url + '|' + label + '|' + note : '';
-      if (sig === shownBuy) return;
-      shownBuy = sig;
-      if (!url) { buy.hidden = true; buy.classList.remove('drop'); return; }
-      a.href = checkoutUrl(url, (readReg() || {}).email);
-      a.textContent = label || C.liveBuyLabel || 'Get started';
-      if (n) { n.textContent = note || ''; n.hidden = !note; }
-      buy.hidden = false;
-      void buy.offsetWidth; buy.classList.add('drop');
-      window.pnsTrack && pnsTrack('live_buy_shown', { label: a.textContent });
+    function inWindow(now) { return ses.some(function (t) { return now >= t - BEFORE && now <= t + AFTER; }); }
+    function videoId() { return (S && S.video) || C.liveYoutubeId || ''; }
+    function videoOn(now) {
+      var id = videoId(), mode = (S && S.mode) || 'auto';
+      if (!id || mode === 'off') return false;
+      return mode === 'on' || inWindow(now) || (!S && !!C.liveYoutubeId);
+    }
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function countdown(ms) {
+      var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+      if (d > 0) return d + (d === 1 ? ' day, ' : ' days, ') + h + (h === 1 ? ' hour' : ' hours');
+      if (h > 0) return h + ':' + two(m) + ':' + two(s % 60);
+      return m + ':' + two(s % 60);
+    }
+    function setBtn(box, b, sigKey, extra) {
+      var a = $('a', box), sig = b ? b.url + '|' + b.label + '|' + (extra || '') : '';
+      if (sig === shown[sigKey]) return false;
+      shown[sigKey] = sig;
+      if (!b) { box.hidden = true; box.classList.remove('drop'); return false; }
+      a.href = sigKey === 'buy' ? checkoutUrl(b.url, reg.email) : b.url;
+      a.textContent = b.label || a.getAttribute('data-default') || a.textContent;
+      box.hidden = false; void box.offsetWidth; box.classList.add('drop');
+      return true;
+    }
+    function render() {
+      var now = Date.now(), on = videoOn(now), id = on ? videoId() : '';
+      // the video (and the holding page when it's off)
+      if (id !== shown.video) {
+        shown.video = id;
+        $$('[data-live="holding"]').forEach(function (el) { el.hidden = !!id; });
+        $$('[data-live="on"]').forEach(function (el) { el.hidden = !id; });
+        var box = $('#live-video');
+        box.hidden = !id;
+        $('.vsl', box).innerHTML = id ? '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&playsinline=1&autoplay=1" title="Prepared, Not Scared 2027, live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' : '';
+        if (id) {
+          var k = nightIndex(now), lbl = $('[data-fill="night-label"]');
+          if (lbl && k >= 0) lbl.textContent = 'Night ' + (k + 1) + ' \u00b7 ' + ((C.nightTitles || [])[k] || '');
+          $('.yt-alt a').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+          window.pnsTrack && pnsTrack('live_video_on', { night: k + 1 });
+        } else {
+          $$('[data-live="holding"]').forEach(function (el) { el.hidden = false; });
+        }
+        $('#live-ask').hidden = !id;
+      }
+      if (!id) {                                   // countdown to the next night, or the replays once all four are over
+        var next = ses.filter(function (t) { return t > now; })[0], cd = $('.live-countdown');
+        cd.hidden = !next;
+        if (next) $('[data-fill="countdown"]').textContent = countdown(next - now);
+        if (!next && ses.length && now > ses[ses.length - 1] + AFTER) {
+          var hl = $('[data-fill="holding-line"]');
+          if (hl && !hl.getAttribute('data-done')) { hl.setAttribute('data-done', '1'); hl.innerHTML = 'The four live nights are over. <a href="/replay">Watch the replays here.</a>'; }
+          $$('.live-cal').forEach(function (el) { el.hidden = true; });
+        }
+      }
+      // YouTube live chat beside the video: wide screens only (YouTube doesn't allow it on phones)
+      var chatId = id && S && S.chat && window.matchMedia('(min-width: 1100px)').matches ? id : '';
+      if (chatId !== shown.chat) {
+        shown.chat = chatId;
+        var ch = $('#live-chat');
+        ch.hidden = !chatId;
+        ch.innerHTML = chatId ? '<iframe src="https://www.youtube.com/live_chat?v=' + encodeURIComponent(chatId) + '&embed_domain=' + encodeURIComponent(location.hostname) + '" title="Live chat"></iframe>' : '';
+        $('.live-stage').classList.toggle('has-chat', !!chatId);
+      }
+      // the notice
+      var al = $('#live-alert'), msg = (S && S.alert) || '';
+      if (al.textContent !== msg) al.textContent = msg;
+      al.hidden = !msg;
+      // the offer button (optionally from a set time) and the workbook button
+      var b = S && S.buy, buyOn = b && b.on && b.url && (!b.at || now >= Date.parse(b.at)) ? b : null;
+      if (!buyOn && !S && C.liveBuyUrl) buyOn = { url: C.liveBuyUrl, label: C.liveBuyLabel };
+      var buyBox = $('#live-buy'), line = $('.live-line', buyBox), note = buyOn && S ? S.note || '' : '';
+      if (setBtn(buyBox, buyOn, 'buy', note)) window.pnsTrack && pnsTrack('live_buy_shown', { label: $('a', buyBox).textContent });
+      line.textContent = note; line.hidden = !note;
+      var w = S && S.work && S.work.on && S.work.url ? S.work : null;
+      setBtn($('#live-work'), w, 'work');
     }
     $('#live-buy a').addEventListener('click', function () { window.pnsTrack && pnsTrack('live_buy_click', { label: this.textContent }); });
-    // Fixed settings in config.js still work (fallback if the switchboard is ever down).
-    setVideo(C.liveYoutubeId);
-    if (C.liveBuyUrl) setBuy(C.liveBuyUrl, C.liveBuyLabel, '');
-    // The switchboard (/api/live): checked on load, every ~15 s while the tab is open, and when the tab comes back.
+    $('#live-work a').addEventListener('click', function () { window.pnsTrack && pnsTrack('live_workbook_click', {}); });
+    // Questions for Dr. Stella
+    var ask = $('#live-ask');
+    if (reg.first_name) ask.name.value = reg.first_name;
+    ask.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = ask.text.value.trim(), m = $('.ask-msg', ask);
+      if (t.length < 3) { m.textContent = 'Please type your question first.'; ask.text.focus(); return; }
+      var btn = $('button', ask); btn.disabled = true; m.textContent = 'Sending...';
+      fetch('/api/live/question', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: t, name: ask.name.value.trim(), email: reg.email || '', night: String(nightIndex(Date.now()) + 1) }) })
+        .then(function (r) { if (!r.ok) throw 0; ask.text.value = ''; m.textContent = 'Sent. Thank you! Dr. Stella answers as many as she can.'; window.pnsTrack && pnsTrack('live_question', {}); })
+        .catch(function () { m.textContent = "That didn't send. Please try again."; })
+        .then(function () { btn.disabled = false; });
+    });
+    // "I'm watching": a sample of viewers (S.sample) say so once a minute while the video is on and the tab is open.
+    var vid = ''; try { vid = sessionStorage.getItem('pns_vid') || ''; } catch (e) {}
+    if (!vid) { vid = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8); try { sessionStorage.setItem('pns_vid', vid); } catch (e) {} }
+    var sampled = null;
+    setInterval(function () {
+      if (!S || !shown.video || document.hidden) return;
+      if (sampled === null) sampled = Math.random() < (S.sample || 0.2);
+      if (sampled) fetch('/api/live/beat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: vid }) }).catch(function () {});
+    }, 60000);
+    // The switchboard: checked on load, every ~15 s while the tab is open, and when the tab comes back.
     var POLL = 15000, t = null;
     function check() {
       clearTimeout(t);
       if (document.hidden) return;
       fetch('/api/live', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-        if (!s) return;
-        setVideo(s.video || C.liveYoutubeId);
-        var b = s.buy || {};
-        if (b.on && b.url) setBuy(b.url, b.label, s.note);
-        else setBuy(C.liveBuyUrl || '', C.liveBuyLabel, '');
+        if (s) { S = s; render(); }
       }).catch(function () {}).then(function () { t = setTimeout(check, POLL + Math.random() * 4000); });
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    render();
+    setInterval(render, 1000);                     // the countdown, the 5:45 PM start and a timed button need no refresh
     check();
   }
   // PostHog: one person = a SHA-256 of their email (never the email itself).

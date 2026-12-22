@@ -35,9 +35,22 @@
           <p class="live-pill"><span class="dot" aria-hidden="true"></span>Live now</p>
           <h1 class="live-title"><span data-fill="night-label">Prepared, Not Scared 2027</span></h1>
         </div>
-        <p class="sub" data-live="holding">Prepared, Not Scared 2027 starts Tuesday, January 19 at 6&nbsp;PM Central. Come back to this page that night. Dr. Stella will be live right here.</p>
-        <div id="live-video" class="live-video" hidden><div class="vsl"></div><p class="yt-alt"><a href="#" target="_blank" rel="noopener">Video not loading? Watch on YouTube</a></p></div>
+        <p class="sub" data-live="holding" data-fill="holding-line">Prepared, Not Scared 2027 starts Tuesday, January 19 at 6&nbsp;PM Central. Come back to this page that night. Dr. Stella will be live right here.</p>
+        <p class="live-countdown" data-live="holding" hidden>Starts in <b data-fill="countdown"></b></p>
+        <p id="live-alert" class="live-alert" role="status" hidden></p>
+        <div class="live-stage">
+          <div id="live-video" class="live-video" hidden><div class="vsl"></div><p class="yt-alt"><a href="#" target="_blank" rel="noopener">Video not loading? Watch on YouTube</a></p></div>
+          <div id="live-chat" class="live-chat" hidden></div>
+        </div>
         <div id="live-buy" class="live-buy" hidden><p class="live-line" hidden></p><a class="btn" href="#">Get started</a></div>
+        <p id="live-work" class="live-work" hidden><a class="btn btn-2" href="#" target="_blank" rel="noopener">Tonight's workbook</a></p>
+        <form id="live-ask" class="live-ask" hidden novalidate>
+          <label for="ask-text">Ask Dr.&nbsp;Stella a question</label>
+          <textarea id="ask-text" name="text" rows="2" maxlength="600" placeholder="Type your question about getting your home ready"></textarea>
+          <input type="text" name="name" placeholder="Your first name (optional)" maxlength="60" autocomplete="given-name" />
+          <button class="btn btn-2" type="submit">Send my question</button>
+          <p class="ask-msg" role="status"></p>
+        </form>
         <div class="live-cal" data-live="holding">
           <a class="btn" data-cal="google" href="#">Add to Google Calendar</a>
           <p class="cal-alt"><a data-cal="ics" href="/prepared-not-scared-2027.ics">Apple or Outlook calendar</a></p>
