@@ -139,22 +139,19 @@
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
-    // Mobile sticky button: only once the form has scrolled off the top of the screen, and never while a section's own
-    // button is on screen, so two red buttons never stack (Brand, Dec 18). A rAF-throttled scroll check rather than an
-    // IntersectionObserver: on a phone the form starts below the fold, so a fast fling can carry it from "below" to
-    // "above" without it ever intersecting, and an observer would never fire.
-    var mCta = $('#m-cta');
-    if (mCta && card) {
-      var btns = $$('main [data-to-form]'), queued = false;
+    // Mobile sticky button (Charles, Dec 22): pinned to the bottom of the screen once the hero has scrolled off the top,
+    // for the rest of the page. Hidden only while the sign-up form itself is on screen (nothing to cover it). A rAF-throttled
+    // scroll check rather than an IntersectionObserver: a fast fling can carry the hero from "below" to "above" without
+    // it ever intersecting, and an observer would never fire.
+    var mCta = $('#m-cta'), hero = $('.hero');
+    if (mCta && card && hero) {
+      var queued = false;
       var check = function () {
         queued = false;
         var vh = window.innerHeight || document.documentElement.clientHeight;
-        var formGone = card.getBoundingClientRect().bottom < 0;
-        // A section button within 200px of the screen counts as on screen (Dec 19 sweep): the bar no longer flashes on for
-        // the 40-80px gaps between one section's button and the next.
-        var NEAR = 200;
-        var btnOnScreen = btns.some(function (b) { var r = b.getBoundingClientRect(); return r.bottom > -NEAR && r.top < vh + NEAR; });
-        mCta.classList.toggle('show', formGone && !btnOnScreen);
+        var heroGone = hero.getBoundingClientRect().bottom < 0;
+        var fr = card.getBoundingClientRect(), formOnScreen = fr.bottom > 0 && fr.top < vh;
+        mCta.classList.toggle('show', heroGone && !formOnScreen);
       };
       var queue = function () { if (!queued) { queued = true; (window.requestAnimationFrame || setTimeout)(check); } };
       window.addEventListener('scroll', queue, { passive: true });
