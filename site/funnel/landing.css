@@ -75,8 +75,11 @@ html.mk-anim .mk-ring.on::after { --mk-a: 360deg; }
 .eyebrow .date { display: table; font-size: 18px; font-weight: 900; letter-spacing: -.02em; margin: 14px 0 6px 22px; }
 .hero h1 { font-size: 41px; margin-top: 20px; text-wrap: balance; }
 .hero .sub { font-size: 19px; line-height: 1.38; margin-top: 16px; font-weight: 500; }
-.four { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
-.four li { font-weight: 800; font-size: 15px; border: 2px solid var(--ink); padding: 4px 8px 5px; letter-spacing: -.01em; white-space: nowrap; }
+/* The four topics: a quiet dot list at every width (Charles, Dec 22: the boxed chips were too loud on desktop) */
+.four { display: block; margin-top: 12px; padding: 0; list-style: none; font-size: 15px; font-weight: 700; color: #d9d2c5; }
+.four li { display: inline; margin: 0; white-space: nowrap; }
+.four li + li::before { content: "\00a0\00b7\00a0 "; color: #8a8378; }
+@media (min-width: 900px) { .four { font-size: 17px; margin-top: 16px; } }
 .video { position: relative; margin-top: 22px; aspect-ratio: 16 / 9; background: #111; overflow: hidden; }
 .video img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .video picture { display: block; width: 100%; height: 100%; }   /* Funnel, Dec 19 sweep: poster as AVIF/WebP in three sizes, cropped 16:9 to what shows (was a 170 KB JPEG) */
@@ -202,7 +205,6 @@ html.mk-anim .mk-ring.on::after { --mk-a: 360deg; }
   .hero h1 { font-size: 64px; margin-top: 26px; max-width: 1000px; } .hero .sub { font-size: 22px; max-width: 600px; }
   .hero .head { grid-column: 1 / -1; margin-bottom: 34px; }
   .eyebrow { display: inline-block; font-size: 17px; } .eyebrow .long { display: inline; } .eyebrow .date { display: inline-block; font-size: 17px; margin: 0 40px 0 46px; }
-  .four li { font-size: 17px; padding: 5px 12px 6px; }
   .hero .l { grid-column: 1; } .video { margin-top: 0; }
   .form { margin-top: 0; grid-column: 2; padding: 26px 24px 24px; }
   .facts { grid-template-columns: repeat(4, auto); margin: 26px -8px 0; padding: 22px 22px 20px; gap: 0 16px; } .facts b { font-size: 21px; white-space: nowrap; }
@@ -305,10 +307,9 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
 
 .hero { position: relative; background: #0b0a09; padding-top: 0; }
 .hero .wrap { z-index: 2; }                       /* the page sits over the picture (phone-country list included) */
-.hero .eyebrow { color: #fff; border-top-color: #fff; }
+.hero .eyebrow { color: #fff; border-top: 0; padding-top: 0; } /* no rule above the date (Charles, Dec 22) */
 .hero h1 { color: #fff; }
 .hero .sub { color: #fff; }
-.hero .four li { color: #fff; border-color: #fff; background: rgba(10, 9, 8, .4); }
 .hero .video, .hero .form { box-shadow: 0 26px 50px -12px rgba(0, 0, 0, .75); }
 
 /* ---- phone + tablet (under 900): header on ink, then the wall as a band, then the words on ink ---- */
@@ -483,9 +484,6 @@ main p, main li:not(.shot), .faq summary { text-wrap: pretty; }
   .final .her { width: calc(100% - 480px); }
 }
 @media (max-width: 599px) {
-  .four { row-gap: 0; }
-  .four li:nth-child(n+4) { order: 2; margin-top: 7px; }
-  .four::after { content: ""; flex-basis: 100%; order: 1; height: 0; }
 }
 @media (max-width: 599px) {
   .hero h1 { font-size: clamp(32px, 9.2vw, 38px); }
@@ -691,14 +689,10 @@ html.news-anim .news-win.run:focus-visible .news-track { animation-play-state: p
    ===================================================================================================================== */
 @media (max-width: 599px) {
   .hero .wall { display: none; }
-  .hero .eyebrow { border-top: 0; padding-top: 0; }
   .hero .eyebrow .date { margin: 0; font-size: 16px; color: #ff7a6e; }
   .hero .eyebrow .date::before, .hero .eyebrow .date::after { display: none; }
   .hero h1, .hero .eyebrow { text-shadow: none; }
   .hero h1 { margin-top: 8px; }
-  .hero .four { display: block; margin-top: 12px; }
-  .hero .four li { display: inline; border: 0; padding: 0; background: none; margin: 0; font-size: 15px; font-weight: 700; color: #d9d2c5; white-space: nowrap; }
-  .hero .four li + li::before { content: "\00a0·\00a0 "; color: #8a8378; }
   .hero .facts { display: none; }
   .hero .form { margin-top: 22px; }
 }
