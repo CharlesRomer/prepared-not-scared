@@ -33,8 +33,8 @@ window.PNS_CONFIG = {
 
   // Funnel order (Charles, Dec 12): sign-up -> VIP offer -> thank-you.
   // vipLive:false = sign-ups go straight to the thank-you page (VIP checkout not ready yet).
-  vipLive: false,
-  vipCheckoutUrl: '',    // Whop $47 checkout. Its after-checkout redirect must be https://preparednotscared.org/confirmed?vip=1
+  vipLive: true,
+  vipCheckoutUrl: 'https://whop.com/checkout/ch_RVAqKs2BSL6pSOk/',    // Whop $47 checkout. Its after-checkout redirect must be https://preparednotscared.org/confirmed?vip=1
   vipPrice: 47,
   emailParam: 'email',   // query param the checkout uses to prefill the email ('' = don't prefill)
   purchaseIdParams: ['receipt_id', 'payment_id', 'membership_id', 'checkout_id'], // first one present = Purchase event ID
