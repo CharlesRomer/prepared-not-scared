@@ -608,13 +608,22 @@
       if (!id || id === shownVideo) return;
       shownVideo = id;
       $$('[data-live="holding"]').forEach(function (el) { el.hidden = true; });
+      $$('[data-live="on"]').forEach(function (el) { el.hidden = false; });
+      // "Night 2 · Your family's 72-hour plan": tonight's night by the Central date (else the next one, else the last).
+      var lbl = $('[data-fill="night-label"]'), ses = C.sessions || [], k = -1, now = Date.now();
+      var day = function (t) { return new Date(new Date(t).getTime() - 6 * 3600e3).toISOString().slice(0, 10); };
+      ses.forEach(function (t, j) { if (day(t) === day(now)) k = j; });
+      if (k < 0) { ses.forEach(function (t, j) { if (k < 0 && new Date(t).getTime() > now) k = j; }); }
+      if (k < 0) k = ses.length - 1;
+      if (lbl && k >= 0) lbl.textContent = 'Night ' + (k + 1) + ' \u00b7 ' + ((C.nightTitles || [])[k] || '');
+      var yt = $('.yt-alt a'); if (yt) yt.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
       var box = $('#live-video');
       box.hidden = false;
       $('.vsl', box).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&playsinline=1&autoplay=1" title="Prepared, Not Scared 2027, live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
     }
     // The button under the video. url '' = hidden. Appears with a short slide-up, no refresh needed.
     function setBuy(url, label, note) {
-      var buy = $('#live-buy'), a = $('a', buy), n = $('.live-note', buy);
+      var buy = $('#live-buy'), a = $('a', buy), n = $('.live-line', buy);
       var sig = url ? url + '|' + label + '|' + note : '';
       if (sig === shownBuy) return;
       shownBuy = sig;

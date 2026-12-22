@@ -450,9 +450,18 @@
 /* /live: the button Charles drops from /live-control (no refresh). Slides up once, then a soft glow. */
 .after .live-buy { max-width: 560px; }
 .after .live-buy .btn { display: block; width: 100%; font-size: 22px; padding: 18px 20px; text-align: center; }
-.after .live-note { margin: 0 0 10px; color: #fff; font-size: 18px; font-weight: 700; }
+.after .live-line { margin: 0 0 10px; color: #fff; font-size: 18px; font-weight: 700; }
 .after .live-buy.drop { animation: liveDrop .5s cubic-bezier(.2, .9, .3, 1.2) both; }
 .after .live-buy.drop .btn { animation: liveGlow 2.4s ease-in-out .6s infinite; }
 @keyframes liveDrop { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes liveGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0); } 50% { box-shadow: 0 0 0 8px rgba(255, 196, 0, .35); } }
 @media (prefers-reduced-motion: reduce) { .after .live-buy.drop, .after .live-buy.drop .btn { animation: none; } }
+
+/* /live while live: red "Live now" pill + tonight's night, backup YouTube link under the video */
+.after .live-pill { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 5px 12px; background: #d62b1f; color: #fff; font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; border-radius: 3px; }
+.after .live-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: livePulse 1.4s ease-in-out infinite; }
+@keyframes livePulse { 50% { opacity: .25; } }
+.after .live-top h1.live-title { font-size: 30px; margin: 0; }
+@media (min-width: 900px) { .after .live-top h1.live-title { font-size: 40px; max-width: none; } }
+.after .yt-alt { margin: 10px 0 0; font-size: 14px; } .after .yt-alt a { color: #cfc4b4; }
+@media (prefers-reduced-motion: reduce) { .after .live-pill .dot { animation: none; } }

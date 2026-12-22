@@ -6,7 +6,8 @@
 //         cost the function about one call per 5 s per CDN location, not one per viewer.
 // POST -> change it. Needs the header x-live-key = the LIVE_CONTROL_KEY env var (set in Netlify, never in git).
 //         No env var = switched off (503). Used by /live-control.
-// Stored in Netlify Blobs (store "live", key "state"). Nothing about any person is stored.
+// Stored in Netlify Blobs, key "state": store "live" for production, "live-preview" for every preview, so testing
+// on a preview never changes what real viewers see. Nothing about any person is stored.
 import { getStore } from '@netlify/blobs';
 import { timingSafeEqual, createHash } from 'node:crypto';
 
@@ -41,11 +42,12 @@ const json = (body, status, extra) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...(extra || {}) },
 });
 
-export default async (req) => {
-  const store = getStore({ name: 'live', consistency: 'strong' });
+export default async (req, context) => {
+  const prod = context && context.deploy && context.deploy.context === 'production';
+  const store = getStore({ name: prod ? 'live' : 'live-preview', consistency: 'strong' });
   if (req.method === 'GET') {
     const s = (await store.get('state', { type: 'json' })) || EMPTY;
-    return json(s, 200, {
+    return json({ ...s, room: prod ? 'real' : 'preview' }, 200, {
       'Cache-Control': 'public, max-age=0, must-revalidate',
       'Netlify-CDN-Cache-Control': 'public, s-maxage=5, stale-while-revalidate=10',
     });
@@ -59,7 +61,7 @@ export default async (req) => {
   const next = clean(body, prev);
   if (!next) return json({ ok: false, error: 'bad' }, 400);
   await store.setJSON('state', next);
-  return json({ ok: true, state: next }, 200, { 'Cache-Control': 'no-store' });
+  return json({ ok: true, state: { ...next, room: prod ? 'real' : 'preview' } }, 200, { 'Cache-Control': 'no-store' });
 };
 
 export const config = { path: '/api/live' };

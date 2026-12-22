@@ -20,13 +20,15 @@
     .now b.on { color: #6fdc8c; } .now b.off { color: #ff7a6e; }
     #msg { min-height: 1.4em; font-weight: 700; margin-top: 10px; } #msg.err { color: #ff7a6e; } #msg.ok { color: #6fdc8c; }
     a { color: #ffc400; }
+    .room { font-weight: 800; padding: 10px 12px; border-radius: 6px; margin: 16px 0 0; } .room.test { background: #1d3a5c; } .room.real { background: #8a1c12; }
   </style>
 </head>
 <body>
 <main>
   <h1>Live control</h1>
-  <p class="small">What everyone on <a href="/live" target="_blank" rel="noopener">/live</a> sees. Changes show on their screens in about 20 seconds, with no refresh.</p>
+  <p class="small">What everyone on <a id="livelink" href="/live" target="_blank" rel="noopener">/live</a> (open it on your phone to watch it change) sees. Changes show on their screens in about 20 seconds, with no refresh.</p>
 
+  <p id="room" class="room"></p>
   <div class="now" id="now">Loading what viewers see now…</div>
 
   <div id="login">
@@ -61,6 +63,8 @@
   function esc(x) { return String(x || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function paint(s) {
     var b = s.buy || {};
+    $('room').className = 'room ' + (s.room === 'real' ? 'real' : 'test');
+    $('room').textContent = s.room === 'real' ? 'REAL live page: real viewers see what you do here.' : 'TEST room (preview): only the preview page changes. Real viewers never see this.';
     $('now').innerHTML = 'Button: ' + (b.on ? '<b class="on">SHOWING</b> “' + esc(b.label || 'Get started') + '” → ' + esc(b.url) : '<b class="off">hidden</b>') +
       (s.note && b.on ? '<br>Line: ' + esc(s.note) : '') + '<br>Video: ' + (s.video ? esc(s.video) : 'the one in config.js (or the holding page)') +
       (s.at ? '<br><span class="small">Last change ' + new Date(s.at).toLocaleTimeString() + '</span>' : '');

@@ -13,7 +13,7 @@
 </head>
 <!-- /live: the link in every calendar entry and email. Holding copy = Copy & Scripts thank-you copy v1.0 §7.
      When PNS_CONFIG.liveYoutubeId is set, the YouTube embed replaces the holding message;
-     PNS_CONFIG.liveBuyUrl adds one button under the video.
+     PNS_CONFIG.liveBuyUrl adds one button under the video. /live-control (the switchboard, /api/live) changes the video and the button with no refresh.
      Look: Brand & Style, landing v2 look (ook_agents pns/work/brand/pages_after/). Same words, same hooks. Three blocks now
      carry data-live="holding" (the wall, the line under the headline, the calendar button) plus the paper section. -->
 <body data-page="live" class="after">
@@ -30,10 +30,14 @@
     <section class="a-top live-top">
       <div class="live-wall" data-live="holding" aria-hidden="true"></div>
       <div class="wrap">
-        <h1>This is where you <span class="mk mk-swipe" data-mk>watch.</span></h1>
+        <h1 data-live="holding">This is where you <span class="mk mk-swipe" data-mk>watch.</span></h1>
+        <div class="live-on" data-live="on" hidden>
+          <p class="live-pill"><span class="dot" aria-hidden="true"></span>Live now</p>
+          <h1 class="live-title"><span data-fill="night-label">Prepared, Not Scared 2027</span></h1>
+        </div>
         <p class="sub" data-live="holding">Prepared, Not Scared 2027 starts Tuesday, January 19 at 6&nbsp;PM Central. Come back to this page that night. Dr. Stella will be live right here.</p>
-        <div id="live-video" class="live-video" hidden><div class="vsl"></div></div>
-        <div id="live-buy" class="live-buy" hidden><p class="live-note" hidden></p><a class="btn" href="#">Get started</a></div>
+        <div id="live-video" class="live-video" hidden><div class="vsl"></div><p class="yt-alt"><a href="#" target="_blank" rel="noopener">Video not loading? Watch on YouTube</a></p></div>
+        <div id="live-buy" class="live-buy" hidden><p class="live-line" hidden></p><a class="btn" href="#">Get started</a></div>
         <div class="live-cal" data-live="holding">
           <a class="btn" data-cal="google" href="#">Add to Google Calendar</a>
           <p class="cal-alt"><a data-cal="ics" href="/prepared-not-scared-2027.ics">Apple or Outlook calendar</a></p>
