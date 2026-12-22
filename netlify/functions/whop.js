@@ -14,6 +14,22 @@
 const crypto = require('crypto');
 const ghl = require('./lib/ghl');
 const meta = require('./lib/meta');
+// PostHog public project key (the same one the pages use; public by design). The buyer is the same person the pages
+// identified: 'e_' + the first 32 hex of SHA-256(email), so the purchase joins their page funnel.
+const POSTHOG_KEY_DEFAULT = 'phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m';
+async function posthogPurchase(order, tag, env) {
+  const key = env.POSTHOG_PUBLIC_KEY || POSTHOG_KEY_DEFAULT;
+  if (!key || !order.email || typeof fetch !== 'function') return 'skipped';
+  const id = 'e_' + crypto.createHash('sha256').update(order.email).digest('hex').slice(0, 32);
+  try {
+    const r = await fetch((env.POSTHOG_HOST || 'https://us.i.posthog.com') + '/i/v0/e/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(2500),
+      body: JSON.stringify({ api_key: key, event: tag === 'pns2027-vip' ? 'vip_purchased' : 'pack_purchased', distinct_id: id,
+        properties: { project: 'pns2027', source: 'whop_webhook', value: tag === 'pns2027-vip' ? 47 : 997, payment_id: order.receipt } }),
+    });
+    return r.ok ? 'ok' : 'error';
+  } catch (e) { return 'error'; }
+}
 
 const PNS_LOCATION_DEFAULT = 'TVXBIkNqrQ4ZS0UvnoKk';
 const TOLERANCE_S = 5 * 60;
@@ -88,7 +104,8 @@ async function handle(event, env = process.env, now = Date.now()) {
     const vip = tag === 'pns2027-vip';
     const m = order.receipt ? await meta.sendPurchase({ email: order.email, value: vip ? 47 : 997, eventId: (vip ? 'vip_' : 'pack_') + order.receipt,
       contentName: vip ? 'pns2027_vip' : 'pns2027_pack' }, env) : 'skipped';
-    return json(200, { ok: true, tag, meta: m });
+    const ph = env.POSTHOG_OFF ? 'skipped' : await posthogPurchase(order, tag, env);
+    return json(200, { ok: true, tag, meta: m, posthog: ph });
   } catch (e) {
     console.error('whop: GHL failed', e.message);
     return json(502, { ok: false }); // non-2xx -> Whop retries
