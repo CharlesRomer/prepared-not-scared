@@ -168,6 +168,7 @@
 
     result: {
       eyebrow: 'Your Readiness Score',
+      clipLine: { text: 'A word from Dr. Stella about your score.', draft: true },
       // "Your lowest area is {area}. Night {n} covers it." (SPEC_v2 part 4)
       lowest: ['Your lowest area is ', '. Night ', ' covers it.'],
       byArea: 'Your score by area',

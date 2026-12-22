@@ -98,7 +98,9 @@
   var PLAYER_COLOR = 'D6281B';
   function wistia(box, id) {
     if (!box || !id) return;
-    box.innerHTML = '<iframe src="https://fast.wistia.net/embed/iframe/' + encodeURIComponent(id) + '?playerColor=' + PLAYER_COLOR + '" title="Video" allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>';
+    var still = (C.wistiaStills || {})[id];
+    var q = '?playerColor=' + PLAYER_COLOR + (still ? '&stillUrl=' + encodeURIComponent(location.origin + still) : '');
+    box.innerHTML = '<iframe src="https://fast.wistia.net/embed/iframe/' + encodeURIComponent(id) + q + '" title="Video" allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>';
   }
   function fillCalendar(root, vip) {
     if (!cal) return;
@@ -119,8 +121,9 @@
   // Registration page
   // =====================================================================
   function initRegister() {
-    wistia($('#reg-vsl'), C.regVslWistiaId);
-    if (!C.regVslWistiaId && C.regVslComingSoon === false) $$('#reg-vsl .play, #reg-vsl .soon').forEach(function (el) { el.remove(); });
+    var regVsl = (C.regVslUseShort && C.regVslShortWistiaId) || C.regVslWistiaId;
+    wistia($('#reg-vsl'), regVsl);
+    if (!regVsl && C.regVslComingSoon === false) $$('#reg-vsl .play, #reg-vsl .soon').forEach(function (el) { el.remove(); });
     if (C.showOfferFaq) $$('[data-offer-faq]').forEach(function (el) { el.hidden = false; });
     if (C.showStudentMessages) $$('[data-student-messages]').forEach(function (el) { if (el.querySelector('li')) el.hidden = false; });
 
@@ -444,6 +447,10 @@
     var vip = new URLSearchParams(location.search).get('vip') === '1';
     $$('[data-vip]').forEach(function (el) { el.hidden = !vip; });
     $$('[data-ga]').forEach(function (el) { el.hidden = vip; });
+    // Her thank-you video (free seat only): V-09, or V-11's fallback ending while the score is off.
+    var tyId = C.scoreUrl ? C.tyVslWistiaId : (C.tyVslFallbackWistiaId || C.tyVslWistiaId);
+    var tyBox = $('#ty-vsl');
+    if (tyBox && !vip && tyId) { tyBox.hidden = false; wistia($('.vsl', tyBox), tyId); }
     if (!vip && reg.first_name) {
       $$('[data-name-h1]').forEach(function (el) { el.hidden = false; $('[data-fill="first-name"]', el).textContent = reg.first_name; });
       $$('[data-noname-h1]').forEach(function (el) { el.hidden = true; });
@@ -1022,6 +1029,9 @@
       h += '<p class="sc-band"><span class="k">' + esc(band.name) + '</span></p>';
       h += '<p class="sc-msg">' + esc(band.message) + '</p>';
       h += '<p class="sc-lowest">' + esc(R.lowest[0]) + '<b>' + esc(lowest.name) + '</b>' + esc(R.lowest[1]) + lowest.night + esc(R.lowest[2]) + '</p></div>';
+      // Her clip for this band (V-13/14/15), when it exists
+      var clipId = (C.scoreResultWistiaIds || {})[res.band];
+      if (clipId) h += '<div class="sc-clip"><p class="sc-clip-line">' + txt(R.clipLine || 'A word from Dr. Stella about your score.') + '</p><div class="vsl" data-clip></div></div>';
       // the one big button, after her priority list ("In four nights..." leads into it)
       var cal = '<div class="sc-cal"><h2>' + txt(R.seeYou) + '</h2><p>' + txt(R.calendarLine) + '</p>'
         + '<a class="btn btn-block" data-cal="google" href="#">' + txt(R.calendarButton) + '</a>'
@@ -1052,6 +1062,7 @@
       h += cal;
       h += '<p class="sc-retake"><a href="#" data-sc="retake">' + txt(R.retake) + '</a></p>';
       sec.result.innerHTML = h;
+      if (clipId) wistia($('[data-clip]', sec.result), clipId);
       fillCalendar(sec.result, false);
       $('[data-sc="retake"]', sec.result).addEventListener('click', function (e) {
         e.preventDefault();
