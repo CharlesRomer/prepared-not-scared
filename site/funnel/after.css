@@ -488,3 +488,9 @@
 .after .live-ask textarea, .after .live-ask input { font: inherit; font-size: 17px; padding: 12px; border: 0; border-radius: 3px; background: #f4ede2; color: #15110d; width: 100%; box-sizing: border-box; }
 .after .live-ask .btn { justify-self: start; margin-top: 2px; }
 .after .ask-msg { margin: 0; min-height: 1.3em; color: #cfc4b4; font-size: 15px; }
+
+/* Thank-you video (V-09/V-11) and the score result clip (V-13/14/15): same dark player box, sized to the column */
+.after .ty-vsl { margin: 18px 0 22px; max-width: 640px; }
+.after .sc-clip { margin: 22px auto 0; max-width: 560px; }
+.after .sc-clip-line { margin: 0 0 10px; font-weight: 700; font-size: 16px; color: #5a4a36; }
+.after .sc-clip .vsl { box-shadow: 0 0 0 1px #d9cdb8, 0 18px 36px -14px rgba(30, 18, 8, .45); background: #1a1714; }

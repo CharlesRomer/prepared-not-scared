@@ -40,11 +40,20 @@ window.PNS_CONFIG = {
   purchaseIdParams: ['receipt_id', 'payment_id', 'membership_id', 'checkout_id'], // first one present = Purchase event ID
 
   // Wistia media IDs. Blank = a neutral "video coming" box.
-  regVslWistiaId: '',
+  regVslWistiaId: '',        // V-01, registration video, full (about 4 min)
+  regVslShortWistiaId: '',   // V-02, the short take (about 50 s); shown instead of V-01 when regVslUseShort is true
+  regVslUseShort: false,
   // While regVslWistiaId is blank: true = her photo + the red play square + "Video coming" (fine for previews);
   // false = her photo only. MUST be false (or the ID set) the day ads start (Copy + Brand, Dec 18).
   regVslComingSoon: false,
   vipVslWistiaId: '',
+  // Thank-you page video (/confirmed, free seat). V-09 ends on 'take your Readiness Score'; V-11 is the same video with the
+  // fallback ending (write down names), used automatically while scoreUrl is blank. Blank = no video box.
+  tyVslWistiaId: '',
+  tyVslFallbackWistiaId: '',
+  // Readiness Score result clips, by band: V-13 just starting (getting_started), V-14 partway there (building + growing),
+  // V-15 well on your way (well_prepared). Blank = no clip for that band.
+  scoreResultWistiaIds: { getting_started: '', building: '', growing: '', well_prepared: '' },
 
   // Readiness Score (built in-house, v2: Dr. Stella's own 30-question assessment; /score, words in /funnel/score-content.js).
   // Blank = the thank-you page shows the "we're sending it to your email" version of step 2 instead of the button.
