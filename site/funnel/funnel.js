@@ -626,20 +626,19 @@
       return mode === 'on' || inWindow(now) || (!S && !!C.liveYoutubeId);
     }
     function two(n) { return (n < 10 ? '0' : '') + n; }
-    function countdown(ms) {
-      var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-      if (d > 0) return d + (d === 1 ? ' day, ' : ' days, ') + h + (h === 1 ? ' hour' : ' hours');
-      if (h > 0) return h + ':' + two(m) + ':' + two(s % 60);
-      return m + ':' + two(s % 60);
-    }
+    // A dropped button: its slot opens smoothly (no jump), then the button settles in. Off = closed and inert.
     function setBtn(box, b, sigKey, extra) {
-      var a = $('a', box), sig = b ? b.url + '|' + b.label + '|' + (extra || '') : '';
+      var a = $('a', box), lbl = $('.lbl', a) || a, sig = b ? b.url + '|' + b.label + '|' + (extra || '') : '';
       if (sig === shown[sigKey]) return false;
+      var was = !!shown[sigKey];
       shown[sigKey] = sig;
-      if (!b) { box.hidden = true; box.classList.remove('drop'); return false; }
+      if (!b) { if (sigKey === 'buy') floatOn(false); box.classList.remove('is-on'); box.setAttribute('inert', ''); box.setAttribute('aria-hidden', 'true'); return false; }
       a.href = sigKey === 'buy' ? checkoutUrl(b.url, reg.email) : b.url;
-      a.textContent = b.label || a.getAttribute('data-default') || a.textContent;
-      box.hidden = false; void box.offsetWidth; box.classList.add('drop');
+      lbl.textContent = b.label || a.getAttribute('data-default') || lbl.textContent;
+      box.removeAttribute('inert'); box.removeAttribute('aria-hidden');
+      box.classList.add('is-on');
+      if (sigKey === 'buy') { var fl = $('.lv-float a'); if (fl) { fl.href = a.href; fl.textContent = lbl.textContent; } }
+      if (!was) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
       return true;
     }
     function render() {
@@ -665,11 +664,18 @@
       if (!id) {                                   // countdown to the next night, or the replays once all four are over
         var next = ses.filter(function (t) { return t > now; })[0], cd = $('.live-countdown');
         cd.hidden = !next;
-        if (next) $('[data-fill="countdown"]').textContent = countdown(next - now);
+        if (next) {
+          var left = Math.max(0, Math.floor((next - now) / 1000)), parts = { d: Math.floor(left / 86400), h: Math.floor(left % 86400 / 3600), m: Math.floor(left % 3600 / 60), s: left % 60 };
+          Object.keys(parts).forEach(function (k) { var el = $('[data-cd="' + k + '"]'); if (el) { var v = two(parts[k]); if (el.textContent !== v) el.textContent = v; } });
+          var cl = $('[data-fill="cd-label"]'), ni = ses.indexOf(next);
+          if (cl) cl.textContent = (ni === 0 ? 'Night 1 starts in' : 'Night ' + (ni + 1) + ' starts in');
+          cd.classList.toggle('soon', next - now < 3600e3);
+        }
         if (!next && ses.length && now > ses[ses.length - 1] + AFTER) {
           var hl = $('[data-fill="holding-line"]');
           if (hl && !hl.getAttribute('data-done')) { hl.setAttribute('data-done', '1'); hl.innerHTML = 'The four live nights are over. <a href="/replay">Watch the replays here.</a>'; }
           $$('.live-cal').forEach(function (el) { el.hidden = true; });
+          document.body.classList.add('lv-ended');
         }
       }
       // YouTube live chat beside the video: wide screens only (YouTube doesn't allow it on phones)
@@ -679,11 +685,11 @@
         var ch = $('#live-chat');
         ch.hidden = !chatId;
         ch.innerHTML = chatId ? '<iframe src="https://www.youtube.com/live_chat?v=' + encodeURIComponent(chatId) + '&embed_domain=' + encodeURIComponent(location.hostname) + '" title="Live chat"></iframe>' : '';
-        $('.live-stage').classList.toggle('has-chat', !!chatId);
+        $('.lv-stage').classList.toggle('has-chat', !!chatId);
       }
       // the notice
       var al = $('#live-alert'), msg = (S && S.alert) || '';
-      if (al.textContent !== msg) al.textContent = msg;
+      if (msg && al.textContent !== msg) { al.textContent = msg; al.classList.remove('pop'); void al.offsetWidth; al.classList.add('pop'); }
       al.hidden = !msg;
       // the offer button (optionally from a set time) and the workbook button
       var b = S && S.buy, buyOn = b && b.on && b.url && (!b.at || now >= Date.parse(b.at)) ? b : null;
@@ -694,21 +700,33 @@
       var w = S && S.work && S.work.on && S.work.url ? S.work : null;
       setBtn($('#live-work'), w, 'work');
     }
+    // Phones: the floating copy of the offer shows only while the real one is scrolled out of view (above the screen).
+    var flt = $('.lv-float');
+    function floatOn(on) { if (!flt) return; document.body.classList.toggle('lv-float-on', on); if (on) { flt.removeAttribute('inert'); flt.removeAttribute('aria-hidden'); } else { flt.setAttribute('inert', ''); flt.setAttribute('aria-hidden', 'true'); } }
+    if (flt && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        var e = es[0], box = $('#live-buy');
+        floatOn(box.classList.contains('is-on') && !e.isIntersecting && e.boundingClientRect.top < 260);
+      }, { rootMargin: '-240px 0px 0px 0px' }).observe($('#live-buy .lv-btn'));
+      $('.lv-float a').addEventListener('click', function () { window.pnsTrack && pnsTrack('live_buy_click', { label: this.textContent, where: 'float' }); });
+    }
     $('#live-buy a').addEventListener('click', function () { window.pnsTrack && pnsTrack('live_buy_click', { label: this.textContent }); });
     $('#live-work a').addEventListener('click', function () { window.pnsTrack && pnsTrack('live_workbook_click', {}); });
     // Questions for Dr. Stella
     var ask = $('#live-ask');
     if (reg.first_name) ask.name.value = reg.first_name;
+    ask.text.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); ask.requestSubmit ? ask.requestSubmit() : ask.dispatchEvent(new Event('submit')); } });
+    $('[data-ask-again]', ask).addEventListener('click', function () { ask.classList.remove('sent'); ask.text.focus(); });
     ask.addEventListener('submit', function (e) {
       e.preventDefault();
       var t = ask.text.value.trim(), m = $('.ask-msg', ask);
       if (t.length < 3) { m.textContent = 'Please type your question first.'; ask.text.focus(); return; }
-      var btn = $('button', ask); btn.disabled = true; m.textContent = 'Sending...';
+      var btn = $('button[type=submit]', ask); btn.disabled = true; btn.classList.add('busy'); m.textContent = '';
       fetch('/api/live/question', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: t, name: ask.name.value.trim(), email: reg.email || '', night: String(nightIndex(Date.now()) + 1) }) })
-        .then(function (r) { if (!r.ok) throw 0; ask.text.value = ''; m.textContent = 'Sent. Thank you! Dr. Stella answers as many as she can.'; window.pnsTrack && pnsTrack('live_question', {}); })
+        .then(function (r) { if (!r.ok) throw 0; ask.text.value = ''; m.textContent = ''; ask.classList.add('sent'); window.pnsTrack && pnsTrack('live_question', {}); })
         .catch(function () { m.textContent = "That didn't send. Please try again."; })
-        .then(function () { btn.disabled = false; });
+        .then(function () { btn.disabled = false; btn.classList.remove('busy'); });
     });
     // "I'm watching": a sample of viewers (S.sample) say so once a minute while the video is on and the tab is open.
     var vid = ''; try { vid = sessionStorage.getItem('pns_vid') || ''; } catch (e) {}

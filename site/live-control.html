@@ -2,172 +2,547 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e0c0a" />
   <title>Live control · Prepared, Not Scared 2027</title>
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Charles's switchboard for /live (/api/live). Changes reach every viewer in about 20 seconds, no refresh.
-       The key = the LIVE_CONTROL_KEY env var in Netlify; kept in this tab only (sessionStorage). -->
+       The key = the LIVE_CONTROL_KEY env var in Netlify; kept in this tab only (sessionStorage). Self-contained: no funnel CSS/JS,
+       only config.js (for the four night times). -->
+  <script src="/funnel/config.js"></script>
   <style>
-    body { margin: 0; font: 17px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: #15110d; color: #f4ede2; }
-    main { max-width: 1100px; margin: 0 auto; padding: 20px 18px 60px; }
-    .cols { display: grid; gap: 0 28px; } @media (min-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } }
-    h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 26px 0 8px; border-top: 1px solid #3a2f24; padding-top: 18px; }
-    .small { color: #b9ad9c; font-size: 14px; margin: 4px 0; }
-    label { display: block; font-weight: 700; margin: 10px 0 4px; }
-    input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 11px; border-radius: 6px; border: 1px solid #6b5d4b; background: #221b14; color: #fff; }
-    button { font: inherit; font-weight: 800; border: 0; border-radius: 6px; padding: 14px; width: 100%; margin-top: 10px; cursor: pointer; }
-    .row { display: flex; gap: 10px; } .row > * { flex: 1; }
-    .go { background: #ffc400; color: #15110d; } .stop { background: #3a2f24; color: #fff; } .plain { background: #2a221a; color: #f4ede2; border: 1px solid #4a3d2f; }
-    .seg { display: flex; gap: 6px; margin-top: 6px; } .seg button { margin: 0; padding: 11px 6px; background: #2a221a; color: #f4ede2; border: 1px solid #4a3d2f; }
-    .seg button.on { background: #ffc400; color: #15110d; border-color: #ffc400; }
-    .now { border: 2px solid #3a2f24; border-radius: 8px; padding: 12px 14px; margin-top: 12px; font-size: 15px; }
-    b.on { color: #6fdc8c; } b.off { color: #ff7a6e; } b.wait { color: #ffc400; }
-    .big { font-size: 34px; font-weight: 900; color: #fff; }
-    #msg { position: fixed; left: 0; right: 0; bottom: 0; background: #0c0a08; border-top: 1px solid #3a2f24; font-weight: 700; padding: 12px 18px; margin: 0; text-align: center; } #msg:empty { display: none; } main { padding-bottom: 90px; } #msg.err { color: #ff7a6e; } #msg.ok { color: #6fdc8c; }
-    a { color: #ffc400; }
-    .room { font-weight: 800; padding: 10px 12px; border-radius: 6px; margin: 14px 0 0; } .room.test { background: #1d3a5c; } .room.real { background: #8a1c12; }
-    #qs { list-style: none; padding: 0; margin: 10px 0 0; max-height: 70vh; overflow: auto; }
-    #qs li { background: #221b14; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
-    #qs li.done { opacity: .4; } #qs li .who { color: #b9ad9c; font-size: 13px; }
+    @font-face { font-family: "Libre Franklin"; src: url("/assets/fonts/LibreFranklin-VF.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+    :root { --bg: #0e0c0a; --card: #17130f; --card-2: #1f1913; --rim: rgba(255, 255, 255, .08); --rim-2: rgba(255, 255, 255, .16);
+      --txt: #f5efe2; --mute: #a89d8b; --red: #d62b1f; --gold: #ffc400; --green: #3ccf7a; --blue: #3b82d6;
+      --f: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--txt); font: 500 16px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
+    [hidden] { display: none !important; }
+    a { color: var(--gold); }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    /* ---------- gate ---------- */
+    .gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+      background: radial-gradient(800px 400px at 50% -10%, rgba(214, 43, 31, .18), transparent 70%); }
+    .gate-card { width: 100%; max-width: 400px; background: var(--card); border-radius: 18px; padding: 30px 26px 26px; box-shadow: 0 0 0 1px var(--rim), 0 30px 60px -30px #000; }
+    .gate .brand { font-weight: 900; font-size: 14px; color: var(--mute); letter-spacing: -.01em; }
+    .gate h1 { margin: 6px 0 4px; font-size: 30px; font-weight: 900; letter-spacing: -.03em; }
+    .gate p.lead { margin: 0 0 20px; color: var(--mute); font-size: 15px; }
+    .pw { position: relative; }
+    .pw input { padding-right: 70px; }
+    .pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--mute); font-weight: 700; font-size: 13px; padding: 8px; cursor: pointer; }
+    .gate .err { color: #ff7a6e; font-weight: 700; font-size: 14px; margin: 10px 0 0; min-height: 1.3em; }
+    .gate .room { margin-bottom: 18px; }
+
+    /* ---------- form bits ---------- */
+    label.f { display: block; font-weight: 700; font-size: 13px; color: var(--mute); margin: 0 0 6px; letter-spacing: .01em; }
+    input[type=text], input[type=url], input[type=password], input[type=time] { width: 100%; height: 46px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--rim-2);
+      background: #0f0d0b; color: #fff; font-size: 16px; transition: border-color .15s; }
+    input:focus { border-color: var(--gold); outline: none; }
+    input::placeholder { color: #6f665a; }
+    input[type=time]::-webkit-calendar-picker-indicator { filter: invert(.8); }
+    .field { margin-bottom: 12px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .two.w { grid-template-columns: 1.5fr 1fr; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 10px; border: 0; cursor: pointer;
+      font-weight: 800; font-size: 15px; transition: background .15s, transform .1s, opacity .15s; white-space: nowrap; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: var(--gold); color: #17130f; } .btn.primary:hover { background: #ffd23f; }
+    .btn.red { background: var(--red); color: #fff; } .btn.red:hover { background: #e2362a; }
+    .btn.ghost { background: transparent; color: var(--txt); box-shadow: inset 0 0 0 1px var(--rim-2); } .btn.ghost:hover { background: rgba(255, 255, 255, .05); }
+    .btn.block { width: 100%; }
+    .btn.busy { opacity: .6; pointer-events: none; }
+    .btn.busy::after { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .actions { display: flex; gap: 10px; margin-top: 4px; } .actions .btn.primary, .actions .btn.red { flex: 1; }
+    .hint { color: var(--mute); font-size: 13px; margin: 8px 0 0; }
+
+    /* ---------- app ---------- */
+    .top { position: sticky; top: 0; z-index: 20; background: rgba(14, 12, 10, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--rim); }
+    .top-in { max-width: 1240px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+    .top h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; }
+    .top .sp { flex: 1; } .top .show-s { display: none; }
+    .top a.lnk, .top button.lnk { white-space: nowrap; color: var(--mute); text-decoration: none; font-weight: 700; font-size: 14px; background: none; border: 0; cursor: pointer; padding: 8px 6px; }
+    .top a.lnk:hover, .top button.lnk:hover { color: #fff; }
+    .room { white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; font-weight: 900; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 11px; border-radius: 999px; }
+    .room.test { background: rgba(59, 130, 214, .18); color: #8fc0ff; box-shadow: inset 0 0 0 1px rgba(59, 130, 214, .5); }
+    .room.real { background: var(--red); color: #fff; }
+    .room i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .realbar { background: var(--red); color: #fff; text-align: center; font-weight: 800; font-size: 14px; padding: 7px 12px; }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 18px 20px 120px; }
+    .stats { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .stat { background: var(--card); border-radius: 16px; padding: 16px 18px; box-shadow: inset 0 0 0 1px var(--rim); min-width: 0; }
+    .stat .k { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+    .stat .v { font-size: 34px; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .stat .s { color: var(--mute); font-size: 13px; margin-top: 2px; }
+    .state { display: inline-flex; align-items: center; gap: 9px; margin-top: 8px; font-weight: 900; font-size: 22px; letter-spacing: -.02em; }
+    .state i { width: 12px; height: 12px; border-radius: 50%; background: var(--mute); }
+    .state.live { color: #fff; } .state.live i { background: var(--red); animation: pulse 1.6s ease-out infinite; }
+    .state.wait i { background: var(--gold); } .state.off i { background: #6f665a; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(214, 43, 31, .8); } 70% { box-shadow: 0 0 0 9px rgba(214, 43, 31, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 43, 31, 0); } }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+    .col { display: grid; gap: 18px; min-width: 0; }
+    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: inset 0 0 0 1px var(--rim); transition: box-shadow .25s; }
+    .card[data-on=live] { box-shadow: inset 0 0 0 1.5px rgba(60, 207, 122, .55); }
+    .card[data-on=sched] { box-shadow: inset 0 0 0 1.5px rgba(255, 196, 0, .55); }
+    .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-h h2 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -.02em; }
+    .card-h p { margin: 2px 0 0; color: var(--mute); font-size: 13px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; flex: none; font-weight: 900; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+      padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .07); color: var(--mute); }
+    .chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .chip.live { background: rgba(60, 207, 122, .15); color: var(--green); } .chip.live i { animation: blink 1.2s ease-in-out infinite; }
+    .chip.sched { background: rgba(255, 196, 0, .14); color: var(--gold); }
+    @keyframes blink { 50% { opacity: .25; } }
+
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #0f0d0b; border-radius: 12px; padding: 4px; gap: 4px; box-shadow: inset 0 0 0 1px var(--rim); }
+    .seg button { height: 40px; border: 0; border-radius: 9px; background: none; color: var(--mute); font-weight: 800; font-size: 14px; cursor: pointer; transition: background .15s, color .15s; }
+    .seg button:hover { color: #fff; }
+    .seg button[aria-pressed=true] { background: var(--card-2); color: #fff; box-shadow: inset 0 0 0 1px var(--rim-2); }
+    .seg button[data-mode=on][aria-pressed=true] { background: var(--red); box-shadow: none; }
+    .row-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rim); }
+    .row-sw b { display: block; font-size: 15px; } .row-sw span { color: var(--mute); font-size: 13px; }
+    .sw { position: relative; width: 52px; height: 30px; border-radius: 999px; border: 0; background: #3a3129; cursor: pointer; flex: none; transition: background .2s; }
+    .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
+    .sw[aria-checked=true] { background: var(--green); } .sw[aria-checked=true]::after { transform: translateX(22px); }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
+    .presets button { border: 0; border-radius: 999px; padding: 8px 12px; background: rgba(255, 255, 255, .07); color: var(--txt); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .presets button:hover { background: rgba(255, 196, 0, .16); color: #fff; }
+    .inline { display: flex; gap: 10px; } .inline input { flex: 1; min-width: 0; }
+
+    /* mini preview: what a phone sees */
+    .pv-wrap { display: flex; gap: 16px; align-items: flex-start; }
+    .phone { width: 150px; flex: none; border-radius: 22px; padding: 10px 8px 12px; background: #050403; box-shadow: 0 0 0 2px #2b241d, 0 20px 40px -20px #000; }
+    .phone .scr { border-radius: 14px; background: #0c0a08; overflow: hidden; display: grid; gap: 5px; padding-bottom: 8px; min-height: 250px; align-content: start; }
+    .phone .pbar { height: 16px; display: flex; align-items: center; gap: 4px; padding: 0 7px; font-size: 7px; font-weight: 900; color: #fff; }
+    .phone .pbar i { background: var(--red); border-radius: 99px; padding: 1px 4px; font-style: normal; font-size: 6px; letter-spacing: .08em; }
+    .phone .pn { background: var(--gold); height: 12px; margin: 0; }
+    .phone .pvid { aspect-ratio: 16 / 9; background: #2a231c; display: grid; place-items: center; color: #6f665a; font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .phone .pvid.on { background: linear-gradient(135deg, #3a2a1e, #1c140e); color: #fff; }
+    .phone .pvid.on::before { content: ""; width: 16px; height: 11px; border-radius: 3px; background: var(--red); }
+    .phone .po { margin: 0 7px; height: 22px; border-radius: 4px; background: var(--red); display: grid; place-items: center; font-size: 7px; font-weight: 900; color: #fff; overflow: hidden; white-space: nowrap; padding: 0 4px; }
+    .phone .po.sched { background: none; box-shadow: inset 0 0 0 1px dashed; border: 1px dashed var(--gold); color: var(--gold); }
+    .phone .pw2 { margin: 0 7px; height: 16px; border-radius: 4px; background: #f5efe2; }
+    .phone .pq { margin: 0 7px; height: 34px; border-radius: 5px; background: #2a241e; }
+    .phone .pcd { padding: 14px 8px 4px; display: grid; gap: 6px; } .phone .pcd b { display: block; height: 10px; width: 70%; background: #3a3129; border-radius: 3px; }
+    .phone .pcd span { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; } .phone .pcd span i { height: 16px; border-radius: 3px; background: #241e18; }
+    .pv-notes { font-size: 13px; color: var(--mute); display: grid; gap: 6px; min-width: 0; }
+    .pv-notes b { color: var(--txt); font-weight: 700; }
+
+    /* questions */
+    .qs-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .qs-h h2 { margin: 0; font-size: 18px; font-weight: 900; }
+    .badge { background: var(--red); color: #fff; font-weight: 900; font-size: 12px; border-radius: 999px; padding: 2px 8px; min-width: 22px; text-align: center; }
+    .tabs { display: inline-flex; background: #0f0d0b; border-radius: 10px; padding: 3px; box-shadow: inset 0 0 0 1px var(--rim); margin-left: auto; }
+    .tabs button { border: 0; background: none; color: var(--mute); font-weight: 800; font-size: 13px; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+    .tabs button[aria-pressed=true] { background: var(--card-2); color: #fff; }
+    .qlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .q { background: #0f0d0b; border-radius: 12px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--rim); display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; animation: qin .35s ease both; }
+    @keyframes qin { from { opacity: 0; transform: translateY(-6px); } }
+    .q p { margin: 0; font-size: 17px; line-height: 1.4; color: #fff; font-weight: 600; }
+    .q .meta { grid-column: 1; font-size: 13px; color: var(--mute); }
+    .q .qa { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; align-items: center; }
+    .q .qa button { border: 0; border-radius: 8px; height: 34px; padding: 0 10px; background: rgba(255, 255, 255, .07); color: var(--txt); font-weight: 800; font-size: 13px; cursor: pointer; }
+    .q .qa button:hover { background: rgba(255, 255, 255, .14); }
+    .q.done { opacity: .45; } .q.done p { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .3); }
+    .q.done .qa .mark { background: rgba(60, 207, 122, .18); color: var(--green); }
+    .empty { text-align: center; color: var(--mute); padding: 26px 10px; border: 1px dashed var(--rim-2); border-radius: 12px; font-size: 14px; }
+
+    /* toasts */
+    .toasts { position: fixed; z-index: 50; right: 18px; bottom: 18px; display: grid; gap: 8px; width: min(380px, calc(100vw - 36px)); }
+    .toast { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #221c16; box-shadow: 0 0 0 1px var(--rim-2), 0 16px 30px -12px #000;
+      font-weight: 700; font-size: 14px; animation: tin .3s cubic-bezier(.2, .9, .3, 1.2) both; }
+    .toast i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900; color: #0e0c0a; background: var(--green); }
+    .toast.err i { background: #ff7a6e; } .toast.out { animation: tout .25s ease both; }
+    @keyframes tin { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+    @keyframes tout { to { opacity: 0; transform: translateY(6px); } }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; } .stats .stat:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      main { padding: 14px 12px 120px; } .top-in { padding: 8px 12px; gap: 8px; }
+      .top h1 { font-size: 16px; } .top .hide-s { display: none; } .top .show-s { display: inline; } .top .room { font-size: 10px; padding: 5px 8px; }
+      .two, .two.w { grid-template-columns: 1fr; }
+      .stat .v { font-size: 28px; } .state { font-size: 19px; }
+      .q { grid-template-columns: 1fr; } .q .qa { grid-column: 1; grid-row: auto; }
+      .tabs { margin-left: 0; }
+      .toasts { left: 12px; right: 12px; bottom: 12px; width: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
-<main>
-  <h1>Live control</h1>
-  <p class="small">Controls what everyone on <a href="/live" target="_blank" rel="noopener">/live</a> sees. Open /live on your phone to watch it change. Changes show on screens in about 20 seconds, no refresh.</p>
-  <p id="room" class="room"></p>
-  <div class="now" id="now">Loading…</div>
-  <label for="key">Control key</label>
-  <input id="key" type="password" autocomplete="off" placeholder="LIVE_CONTROL_KEY from Netlify" />
 
-  <div class="cols">
-  <div>
-    <h2>Watching now</h2>
-    <div class="big" id="count">–</div>
-    <p class="small" id="countnote">Counted over the last full minute. Updates every 20 seconds once your key is in.</p>
+<!-- ============ GATE ============ -->
+<section class="gate" id="gate">
+  <form class="gate-card" id="gate-form" autocomplete="off">
+    <span class="room test" id="gate-room"><i></i>Test room</span>
+    <div class="brand">Prepared, Not Scared 2027</div>
+    <h1>Live control</h1>
+    <p class="lead">Controls what everyone on the watch page sees, live, with no refresh.</p>
+    <label class="f" for="key">Control key</label>
+    <div class="pw"><input id="key" type="password" autocomplete="current-password" placeholder="LIVE_CONTROL_KEY from Netlify" />
+      <button type="button" id="peek">Show</button></div>
+    <p class="err" id="gate-err" role="alert"></p>
+    <button class="btn primary block" type="submit" id="unlock">Unlock</button>
+  </form>
+</section>
 
-    <h2>Notice at the top of the video</h2>
-    <input id="alert" type="text" maxlength="160" placeholder="Stream is restarting, stay on this page" />
-    <div class="row"><button class="go" id="alerton">Post notice</button><button class="stop" id="alertoff">Clear</button></div>
-
-    <h2>Video</h2>
-    <label for="video">Tonight's YouTube link or video id</label>
-    <input id="video" type="text" placeholder="https://youtube.com/live/…" />
-    <button class="plain" id="setvideo">Use this video</button>
-    <label>When it shows</label>
-    <div class="seg" id="mode">
-      <button data-mode="auto">Automatic</button><button data-mode="on">Show now</button><button data-mode="off">Hide</button>
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <div class="realbar" id="realbar" hidden>REAL live page. Real viewers see every change you make here.</div>
+  <header class="top">
+    <div class="top-in">
+      <h1>Live control</h1>
+      <span class="room test" id="room"><i></i>Test room</span>
+      <span class="sp"></span>
+      <a class="lnk" id="viewer" href="/live" target="_blank" rel="noopener"><span class="hide-s">Open watch page</span><span class="show-s">Watch</span> &#8599;</a>
+      <button class="lnk" id="lock" type="button">Lock</button>
     </div>
-    <p class="small">Automatic = from 5:45 PM Central each night (with a countdown before that) until 4 hours after the start.</p>
-    <label>YouTube chat beside the video (computers only)</label>
-    <div class="seg" id="chat"><button data-chat="1">On</button><button data-chat="0">Off</button></div>
-  </div>
-  <div>
-    <h2>Offer button</h2>
-    <label for="url">Link (https://…)</label>
-    <input id="url" type="url" placeholder="https://whop.com/…" />
-    <div class="row">
-      <div><label for="label">Button words</label><input id="label" type="text" maxlength="40" placeholder="Get the Prepare Pack" /></div>
-      <div><label for="when">Show at (Central, optional)</label><input id="when" type="time" /></div>
+  </header>
+
+  <main>
+    <div class="stats">
+      <div class="stat">
+        <div class="k">Viewers see</div>
+        <div class="state" id="st-state"><i></i><span>…</span></div>
+        <div class="s" id="st-sub"></div>
+      </div>
+      <div class="stat">
+        <div class="k">Watching now</div>
+        <div class="v" id="st-count">–</div>
+        <div class="s" id="st-count-sub">last full minute</div>
+      </div>
+      <div class="stat">
+        <div class="k">Questions</div>
+        <div class="v" id="st-q">0</div>
+        <div class="s" id="st-q-sub">waiting for an answer</div>
+      </div>
     </div>
-    <label for="note">Short line above it (optional)</label>
-    <input id="note" type="text" maxlength="140" placeholder="Open now, for tonight only" />
-    <div class="row"><button class="go" id="show">Show the button</button><button class="stop" id="hide">Take it away</button></div>
-    <p class="small">With a time: tap Show now and it appears by itself at that time today. Empty = right away.</p>
 
-    <h2>Workbook button</h2>
-    <div class="row">
-      <div><label for="wurl">Link</label><input id="wurl" type="url" placeholder="https://…" /></div>
-      <div><label for="wlabel">Words</label><input id="wlabel" type="text" maxlength="40" placeholder="Download tonight's workbook" /></div>
+    <div class="grid">
+      <div class="col">
+        <!-- Offer -->
+        <section class="card" id="c-buy" data-on="off">
+          <div class="card-h"><div><h2>Offer button</h2><p>Drops under the video on every screen.</p></div><span class="chip" id="chip-buy"><i></i>Off</span></div>
+          <form id="f-buy" novalidate>
+            <div class="field"><label class="f" for="url">Link</label><input id="url" type="url" inputmode="url" placeholder="https://whop.com/…" /></div>
+            <div class="two w">
+              <div class="field"><label class="f" for="label">Button words</label><input id="label" type="text" maxlength="40" placeholder="Get the Prepare Pack" /></div>
+              <div class="field"><label class="f" for="when">Show at, Central (optional)</label><input id="when" type="time" /></div>
+            </div>
+            <div class="field"><label class="f" for="note">Line above the button (optional)</label><input id="note" type="text" maxlength="140" placeholder="Short and true, e.g. Doors are open" /></div>
+            <div class="actions"><button class="btn red" type="submit" id="b-show">Show on screens</button><button class="btn ghost" type="button" id="b-hide">Take it away</button></div>
+          </form>
+        </section>
+
+        <!-- Notice -->
+        <section class="card" id="c-alert" data-on="off">
+          <div class="card-h"><div><h2>Notice</h2><p>A yellow bar above the video.</p></div><span class="chip" id="chip-alert"><i></i>Off</span></div>
+          <div class="presets" id="presets">
+            <button type="button">Stream is restarting, stay on this page</button>
+            <button type="button">We're back. Thanks for waiting.</button>
+            <button type="button">Send your questions under the video.</button>
+          </div>
+          <form id="f-alert" class="inline" novalidate>
+            <input id="alert" type="text" maxlength="160" placeholder="Or type your own" aria-label="Notice text" />
+            <button class="btn primary" type="submit" id="a-post">Post</button>
+            <button class="btn ghost" type="button" id="a-clear">Clear</button>
+          </form>
+        </section>
+
+        <!-- Workbook -->
+        <section class="card" id="c-work" data-on="off">
+          <div class="card-h"><div><h2>Workbook button</h2><p>A second button, under the offer.</p></div><span class="chip" id="chip-work"><i></i>Off</span></div>
+          <form id="f-work" novalidate>
+            <div class="two">
+              <div class="field"><label class="f" for="wurl">Link</label><input id="wurl" type="url" inputmode="url" placeholder="https://…" /></div>
+              <div class="field"><label class="f" for="wlabel">Button words</label><input id="wlabel" type="text" maxlength="40" placeholder="Download tonight's workbook" /></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit" id="w-show">Show on screens</button><button class="btn ghost" type="button" id="w-hide">Take it away</button></div>
+          </form>
+        </section>
+      </div>
+
+      <div class="col">
+        <!-- Preview -->
+        <section class="card">
+          <div class="card-h"><div><h2>On a phone right now</h2><p>A sketch of what viewers see.</p></div></div>
+          <div class="pv-wrap">
+            <div class="phone"><div class="scr" id="pv"></div></div>
+            <div class="pv-notes" id="pv-notes"></div>
+          </div>
+        </section>
+
+        <!-- Video -->
+        <section class="card" id="c-video">
+          <div class="card-h"><div><h2>Video</h2><p id="vid-now">No video set</p></div></div>
+          <form id="f-video" class="inline" novalidate>
+            <input id="video" type="text" placeholder="Tonight's YouTube link" aria-label="YouTube link or video id" />
+            <button class="btn primary" type="submit" id="v-set">Use</button>
+          </form>
+          <label class="f" style="margin-top:16px">When it shows</label>
+          <div class="seg" id="mode" role="group" aria-label="When the video shows">
+            <button type="button" data-mode="auto">Automatic</button><button type="button" data-mode="on">Show now</button><button type="button" data-mode="off">Hide</button>
+          </div>
+          <p class="hint" id="mode-hint"></p>
+          <div class="row-sw">
+            <div><b>YouTube chat</b><span>Beside the video, on computers. Only works on a real live stream.</span></div>
+            <button type="button" class="sw" id="chat" role="switch" aria-checked="false" aria-label="YouTube chat"></button>
+          </div>
+        </section>
+      </div>
     </div>
-    <div class="row"><button class="go" id="wshow">Show it</button><button class="stop" id="whide">Take it away</button></div>
-  </div>
-  </div>
 
-  <h2>Questions <span class="small" id="qcount"></span></h2>
-  <p class="small">Newest at the top. Tap one to mark it answered (only on this computer).</p>
-  <ul id="qs"></ul>
+    <!-- Questions -->
+    <section class="card" style="margin-top:18px">
+      <div class="qs-h">
+        <h2>Questions</h2><span class="badge" id="q-badge">0</span>
+        <div class="tabs" role="group" aria-label="Filter questions">
+          <button type="button" data-f="open" aria-pressed="true">Unanswered</button><button type="button" data-f="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+      <ul class="qlist" id="qs"></ul>
+      <p class="empty" id="q-empty">No questions yet. They appear here as viewers send them.</p>
+    </section>
+  </main>
+</div>
 
-  <p id="msg" role="status"></p>
-</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
 <script>
 (function () {
+  'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var KEY = 'pns_live_key', DONE = 'pns_live_done', S = {};
-  try { $('key').value = sessionStorage.getItem(KEY) || ''; } catch (e) {}
+  var $$ = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
+  var C = window.PNS_CONFIG || {};
+  var SES = (C.sessions || []).map(function (t) { return Date.parse(t); });
+  var TITLES = C.nightTitles || [];
+  var BEFORE = 15 * 60e3, AFTER = 4 * 3600e3;
+  var KEY = 'pns_live_key', DONE = 'pns_live_done';
+  var S = null, key = '', qs = [], lastKey = '', filter = 'open', timers = [];
   var done = {}; try { done = JSON.parse(localStorage.getItem(DONE) || '{}'); } catch (e) {}
-  function key() { var k = $('key').value.trim(); try { sessionStorage.setItem(KEY, k); } catch (e) {} return k; }
-  function say(t, ok) { var m = $('msg'); m.textContent = t; m.className = ok ? 'ok' : 'err'; }
+
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function ct(iso) { return new Date(iso).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }) + ' Central'; }
+  function ct(iso) { return new Date(iso).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }); }
+  function toast(msg, ok) {
+    var t = document.createElement('div'); t.className = 'toast' + (ok === false ? ' err' : '');
+    t.innerHTML = '<i>' + (ok === false ? '!' : '&#10003;') + '</i><span>' + esc(msg) + '</span>';
+    $('toasts').appendChild(t);
+    setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 260); }, ok === false ? 5000 : 3200);
+  }
+  function busy(btn, on) { if (btn) { btn.classList.toggle('busy', on); btn.disabled = on; } }
+
+  // ---- API ----
+  function api(path, opts) {
+    opts = opts || {};
+    var h = { 'x-live-key': key }; if (opts.body) h['Content-Type'] = 'application/json';
+    return fetch(path, { method: opts.method || 'GET', cache: 'no-store', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); });
+  }
+  function send(body, okMsg, btn) {
+    busy(btn, true);
+    return api('/api/live', { method: 'POST', body: body }).then(function (x) {
+      if (x.status === 401) { toast('That key is wrong. Unlock again.', false); lock(); return; }
+      if (x.status === 503) { toast('Live control is off: LIVE_CONTROL_KEY is not set in Netlify.', false); return; }
+      if (!x.j.ok) { toast('Not saved. Check that links start with https:// and the YouTube link is right.', false); return; }
+      paint(x.j.state); toast(okMsg + ' Screens update within about 20 seconds.');
+    }).catch(function () { toast('No connection. Try again.', false); }).then(function () { busy(btn, false); });
+  }
+
+  // ---- gate ----
+  function roomBadge(el, real) { el.className = 'room ' + (real ? 'real' : 'test'); el.innerHTML = '<i></i>' + (real ? 'Real live page' : 'Test room'); }
+  fetch('/api/live', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) { S = s; roomBadge($('gate-room'), s.room === 'real'); }).catch(function () {});
+  $('peek').onclick = function () { var k = $('key'); k.type = k.type === 'password' ? 'text' : 'password'; this.textContent = k.type === 'password' ? 'Show' : 'Hide'; };
+  function unlock(k, quiet) {
+    var btn = $('unlock'); busy(btn, true); $('gate-err').textContent = '';
+    key = k;
+    return api('/api/live/count').then(function (x) {
+      busy(btn, false);
+      if (x.status === 200) { try { sessionStorage.setItem(KEY, k); } catch (e) {} openApp(); return; }
+      key = '';
+      if (!quiet) $('gate-err').textContent = x.status === 503 ? 'Live control is off: LIVE_CONTROL_KEY is not set in Netlify.' : 'That key is wrong.';
+    }).catch(function () { busy(btn, false); if (!quiet) $('gate-err').textContent = 'No connection. Try again.'; });
+  }
+  $('gate-form').addEventListener('submit', function (e) { e.preventDefault(); var k = $('key').value.trim(); if (!k) { $('gate-err').textContent = 'Type the control key.'; $('key').focus(); return; } unlock(k); });
+  function lock() {
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    key = ''; timers.forEach(clearInterval); timers = [];
+    $('app').hidden = true; $('gate').hidden = false; $('key').value = ''; $('key').focus();
+  }
+  $('lock').onclick = lock;
+  function openApp() {
+    $('gate').hidden = true; $('app').hidden = false;
+    loadState(); poll();
+    timers.push(setInterval(loadState, 10000), setInterval(poll, 15000), setInterval(tick, 1000));
+  }
+
+  // ---- state ----
+  function loadState() { fetch('/api/live', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(paint).catch(function () {}); }
+  function nextNight(now) { for (var i = 0; i < SES.length; i++) if (SES[i] > now) return i; return -1; }
+  function inWindow(now) { return SES.some(function (t) { return now >= t - BEFORE && now <= t + AFTER; }); }
+  function viewerState(s, now) {
+    if (!s.video) return 'novideo';
+    if (s.mode === 'off') return 'off';
+    if (s.mode === 'on' || inWindow(now)) return 'live';
+    return 'wait';
+  }
+  function left(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    if (d) return d + 'd ' + h + 'h'; if (h) return h + 'h ' + m + 'm'; return m + 'm ' + (s % 60) + 's';
+  }
+  function tick() {
+    if (!S) return;
+    var now = Date.now(), vs = viewerState(S, now), n = nextNight(now), st = $('st-state');
+    var txt = { live: 'Live', wait: 'Countdown', off: 'Hidden', novideo: 'No video set' }[vs];
+    st.className = 'state ' + (vs === 'live' ? 'live' : vs === 'wait' ? 'wait' : 'off');
+    $('st-state').lastChild.textContent = txt;
+    var sub = '';
+    if (vs === 'live') sub = S.mode === 'on' ? 'Video showing now (you turned it on)' : 'Video showing (automatic, tonight\u2019s window)';
+    else if (n >= 0) sub = 'Night ' + (n + 1) + ' in ' + left(SES[n] - now) + (vs === 'wait' ? '. Video appears at 5:45 PM Central.' : '');
+    else sub = 'All four nights are over.';
+    if (vs === 'novideo') sub = 'Paste tonight\u2019s YouTube link in the Video card. ' + sub;
+    if (vs === 'off') sub = 'Viewers see the countdown page. ' + sub;
+    $('st-sub').textContent = sub;
+    // scheduled button flips to live by itself
+    var b = S.buy || {};
+    if (b.on && b.at) paintBuy();
+    drawPreview();
+  }
+  function setChip(id, cls, txt) { var c = $(id); c.className = 'chip ' + cls; c.innerHTML = '<i></i>' + esc(txt); }
+  function paintBuy() {
+    var b = S.buy || {}, wait = b.on && b.at && Date.parse(b.at) > Date.now();
+    var on = b.on ? (wait ? 'sched' : 'live') : 'off';
+    $('c-buy').setAttribute('data-on', on);
+    setChip('chip-buy', on, on === 'live' ? 'On screens' : on === 'sched' ? 'Scheduled ' + ct(b.at) : 'Off');
+    $('b-hide').disabled = !b.on;
+    updateShowLabel();
+  }
+  function updateShowLabel() {
+    var tm = $('when').value, on = S && S.buy && S.buy.on;
+    $('b-show').textContent = tm ? 'Schedule for ' + to12(tm) : on ? 'Update button' : 'Show on screens';
+  }
+  function to12(hm) { var p = hm.split(':'), h = +p[0], m = p[1]; return (h % 12 || 12) + ':' + m + (h < 12 ? ' AM' : ' PM'); }
   function paint(s) {
+    if (!s) return;
     S = s;
-    $('room').className = 'room ' + (s.room === 'real' ? 'real' : 'test');
-    $('room').textContent = s.room === 'real' ? 'REAL live page: real viewers see what you do here.' : 'TEST room (preview): only the preview page changes. Real viewers never see this.';
-    var b = s.buy || {}, w = s.work || {}, wait = b.on && b.at && Date.parse(b.at) > Date.now();
-    $('now').innerHTML =
-      'Video: ' + (s.video ? esc(s.video) : '<b class="off">none set</b>') + ' · <b>' + ({ auto: 'Automatic', on: 'Showing now', off: 'Hidden' })[s.mode || 'auto'] + '</b> · chat ' + (s.chat ? 'on' : 'off') +
-      '<br>Offer button: ' + (b.on ? (wait ? '<b class="wait">waits until ' + ct(b.at) + '</b>' : '<b class="on">SHOWING</b>') + ' “' + esc(b.label || 'Get started') + '”' : '<b class="off">hidden</b>') +
-      '<br>Workbook button: ' + (w.on ? '<b class="on">SHOWING</b> “' + esc(w.label) + '”' : '<b class="off">hidden</b>') +
-      '<br>Notice: ' + (s.alert ? '<b class="wait">' + esc(s.alert) + '</b>' : 'none');
-    [].forEach.call(document.querySelectorAll('#mode button'), function (x) { x.classList.toggle('on', x.getAttribute('data-mode') === (s.mode || 'auto')); });
-    [].forEach.call(document.querySelectorAll('#chat button'), function (x) { x.classList.toggle('on', (x.getAttribute('data-chat') === '1') === !!s.chat); });
-    var fill = function (id, v) { if (!$(id).value && v) $(id).value = v; };
-    fill('url', b.url); fill('label', b.label); fill('note', s.note); fill('wurl', w.url); fill('wlabel', w.label); fill('alert', s.alert); fill('video', s.video);
+    var real = s.room === 'real';
+    roomBadge($('room'), real); $('realbar').hidden = !real;
+    $('viewer').href = real ? '/live' : '/live?internal=1&demo=live';
+    paintBuy();
+    var w = s.work || {};
+    $('c-work').setAttribute('data-on', w.on ? 'live' : 'off'); setChip('chip-work', w.on ? 'live' : 'off', w.on ? 'On screens' : 'Off'); $('w-hide').disabled = !w.on;
+    $('c-alert').setAttribute('data-on', s.alert ? 'live' : 'off'); setChip('chip-alert', s.alert ? 'live' : 'off', s.alert ? 'Showing' : 'Off'); $('a-clear').disabled = !s.alert;
+    $$('#mode button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-mode') === (s.mode || 'auto'))); });
+    $('mode-hint').textContent = { auto: 'Shows by itself from 5:45 PM Central each night, until 4 hours after the start. Before that: the countdown.', on: 'Showing to everyone right now, whatever the time.', off: 'Hidden. Viewers see the countdown page.' }[s.mode || 'auto'];
+    $('chat').setAttribute('aria-checked', String(!!s.chat));
+    $('vid-now').textContent = s.video ? 'Using video ' + s.video : 'No video set yet';
+    // fill empty fields once
+    var fill = function (id, v) { if (!$(id).value && v && document.activeElement !== $(id)) $(id).value = v; };
+    var b = s.buy || {};
+    fill('url', b.url); fill('label', b.label); fill('note', s.note); fill('wurl', w.url); fill('wlabel', w.label);
+    tick();
   }
-  function load() { fetch('/api/live', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(paint).catch(function () {}); }
-  function send(body, done) {
-    if (!key()) { say('Type the control key first.'); $('key').focus(); return; }
-    say('Sending…', true);
-    fetch('/api/live', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-live-key': key() }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
-      .then(function (x) {
-        if (x.r.status === 401) return say('That key is wrong.');
-        if (x.r.status === 503) return say('Live control is off: LIVE_CONTROL_KEY is not set in Netlify.');
-        if (!x.j.ok) return say('Not saved. Check links start with https:// and the video id.');
-        paint(x.j.state); say(done + ' Screens update within about 20 seconds.', true);
-      }).catch(function () { say('No connection. Try again.'); });
+  function drawPreview() {
+    if (!S) return;
+    var now = Date.now(), vs = viewerState(S, now), b = S.buy || {}, w = S.work || {};
+    var bWait = b.on && b.at && Date.parse(b.at) > now, live = vs === 'live', h = '';
+    h += '<div class="pbar">' + (live ? '<i>LIVE</i>' : '') + '</div>';
+    if (live) {
+      if (S.alert) h += '<div class="pn"></div>';
+      h += '<div class="pvid on"></div>';
+      if (b.on) h += '<div class="po' + (bWait ? ' sched' : '') + '">' + esc(bWait ? 'at ' + ct(b.at) : (b.label || 'Get started')) + '</div>';
+      if (w.on) h += '<div class="pw2"></div>';
+      h += '<div class="pq"></div>';
+    } else {
+      h += '<div class="pcd"><b></b><span><i></i><i></i><i></i><i></i></span></div>';
+      if (S.alert) h += '<div class="pn" style="margin:0 7px;border-radius:3px"></div>';
+      if (b.on) h += '<div class="po' + (bWait ? ' sched' : '') + '">' + esc(bWait ? 'at ' + ct(b.at) : (b.label || 'Get started')) + '</div>';
+      if (w.on) h += '<div class="pw2"></div>';
+    }
+    var pv = $('pv'); if (pv.innerHTML !== h) pv.innerHTML = h;
+    var notes = [
+      '<div><b>Page:</b> ' + (live ? 'live video' : 'countdown') + '</div>',
+      '<div><b>Notice:</b> ' + (S.alert ? esc(S.alert) : 'none') + '</div>',
+      '<div><b>Offer:</b> ' + (b.on ? (bWait ? 'appears at ' + ct(b.at) + ' Central' : 'showing') : 'hidden') + '</div>',
+      '<div><b>Workbook:</b> ' + (w.on ? 'showing' : 'hidden') + '</div>'
+    ].join('');
+    var pn = $('pv-notes'); if (pn.innerHTML !== notes) pn.innerHTML = notes;
   }
-  function ytId(v) { v = v.trim(); var m = v.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,20})/); return m ? m[1] : v; }
-  function https(id) { var u = $(id).value.trim(); if (!/^https:\/\//.test(u)) { say('The link must start with https://'); $(id).focus(); return ''; } return u; }
-  $('alerton').onclick = function () { var t = $('alert').value.trim(); if (!t) return say('Type the notice first.'); send({ alert: t }, 'Notice posted.'); };
-  $('alertoff').onclick = function () { $('alert').value = ''; send({ alert: '' }, 'Notice cleared.'); };
-  $('setvideo').onclick = function () { send({ video: ytId($('video').value) }, 'Video set.'); };
-  [].forEach.call(document.querySelectorAll('#mode button'), function (x) { x.onclick = function () { send({ mode: x.getAttribute('data-mode') }, 'Video: ' + x.textContent + '.'); }; });
-  [].forEach.call(document.querySelectorAll('#chat button'), function (x) { x.onclick = function () { send({ chat: x.getAttribute('data-chat') === '1' }, 'Chat ' + x.textContent.toLowerCase() + '.'); }; });
-  $('show').onclick = function () {
+
+  // ---- actions ----
+  function https(id) { var u = $(id).value.trim(); if (!/^https:\/\/\S+\.\S+/.test(u)) { toast('The link must start with https://', false); $(id).focus(); return ''; } return u; }
+  $('when').addEventListener('input', updateShowLabel);
+  $('f-buy').addEventListener('submit', function (e) {
+    e.preventDefault();
     var u = https('url'); if (!u) return;
     var at = '', tm = $('when').value; // "19:42" -> today in Central (CST, -06:00, in January)
     if (tm) at = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10) + 'T' + tm + ':00-06:00';
-    send({ buy: { on: true, url: u, label: $('label').value.trim(), at: at }, note: $('note').value.trim() }, at ? 'Button set to appear at ' + ct(at) + '.' : 'Button is showing.');
-  };
-  $('hide').onclick = function () { send({ buy: { on: false, at: '' } }, 'Button taken away.'); };
-  $('wshow').onclick = function () { var u = https('wurl'); if (!u) return; send({ work: { on: true, url: u, label: $('wlabel').value.trim() } }, 'Workbook button is showing.'); };
-  $('whide').onclick = function () { send({ work: { on: false } }, 'Workbook button taken away.'); };
-  // Watching now + questions (need the key)
-  var qs = [], lastKey = '';
-  function authed(path) { return fetch(path, { cache: 'no-store', headers: { 'x-live-key': key() } }).then(function (r) { return r.ok ? r.json() : null; }); }
+    if (at && Date.parse(at) < Date.now() - 60e3) { toast('That time has already passed today. Clear it to show the button now.', false); return; }
+    send({ buy: { on: true, url: u, label: $('label').value.trim(), at: at }, note: $('note').value.trim() }, at ? 'Scheduled for ' + ct(at) + ' Central.' : 'Offer button is on screens.', $('b-show'))
+      .then(function () { $('when').value = ''; updateShowLabel(); });
+  });
+  $('b-hide').onclick = function () { send({ buy: { on: false, at: '' } }, 'Offer button taken away.', this); };
+  $('f-work').addEventListener('submit', function (e) { e.preventDefault(); var u = https('wurl'); if (!u) return; send({ work: { on: true, url: u, label: $('wlabel').value.trim() } }, 'Workbook button is on screens.', $('w-show')); });
+  $('w-hide').onclick = function () { send({ work: { on: false } }, 'Workbook button taken away.', this); };
+  $('f-alert').addEventListener('submit', function (e) { e.preventDefault(); var t = $('alert').value.trim(); if (!t) { toast('Type the notice, or tap one above.', false); $('alert').focus(); return; } send({ alert: t }, 'Notice posted.', $('a-post')).then(function () { $('alert').value = ''; }); });
+  $('a-clear').onclick = function () { send({ alert: '' }, 'Notice cleared.', this); };
+  $$('#presets button').forEach(function (b) { b.onclick = function () { send({ alert: b.textContent }, 'Notice posted.', b); }; });
+  function ytId(v) { v = v.trim(); var m = v.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,20})/); return m ? m[1] : v; }
+  $('f-video').addEventListener('submit', function (e) { e.preventDefault(); var id = ytId($('video').value); if (!id) { toast('Paste the YouTube link first.', false); return; } send({ video: id }, 'Video set.', $('v-set')).then(function () { $('video').value = ''; }); });
+  $$('#mode button').forEach(function (x) { x.onclick = function () { if (x.getAttribute('aria-pressed') === 'true') return; send({ mode: x.getAttribute('data-mode') }, { auto: 'Video on automatic.', on: 'Video showing now.', off: 'Video hidden.' }[x.getAttribute('data-mode')], x); }; });
+  $('chat').onclick = function () { var on = this.getAttribute('aria-checked') !== 'true'; send({ chat: on }, on ? 'Chat on.' : 'Chat off.', this); };
+
+  // ---- count + questions ----
+  function poll() {
+    if (!key) return;
+    api('/api/live/count').then(function (x) {
+      if (x.status === 401) return lock();
+      if (x.j && x.j.ok) { $('st-count').textContent = x.j.watching.toLocaleString(); }
+    }).catch(function () {});
+    api('/api/live/questions' + (lastKey ? '?since=' + encodeURIComponent(lastKey) : '')).then(function (x) {
+      if (!x.j || !x.j.ok || !x.j.questions.length) { drawQs(); return; }
+      var fresh = x.j.questions.length;
+      qs = qs.concat(x.j.questions); lastKey = qs[qs.length - 1].key; drawQs();
+      if (lastKey && fresh && qs.length !== fresh) toast(fresh === 1 ? 'New question.' : fresh + ' new questions.');
+    }).catch(function () {});
+  }
   function drawQs() {
-    $('qcount').textContent = qs.length ? '(' + qs.length + ')' : '';
-    $('qs').innerHTML = qs.slice().reverse().map(function (q) {
-      return '<li data-k="' + esc(q.key) + '" class="' + (done[q.key] ? 'done' : '') + '">' + esc(q.text) + '<div class="who">' + esc(q.name || 'No name') + (q.email ? ' · ' + esc(q.email) : '') + ' · Night ' + esc(q.night || '?') + ' · ' + (q.t ? ct(q.t) : '') + '</div></li>';
+    var open = qs.filter(function (q) { return !done[q.key]; }).length;
+    $('q-badge').textContent = open; $('st-q').textContent = open;
+    $('st-q-sub').textContent = qs.length ? 'waiting, ' + qs.length + ' in total' : 'waiting for an answer';
+    $$('.tabs button').forEach(function (b) { b.textContent = (b.getAttribute('data-f') === 'open' ? 'Unanswered (' + open + ')' : 'All (' + qs.length + ')'); });
+    var list = qs.slice().reverse().filter(function (q) { return filter === 'all' || !done[q.key]; });
+    $('q-empty').hidden = !!list.length;
+    $('q-empty').textContent = qs.length ? 'All answered. Nice.' : 'No questions yet. They appear here as viewers send them.';
+    $('qs').innerHTML = list.map(function (q) {
+      return '<li class="q' + (done[q.key] ? ' done' : '') + '" data-k="' + esc(q.key) + '"><p>' + esc(q.text) + '</p>' +
+        '<div class="meta">' + esc(q.name || 'No name') + (q.email ? ' \u00b7 ' + esc(q.email) : '') + ' \u00b7 Night ' + esc(q.night || '?') + (q.t ? ' \u00b7 ' + ct(q.t) : '') + '</div>' +
+        '<div class="qa"><button type="button" class="mark">' + (done[q.key] ? 'Answered \u2713' : 'Mark answered') + '</button><button type="button" class="copy">Copy</button></div></li>';
     }).join('');
   }
-  $('qs').onclick = function (e) {
-    var li = e.target.closest('li'); if (!li) return; var k = li.getAttribute('data-k');
-    if (done[k]) delete done[k]; else done[k] = 1; try { localStorage.setItem(DONE, JSON.stringify(done)); } catch (e2) {}
-    li.classList.toggle('done', !!done[k]);
-  };
-  function poll() {
-    if (!key()) return;
-    authed('/api/live/count').then(function (j) { if (j) $('count').textContent = j.watching.toLocaleString(); });
-    authed('/api/live/questions' + (lastKey ? '?since=' + encodeURIComponent(lastKey) : '')).then(function (j) {
-      if (!j || !j.questions.length) return;
-      qs = qs.concat(j.questions); lastKey = qs[qs.length - 1].key; drawQs();
-    });
-  }
-  $('key').addEventListener('change', poll);
-  load(); poll(); setInterval(load, 10000); setInterval(poll, 20000);
+  $('qs').addEventListener('click', function (e) {
+    var li = e.target.closest('.q'); if (!li) return; var k = li.getAttribute('data-k');
+    if (e.target.classList.contains('copy')) {
+      var q = qs.filter(function (x) { return x.key === k; })[0];
+      (navigator.clipboard ? navigator.clipboard.writeText(q.text) : Promise.reject()).then(function () { toast('Question copied.'); }, function () { toast('Could not copy on this browser.', false); });
+      return;
+    }
+    if (e.target.classList.contains('mark')) {
+      if (done[k]) delete done[k]; else done[k] = 1;
+      try { localStorage.setItem(DONE, JSON.stringify(done)); } catch (e2) {}
+      drawQs();
+    }
+  });
+  $$('.tabs button').forEach(function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); $$('.tabs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawQs(); }; });
+
+  // ---- start: reuse the key from this tab if there is one ----
+  var saved = ''; try { saved = sessionStorage.getItem(KEY) || ''; } catch (e) {}
+  if (saved) { $('key').value = saved; unlock(saved, true); } else { $('key').focus(); }
 })();
 </script>
 </body>
