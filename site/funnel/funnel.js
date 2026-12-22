@@ -617,8 +617,11 @@
     }
     function inWindow(now) { return ses.some(function (t) { return now >= t - BEFORE && now <= t + AFTER; }); }
     function videoId() { return (S && S.video) || C.liveYoutubeId || ''; }
+    // ?demo=live (previews only, never on preparednotscared.org): this device sees the live view now, whatever the time.
+    var demo = /[?&]demo=live\b/.test(location.search) && !/(^|\.)preparednotscared\.org$/.test(location.hostname);
     function videoOn(now) {
       var id = videoId(), mode = (S && S.mode) || 'auto';
+      if (demo && id) return true;
       if (!id || mode === 'off') return false;
       return mode === 'on' || inWindow(now) || (!S && !!C.liveYoutubeId);
     }
