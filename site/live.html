@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0a08" />
+  <title>Watch live · Prepared, Not Scared 2027</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://www.youtube-nocookie.com" />
+  <link rel="stylesheet" href="/funnel/landing.css?v=139ea54" />
+  <link rel="stylesheet" href="/funnel/live.css?v=139ea54" />
+  <script src="/funnel/config.js?v=139ea54"></script>
+  <script src="/funnel/head.js?v=139ea54"></script>
+</head>
+<!-- /live: the link in every calendar entry and email. Two states, both driven by funnel.js initLive():
+     HOLDING ([data-live="holding"]): the countdown to the next night, the four nights, the calendar buttons.
+     LIVE ([data-live="on"]): the "studio": video, notice bar, the action dock (offer + workbook buttons slide in), questions
+     box, YouTube chat beside the video on wide screens. /live-control (the switchboard, /api/live) changes all of it with
+     no refresh. ?demo=live (previews only) shows the live state on this device. Look: funnel/live.css. -->
+<body data-page="live" class="lv">
+  <header class="lv-bar">
+    <div class="lv-wrap lv-bar-in">
+      <a class="lv-wm" href="/">Prepared, Not Scared 2027</a>
+      <p class="lv-now" data-live="on" hidden><span class="lv-pill"><i aria-hidden="true"></i>Live</span><span class="lv-night" data-fill="night-label">Prepared, Not Scared 2027</span></p>
+      <p class="lv-when" data-live="holding">Jan 19&ndash;22 &middot; 6&nbsp;PM Central</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- LIVE: the studio -->
+    <section class="lv-studio" data-live="on" hidden>
+      <div class="lv-wrap">
+        <div class="lv-stage">
+          <div class="lv-main">
+            <div class="lv-pin">
+              <p id="live-alert" class="lv-alert" role="status" hidden></p>
+              <div id="live-video" class="lv-video" hidden><div class="vsl"></div></div>
+            </div>
+            <p class="yt-alt"><a href="#" target="_blank" rel="noopener">Video not loading? Watch on YouTube</a></p>
+            <div class="lv-dock">
+              <div id="live-buy" class="lv-slot" inert aria-hidden="true">
+                <div class="lv-slot-in"><div class="lv-offer">
+                  <p class="live-line" hidden></p>
+                  <a class="lv-btn lv-btn-red" href="#" data-default="Get started">Get started</a>
+                </div></div>
+              </div>
+              <div id="live-work" class="lv-slot" inert aria-hidden="true">
+                <div class="lv-slot-in"><div class="lv-work">
+                  <a class="lv-btn lv-btn-light" href="#" target="_blank" rel="noopener" data-default="Tonight's workbook"><span class="ic" aria-hidden="true">&#8595;</span><span class="lbl">Tonight's workbook</span></a>
+                </div></div>
+              </div>
+            </div>
+          </div>
+          <aside class="lv-side">
+            <div id="live-chat" class="lv-chat" hidden></div>
+            <form id="live-ask" class="lv-ask" novalidate>
+              <div class="lv-ask-form">
+                <label for="ask-text">Ask Dr.&nbsp;Stella a question</label>
+                <p class="lv-ask-sub">About getting your home ready. She answers as many as she can.</p>
+                <textarea id="ask-text" name="text" rows="3" maxlength="600" placeholder="Type your question"></textarea>
+                <div class="lv-ask-row">
+                  <input type="text" name="name" placeholder="First name (optional)" maxlength="60" autocomplete="given-name" aria-label="First name (optional)" />
+                  <button class="lv-btn lv-btn-dark" type="submit">Send</button>
+                </div>
+                <p class="ask-msg" role="status"></p>
+              </div>
+              <div class="lv-ask-done" role="status">
+                <span class="tick" aria-hidden="true">&#10003;</span>
+                <p><b>Question sent.</b> Thank you. Dr.&nbsp;Stella answers as many as she can.</p>
+                <button type="button" class="lv-link" data-ask-again>Ask another question</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOLDING: countdown -->
+    <section class="lv-hold" data-live="holding">
+      <picture class="lv-stella" aria-hidden="true">
+        <source media="(min-width: 900px)" srcset="/assets/lp/stella_orange.webp" />
+        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1100" height="918" />
+      </picture>
+      <div class="lv-wrap lv-hold-in">
+        <p class="lv-eyebrow">A free online event with Dr.&nbsp;Stella Immanuel</p>
+        <h1>This is where you <span class="mk mk-swipe" data-mk>watch.</span></h1>
+        <p class="lv-sub" data-fill="holding-line">Prepared, Not Scared 2027 starts Tuesday, January 19 at 6&nbsp;PM Central. Come back to this page that night. Dr.&nbsp;Stella will be live right here.</p>
+        <div class="live-countdown lv-cd" hidden>
+          <p class="lv-cd-label" data-fill="cd-label">Night 1 starts in</p>
+          <div class="lv-cd-tiles" role="timer" aria-live="off">
+            <span><b data-cd="d">00</b><i>days</i></span>
+            <span><b data-cd="h">00</b><i>hours</i></span>
+            <span><b data-cd="m">00</b><i>min</i></span>
+            <span><b data-cd="s">00</b><i>sec</i></span>
+          </div>
+        </div>
+        <div class="live-cal lv-cal">
+          <a class="lv-btn lv-btn-red" data-cal="google" href="#">Add to Google Calendar</a>
+          <a class="lv-link-light" data-cal="ics" href="/prepared-not-scared-2027.ics">Apple or Outlook calendar</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="lv-nights" data-live="holding">
+      <div class="lv-wrap">
+        <h2>Four nights, 6&nbsp;PM Central</h2>
+        <ol class="lv-night-list">
+          <li><span class="n">1</span><b>Tue, Jan 19</b><span class="t">Why we prepare</span></li>
+          <li><span class="n">2</span><b>Wed, Jan 20</b><span class="t">Your family&#39;s 72-hour plan</span></li>
+          <li><span class="n">3</span><b>Thu, Jan 21</b><span class="t">Water and power</span></li>
+          <li><span class="n">4</span><b>Fri, Jan 22</b><span class="t">Every step, up to three months</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="lv-join">
+      <div class="lv-wrap">
+        <p>Not signed up yet? It is a free online event. <a href="/">Save your free seat.</a></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="lv-float" aria-hidden="true" inert><a class="lv-btn lv-btn-red" href="#">Get started</a></div>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
+      <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
+      <p>Prepared, Not Scared 2027 is a free online event about getting your household ready for an emergency. It makes no predictions about what will happen in 2027.</p>
+      <p class="biz-line">We run free live online events and paid educational programs on household preparedness.</p>
+      <p>Educational content only. Not professional, legal or financial advice.</p>
+      <p>This site is not part of Facebook or Meta Platforms, Inc.</p>
+    </div>
+  </footer>
+
+  <script src="/funnel/calendar.js?v=139ea54"></script>
+  <script src="/funnel/funnel.js?v=139ea54"></script>
+</body>
+</html>

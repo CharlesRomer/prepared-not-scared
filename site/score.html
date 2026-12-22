@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dr. Stella's Readiness Score · Prepared, Not Scared 2027</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/funnel/landing.css?v=139ea54" />
+  <link rel="stylesheet" href="/funnel/after.css?v=139ea54" />
+  <script src="/funnel/config.js?v=139ea54"></script>
+  <script src="/funnel/head.js?v=139ea54"></script>
+</head>
+<!-- Readiness Score v2 (rs_v2_stella30): Dr. Stella's own assessment, 30 questions in 10 areas, ONE question per screen
+     (38 screens with the 8 "About your household" ones, not scored); areas asked in score-content.js `displayOrder`. Every word is in /funnel/score-content.js (ours show in yellow with ?marks=1);
+     the math (hers) is in /funnel/score-core.js. Spec: ook_agents pns/work/funnel/readiness/SPEC_v2.md.
+     Who she is: #r= (our pages + the confirmation email) or #e=<email>&n=<first name> (GHL campaign emails), else stored
+     on the device; if none, a name + email gate before the result. No words from the restricted list on this page (Meta pixel page):
+     the footer disclaimer here reads "Not professional, legal or financial advice."
+     Look: Brand & Style, landing v2 look (body.after, after.css). -->
+<body data-page="score" class="after">
+  <header class="top">
+    <div class="wrap">
+      <div>
+        <a class="wm" href="/">Prepared, Not Scared 2027</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="score">
+    <div class="wrap sc-wrap" id="score-app">
+      <!-- During the questions: sticky at the top on phones. Back + "Question 7 of 38" + a thin bar. -->
+      <div class="sc-progress" hidden>
+        <div class="sc-prog-row"><a href="#" class="sc-back">Back</a><span class="sc-count"></span></div>
+        <div class="sc-track" aria-hidden="true"><span></span></div>
+      </div>
+
+      <section id="sc-intro">
+        <h1 data-sc="title">Dr. Stella's Readiness Score</h1>
+        <div class="sc-lines" data-sc="lines"></div>
+        <p class="sc-time" data-sc="time"></p>
+        <button type="button" class="btn btn-block" data-sc="start">Start</button>
+        <picture class="sc-pic">
+          <source type="image/avif" srcset="/assets/lp/after/score_1056.avif" />
+          <source type="image/webp" srcset="/assets/lp/after/score_1056.webp" />
+          <img src="/assets/lp/after/score_1056.jpg" width="1056" height="660" alt="A phone showing a Readiness Score result, 60%, Growing Stronger, next to the Night 4 workbook." decoding="async" />
+        </picture>
+        <noscript><p>Please turn on JavaScript to take the Readiness Score.</p></noscript>
+      </section>
+
+      <section id="sc-q" hidden>
+        <p class="sc-area"></p>
+        <h1 class="sc-qtext" id="sc-qtext" tabindex="-1"></h1>
+        <p class="sc-help" hidden></p>
+        <div class="sc-opts" role="group" aria-labelledby="sc-qtext"></div>
+        <button type="button" class="btn btn-block sc-next" hidden>Next</button>
+      </section>
+
+      <section id="sc-gate" hidden>
+        <p class="sc-backrow"><a href="#" class="sc-back">Back</a></p>
+        <h1 data-sc="gate-title" tabindex="-1"></h1>
+        <p class="sub" data-sc="gate-line"></p>
+        <form id="sc-gate-form" novalidate>
+          <div class="field">
+            <label for="sc-first" data-sc="gate-first">First name</label>
+            <input id="sc-first" name="first_name" type="text" autocomplete="given-name" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="sc-email" data-sc="gate-email">Email</label>
+            <input id="sc-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" />
+          </div>
+          <div class="form-error" role="alert" aria-live="polite"></div>
+          <button type="submit" class="btn btn-block" data-sc="gate-button">See my result</button>
+          <p class="field-hint" data-sc="gate-note"></p>
+        </form>
+      </section>
+
+      <section id="sc-result" hidden aria-live="polite"></section>
+    </div>
+
+    <!-- Netlify Forms detection: backup copy of every completed score (funnel.js posts it). Never shown. -->
+    <form name="readiness-score" data-netlify="true" netlify-honeypot="company" hidden>
+      <input type="hidden" name="form-name" value="readiness-score" />
+      <input name="company" /><input name="email" /><input name="first_name" /><input name="pns_rs_version" />
+      <input name="pns_rs_pct" /><input name="pns_rs_band" /><input name="pns_rs_area_1" /><input name="pns_rs_area_2" />
+      <input name="pns_rs_area_3" /><input name="pns_rs_area_4" /><input name="pns_rs_area_5" /><input name="pns_rs_area_6" />
+      <input name="pns_rs_area_7" /><input name="pns_rs_area_8" /><input name="pns_rs_area_9" /><input name="pns_rs_area_10" />
+      <input name="pns_rs_lowest_area" /><input name="pns_rs_night" /><input name="pns_rs_priority_count" />
+      <input name="pns_rs_answers" /><input name="pns_rs_home" /><input name="pns_rs_people" /><input name="pns_rs_depends" />
+      <input name="pns_rs_worry" /><input name="pns_rs_held_back" /><input name="pns_rs_budget" /><input name="pns_rs_ready" />
+      <input name="pns_rs_trained" /><input name="pns_rs_at" /><input name="internal" />
+    </form>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
+      <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
+      <p>Prepared, Not Scared 2027 is a free online event about getting your household ready for an emergency. It makes no predictions about what will happen in 2027.</p>
+      <p class="biz-line">We run free live online events and paid educational programs on household preparedness.</p>
+      <p>Educational content only. Not professional, legal or financial advice.</p>
+      <p>This site is not part of Facebook or Meta Platforms, Inc.</p>
+    </div>
+  </footer>
+
+  <script src="/funnel/calendar.js?v=139ea54"></script>
+  <script src="/funnel/score-content.js?v=139ea54"></script>
+  <script src="/funnel/score-core.js?v=139ea54"></script>
+  <script src="/funnel/funnel.js?v=139ea54"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+// Whop purchase webhook -> GHL tag. The one thing a paid order must do on our side: tag the buyer in the PNS
+// sub-account so the CRM workflows (VIP welcome, VIP reminders, buyer suppression) pick them up.
+//
+// Whop sends Standard Webhooks: headers webhook-id, webhook-timestamp, webhook-signature ("v1,<base64 HMAC-SHA256>"
+// over "<id>.<timestamp>.<raw body>"). Some guides say the key is the full secret string as-is, the spec says base64 of
+// the part after the prefix: we accept either, so a correct secret always works.
+//
+// Env (all set in Netlify, never in git):
+//   WHOP_WEBHOOK_SECRET         the webhook's secret from the Whop dashboard. Unset = function answers 503 (off).
+//   WHOP_VIP_IDS                comma list of Whop product / plan ids that mean the $47 VIP  -> tag pns2027-vip
+//   WHOP_PACK_IDS               comma list for the Prepare Pack                               -> tag pns2027-pack-buyer
+//   GHL_PIT_PNS (or GHL_PIT), GHL_LOCATION_ID   same as the register function
+// Unknown product + amount 47 = VIP (so a first test still works before the ids are filled in); anything else = logged, 200.
+const crypto = require('crypto');
+const ghl = require('./lib/ghl');
+const meta = require('./lib/meta');
+
+const PNS_LOCATION_DEFAULT = 'TVXBIkNqrQ4ZS0UvnoKk';
+const TOLERANCE_S = 5 * 60;
+const PAID_EVENTS = new Set(['payment.succeeded', 'payment_succeeded', 'membership.went_valid', 'membership_went_valid']);
+const json = (statusCode, o) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
+
+function keys(secret) {
+  const out = [Buffer.from(secret, 'utf8')];
+  const bare = secret.replace(/^(whsec_|ws_)/, '');
+  if (/^[A-Za-z0-9+/=]+$/.test(bare)) { try { const b = Buffer.from(bare, 'base64'); if (b.length) out.push(b); } catch (e) { /* not base64 */ } }
+  return out;
+}
+
+function verify(raw, h, secret, now = Date.now()) {
+  const id = h['webhook-id'], ts = h['webhook-timestamp'], sig = h['webhook-signature'];
+  if (!id || !ts || !sig) return 'missing signature headers';
+  if (Math.abs(now / 1000 - Number(ts)) > TOLERANCE_S) return 'timestamp too old';
+  const given = String(sig).split(' ').map(s => s.split(',')).filter(p => p[0] === 'v1').map(p => Buffer.from(p[1] || '', 'base64'));
+  const msg = `${id}.${ts}.${raw}`;
+  for (const k of keys(secret)) {
+    const want = crypto.createHmac('sha256', k).update(msg).digest();
+    if (given.some(g => g.length === want.length && crypto.timingSafeEqual(g, want))) return '';
+  }
+  return 'bad signature';
+}
+
+// The payload layout isn't documented in one place: look in the usual spots.
+function pick(o, paths) {
+  for (const p of paths) { const v = p.split('.').reduce((a, k) => (a == null ? a : a[k]), o); if (v != null && v !== '') return v; }
+  return '';
+}
+function readOrder(ev) {
+  const d = ev.data || ev;
+  const email = String(pick(d, ['user.email', 'email', 'member.email', 'customer.email', 'customer_email', 'billing_details.email', 'membership.user.email'])).trim().toLowerCase();
+  const ids = ['product.id', 'product_id', 'plan.id', 'plan_id', 'access_pass.id', 'membership.product.id', 'membership.plan.id']
+    .map(p => String(pick(d, [p]))).filter(Boolean);
+  const amount = Number(pick(d, ['final_amount', 'total', 'amount', 'subtotal', 'usd_total'])) || 0;
+  const name = String(pick(d, ['user.name', 'billing_details.name', 'member.name'])).trim();
+  return { email, ids, amount, name, receipt: String(pick(d, ['id', 'receipt_id', 'payment_id'])) };
+}
+const list = v => String(v || '').split(',').map(s => s.trim()).filter(Boolean);
+function tagFor(order, env) {
+  if (order.ids.some(i => list(env.WHOP_PACK_IDS).includes(i))) return 'pns2027-pack-buyer';
+  if (order.ids.some(i => list(env.WHOP_VIP_IDS).includes(i))) return 'pns2027-vip';
+  // cents or dollars
+  if (order.amount === 47 || order.amount === 4700) return 'pns2027-vip';
+  return '';
+}
+
+async function handle(event, env = process.env, now = Date.now()) {
+  if (event.httpMethod !== 'POST') return json(405, { ok: false });
+  if (!env.WHOP_WEBHOOK_SECRET) return json(503, { ok: false, error: 'off' });
+  const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '');
+  const h = {}; Object.keys(event.headers || {}).forEach(k => { h[k.toLowerCase()] = event.headers[k]; });
+  const bad = verify(raw, h, env.WHOP_WEBHOOK_SECRET, now);
+  if (bad) { console.warn('whop: rejected,', bad); return json(401, { ok: false }); }
+  let ev; try { ev = JSON.parse(raw); } catch (e) { return json(400, { ok: false }); }
+  const type = String(ev.type || ev.action || ev.event || '');
+  if (!PAID_EVENTS.has(type)) return json(200, { ok: true, ignored: type });
+  const order = readOrder(ev);
+  const tag = tagFor(order, env);
+  if (!order.email || !tag) { console.warn('whop: paid event not matched', JSON.stringify({ type, hasEmail: !!order.email, ids: order.ids, amount: order.amount })); return json(200, { ok: true, matched: false }); }
+  const token = env.GHL_PIT_PNS || env.GHL_PIT;
+  if (!token) return json(500, { ok: false, error: 'no GHL token' });
+  const api = ghl.client({ token, locationId: env.GHL_LOCATION_ID || PNS_LOCATION_DEFAULT, deadline: now + 8000 });
+  try {
+    // Email only: never overwrite the name/phone the person registered with, and never send tags on the upsert
+    // (it can replace the existing list, e.g. drop pns2027-registered). The tag goes on with addTags.
+    const { id } = await api.upsert({ email: order.email });
+    await api.addTags(id, [tag]);
+    // Meta Purchase, server copy (deduplicated with the browser's by the shared "vip_<payment id>" ID). Never blocks the 200.
+    const vip = tag === 'pns2027-vip';
+    const m = order.receipt ? await meta.sendPurchase({ email: order.email, value: vip ? 47 : 997, eventId: (vip ? 'vip_' : 'pack_') + order.receipt,
+      contentName: vip ? 'pns2027_vip' : 'pns2027_pack' }, env) : 'skipped';
+    return json(200, { ok: true, tag, meta: m });
+  } catch (e) {
+    console.error('whop: GHL failed', e.message);
+    return json(502, { ok: false }); // non-2xx -> Whop retries
+  }
+}
+
+exports.handler = event => handle(event);
+exports._test = { handle, verify, readOrder, tagFor };

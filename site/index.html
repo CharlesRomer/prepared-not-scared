@@ -3,57 +3,469 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Prepared, Not Scared 2027 — free live family-preparedness event</title>
-  <meta name="description" content="A free 4-day live online event on practical family preparedness, hosted by Dr. Stella Immanuel. January 19–22, 2027." />
-  <link rel="stylesheet" href="/assets/site.css" />
+  <title>Prepared, Not Scared 2027 · A free online event with Dr.&nbsp;Stella Immanuel</title>
+  <meta name="description" content="Prepared, Not Scared 2027 is a free online event with Dr. Stella Immanuel. 4 nights live, Jan 19 to 22, 6 PM Central. You watch from home." />
+  <meta property="og:title" content="Prepared, Not Scared 2027 · A free online event" />
+  <meta property="og:description" content="4 nights live with Dr. Stella Immanuel. Jan 19 to 22, 6 PM Central. You watch from home." />
+  <meta property="og:url" content="https://preparednotscared.org/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://preparednotscared.org/assets/lp/share_1200x630.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Prepared, Not Scared 2027. Four free nights with Dr. Stella Immanuel, Jan 19 to 22, 6 PM Central." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://preparednotscared.org/" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/funnel/landing.css?v=139ea54" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" media="print" onload="this.media='all'" />
+  <script src="/funnel/config.js?v=139ea54"></script>
+  <script src="/funnel/head.js?v=139ea54"></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="wrap nav-wrap">
-      <a class="wordmark" href="/">Prepared, Not Scared 2027</a>
-      <nav class="site-nav" aria-label="Main">
-        <a href="/">Home</a>
-        <a href="/about">About</a>
-        <a href="/contact">Contact</a>
-        <a class="nav-cta" href="/sms">Register free</a>
-      </nav>
+<!-- Copy: hero + form = Copy & Scripts funnel copy v1.0 (01_registration_page.md); hero subhead + everything below the hero =
+     landing v2.2 (pns/work/copy/funnel/01b_landing_v2.md), word for word. Design + markup: Brand & Style's page comp
+     (pns/work/brand/page/ @ 21db146), lifted as is; styles in /funnel/landing.css. Not approved yet. -->
+<body data-page="register">
+  <header class="top">
+    <div class="wrap">
+      <div>
+        <a class="wm" href="/">Prepared, Not Scared 2027</a>
+      </div>
+      <a class="btn" href="#register" data-to-form="header">Save my free seat</a>
     </div>
   </header>
 
-  <main class="wrap">
-    <p class="eyebrow">Free live online event · January 19–22, 2027 · 6 PM Central</p>
-    <h1>Prepared, Not Scared 2027</h1>
-    <p class="lede">A free 4-day live online event on practical family preparedness, hosted by Dr. Stella Immanuel. Calm, practical steps to get your household ready for disruptions, grounded in faith, without fear or hype.</p>
-    <p><a class="btn btn-inline" href="/sms">Register free</a></p>
+  <main>
+    <!-- 0 HERO: layout kept (headline, video + facts left, form right). Red mark: the ring on the date, on the first phone screen. -->
+    <section class="hero">
+      <!-- Hero wall B (Brand, hero_wall.html @ 9ac1bc3): a real <img>, phones get the 780 px picture only. -->
+      <div class="wall" aria-hidden="true">
+        <picture>
+          <!-- Phones: no wall (Charles, Dec 21: too much going on at the top); a 1-px blank so phones download nothing. -->
+          <source media="(max-width: 599px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+          <source media="(max-width: 899px)" type="image/avif" srcset="/assets/lp/wall/wall_phone_1560.avif" />
+          <source media="(max-width: 899px)" type="image/webp" srcset="/assets/lp/wall/wall_phone_1560.webp" />
+          <source type="image/avif" srcset="/assets/lp/wall/wall_1920.avif 1920w, /assets/lp/wall/wall_2880.avif 2880w" sizes="max(100vw, 1440px)" />
+          <source type="image/webp" srcset="/assets/lp/wall/wall_1920.webp 1920w, /assets/lp/wall/wall_2880.webp 2880w" sizes="max(100vw, 1440px)" />
+          <img src="/assets/lp/wall/wall_1920.jpg" width="1920" height="1920" alt="" fetchpriority="high" decoding="async" />
+        </picture>
+      </div>
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow"><span class="mk mk-ring date" data-mk>Jan 19 to 22 · 6&nbsp;PM Central</span></p>
+          <!-- Headline A = control (default). B = the hv-variant arm, only shown when PNS_CONFIG.heroTest is on (or ?hero=variant). -->
+          <div class="hv-control">
+            <h1>If something crazy happens in 2027, will your family be okay?</h1>
+            <p class="sub">Get your house ready, step by step, in four free nights with Dr.&nbsp;Stella Immanuel. Live online.</p>
+          </div>
+          <div class="hv-variant">
+            <h1>You've had the warnings. You never had the plan.</h1>
+            <p class="sub">Get the plan to get your house ready for an emergency. Free, live online, over four nights with Dr.&nbsp;Stella Immanuel.</p>
+          </div>
+          <ul class="four"><li>Food</li><li>Water</li><li>Power</li><li>A family plan</li></ul>
+        </div>
+        <div class="l">
+          <!-- Wistia VSL (config.regVslWistiaId) replaces the poster when set. Until then: poster + play square + "Video coming"
+               (previews), or her photo alone when config.regVslComingSoon is false (if ads start before the VSL is in). -->
+          <div class="video" id="reg-vsl" data-wistia-key="regVslWistiaId"><picture><source type="image/avif" srcset="/assets/lp/poster_640.avif 640w, /assets/lp/poster_960.avif 960w, /assets/lp/poster_1280.avif 1280w" sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1099px) calc(100vw - 544px), 576px" /><source type="image/webp" srcset="/assets/lp/poster_640.webp 640w, /assets/lp/poster_960.webp 960w, /assets/lp/poster_1280.webp 1280w" sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1099px) calc(100vw - 544px), 576px" /><img src="/assets/lp/poster.jpg" width="1280" height="720" alt="Dr. Stella Immanuel" fetchpriority="high" /></picture><span class="play" aria-hidden="true"></span><span class="soon">Video coming</span></div>
+          <div class="facts sheet" aria-label="Event details">
+            <div>When<b>Jan 19 to 22</b>Tuesday to Friday</div>
+            <div>Time<b>6&nbsp;PM Central</b>US time, every night</div>
+            <div>Where<b>Online</b>You watch from home</div>
+            <div>Cost<b>Free</b>No card needed</div>
+          </div>
+        </div>
+        <div class="form" id="register">
+          <h2>Save your free seat</h2>
+          <!-- Charles, Dec 21: the score is a bonus FOR signing up (no link here: one action on this page). /confirmed opens it. -->
+          <p class="bonus"><b>Free bonus:</b> right after you sign up, take Dr.&nbsp;Stella's Readiness Score and see where your house stands today.</p>
+            <!-- Registration form. Netlify Forms keeps a backup copy of every submission (form name "funnel-registration");
+                 /funnel/funnel.js also sends it to the register function (GHL + Meta CAPI). -->
+            <form id="reg-form" name="funnel-registration" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="pns_hp" novalidate data-optin-on-phone>
+              <input type="hidden" name="form-name" value="funnel-registration" />
+              <div class="hp" aria-hidden="true"><input name="pns_hp" tabindex="-1" autocomplete="off" aria-label="Leave empty" /></div>
 
-    <h2>What the event covers</h2>
-    <p>Four evening sessions on getting a household ready for power outages, supply shortages, severe weather and financial shocks: what to do first, second and third, on any budget. Topics include:</p>
-    <ul>
-      <li>Power and communication when the grid goes down</li>
-      <li>Food and water storage</li>
-      <li>Home security and situational awareness</li>
-      <li>Financial readiness</li>
-      <li>Family roles and a written household plan</li>
-    </ul>
+              <div class="field">
+                <label for="f-name">Full name</label>
+                <input id="f-name" name="full_name" type="text" autocomplete="name" autocapitalize="words" required maxlength="120" />
+              </div>
+              <div class="field">
+                <label for="f-email">Email</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="200" />
+              </div>
+              <div class="field">
+                <label for="f-phone">Mobile number<span class="opt" data-phone-optional hidden> (optional)</span></label>
+                <input id="f-phone" name="phone_raw" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" />
+              </div>
 
-    <h2>Programs</h2>
-    <div class="offers">
-      <div class="card"><h3>Free live event</h3><p>All four live sessions, January 19–22, 2027 at 6 PM Central.</p></div>
-      <div class="card"><h3>VIP pass (paid)</h3><p>A VIP hour before each session at 5 PM Central, live Q&amp;A, a workbook and replays.</p></div>
-      <div class="card"><h3>Prepare Pack - 90 Day Plan (paid)</h3><p>A step-by-step training program that turns what you learn at the event into a complete household readiness plan, with a printed resource package mailed to you.</p></div>
-    </div>
-    <p class="small">Prices are shown at checkout. See our <a href="/terms">Terms</a> for refunds.</p>
+              <!-- ===== CONSENT WORDING: the ONE place to change it. =====
+                   Each box's label text is what gets stored as proof of consent (funnel.js reads it from the page),
+                   and data-consent-version on the same element is the version stored with it. To switch wording
+                   (e.g. sms_v4), edit the label text AND the version on that element, nothing else.
+                   Live wording = sms_v3 / whatsapp_v2, identical to /sms. Unchecked by default, never required.
+                   The box(es) appear once the visitor starts typing a mobile number and hide (unticked) if it is cleared (funnel.js). -->
+              <div class="optin" data-channel="sms" data-consent-version="sms_v3">
+                <input id="f-sms" type="checkbox" name="sms_consent" value="true" autocomplete="off" />
+                <label for="f-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+              </div>
+              <div class="optin" data-channel="whatsapp" data-consent-version="whatsapp_v2">
+                <input id="f-whatsapp" type="checkbox" name="whatsapp_consent" value="true" autocomplete="off" />
+                <label for="f-whatsapp"><strong>Yes, message me on WhatsApp.</strong> I agree to receive messages from Prepared, Not Scared 2027 on WhatsApp at the number provided, including event reminders, access links and offers. Consent is not a condition of purchase. You can opt out at any time by replying STOP. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+              </div>
 
-    <h2>Event updates by text</h2>
-    <p>When you register, you can choose to get event reminders and access links by text message. We only text people who tick the SMS box on the <a href="/sms">registration form</a> or opt in on our <a href="/text">text updates page</a>. Message frequency varies; message and data rates may apply. Reply STOP to opt out or HELP for help at any time. See our <a href="/privacy">Privacy Policy</a>.</p>
+              <!-- Filled in by /funnel/funnel.js. Listed here so Netlify Forms stores them. -->
+              <input type="hidden" name="first_name" />
+              <input type="hidden" name="last_name" />
+              <input type="hidden" name="phone" />
+              <input type="hidden" name="phone_country" />
+              <input type="hidden" name="sms_consent_at" />
+              <input type="hidden" name="sms_consent_version" />
+              <input type="hidden" name="sms_consent_text" />
+              <input type="hidden" name="whatsapp_consent_at" />
+              <input type="hidden" name="whatsapp_consent_version" />
+              <input type="hidden" name="whatsapp_consent_text" />
+              <input type="hidden" name="consent_boxes_shown" />
+              <input type="hidden" name="utm_source" />
+              <input type="hidden" name="utm_medium" />
+              <input type="hidden" name="utm_campaign" />
+              <input type="hidden" name="utm_content" />
+              <input type="hidden" name="utm_term" />
+              <input type="hidden" name="fbclid" />
+              <input type="hidden" name="fbp" />
+              <input type="hidden" name="fbc" />
+              <input type="hidden" name="page_url" />
+              <input type="hidden" name="timezone" />
+              <input type="hidden" name="registered_at" />
+              <input type="hidden" name="meta_event_id" />
+              <input type="hidden" name="hero_variant" />
+              <input type="hidden" name="internal" />
+
+              <div class="form-error" id="reg-error" role="alert" aria-live="polite"></div>
+              <button type="submit" class="btn btn-block">Save my free seat</button>
+              <p class="reassure">Free. We email you the link to watch.</p>
+              <p class="disclosure">By registering, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+            </form>
+            <script>
+              // Early-submit guard: holds a tap that comes before /funnel/funnel.js is ready (funnel.js then sends it).
+              // A <script>, not an inline onsubmit (Netlify rewrites inline form handlers). If funnel.js never
+              // arrives (blocked/offline), the form falls back to a plain Netlify Forms post after 8 s.
+              (function () {
+                var f = document.getElementById('reg-form');
+                f.addEventListener('submit', function (e) {
+                  if (window.__pnsReady) return;
+                  e.preventDefault();
+                  if (f.getAttribute('data-pending') === '1') return;
+                  f.setAttribute('data-pending', '1');
+                  var b = f.querySelector('button[type="submit"]'); b.disabled = true; b.textContent = 'Saving your seat...';
+                  setTimeout(function () { if (!window.__pnsReady && f.getAttribute('data-pending') === '1') { f.removeAttribute('data-pending'); HTMLFormElement.prototype.submit.call(f); } }, 8000);
+                });
+              })();
+            </script>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 WALK-AWAY: torn paper, a checklist ticked in black marker. Red mark: "Friday night". -->
+    <div class="lift"><section class="sec paper walk" id="walk">
+      <div class="wrap two">
+        <div>
+          <h2>By <span class="nb"><span class="mk mk-swipe" data-mk>Friday night</span>,</span> you will have:</h2>
+          <figure class="shot">
+            <picture>
+              <source type="image/avif" srcset="/assets/lp/vis/table_1056.avif" />
+              <source type="image/webp" srcset="/assets/lp/vis/table_1056.webp" />
+              <img src="/assets/lp/vis/table_1056.jpg" width="1056" height="845" loading="lazy" decoding="async"
+                   alt="A table seen from above: a family's 72-hour plan filled in by hand, a bag list, a card that says where the family meets, a water and power sheet, bottles of water, a radio and a flashlight." />
+            </picture>
+          </figure>
+        </div>
+        <div>
+          <ul class="checks">
+            <li>Your family's 72-hour plan, written down</li>
+            <li>Your bag list, and where your family meets</li>
+            <li>Water and power figured out for your home</li>
+            <li>Every step after that, up to three months</li>
+          </ul>
+          <div class="cta"><p class="pre">Four nights. Free.</p><a class="btn" href="#register" data-to-form="walk">Save my free seat</a></div>
+        </div>
+      </div>
+    </section></div>
+
+    <!-- A THE FEAR, NAMED: ink ground, the news carousel. Red mark: "2027". -->
+    <section class="sec ink fear" id="fear">
+      <div class="wrap">
+        <div class="txt">
+          <h2>Nobody knows what <span class="mk mk-swipe" data-mk>2027</span> will bring.</h2>
+          <!-- NEWS CAROUSEL (Charles Dec 19): replaces the red-string picture and the government strip. Since Charles's second read
+               the cards look like screenshots of the real pages, remade (Brand's handoff4 @ a058b4d, written by build_cards.py from
+               Copy's carousel_cards.csv v1.5): the REAL headline word for word (three cut with an ellipsis), the outlet's name in our
+               type, the plain site address, no logos, outlet fonts, browser bar or seals (Accounts). <mark> = the red ring/underline
+               drawn over cards 1 and 10. Cards are NOT links; the Sources list below has every page (Accounts).
+               funnel.js clones the list once (aria-hidden) and scrolls it up; it pauses on hover, focus or touch and off screen.
+               Without JS or with reduced motion it is a still list of the first few cards (all 19 are in Sources). -->
+          <div class="news" data-news>
+            <div class="news-win" role="region" aria-label="Headlines from recent years" tabindex="0">
+              <div class="news-track">
+            <ul class="news-list">
+              <li class="shot"><span class="st"><b>The Texas Tribune</b><i>texastribune.org</i></span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_texas.avif" /><img src="/assets/lp/vis/nw_texas.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span><span class="hl"><mark>Almost 70%</mark> of Texans served by ERCOT lost power in winter storm, study says</span></li>
+              <li class="shot gb"><span class="st"><b>GOV.UK</b><i>gov.uk</i></span><span class="hl">Households encouraged to take small, simple steps to stay prepared in an emergency</span></li>
+              <li class="shot"><span class="st"><b>TechCrunch</b><i>techcrunch.com</i></span><span class="hl">Faulty CrowdStrike update causes major global IT outage, taking out banks, airlines…</span></li>
+              <li class="shot sf gb"><span class="st"><b>Euronews</b><i>euronews.com</i></span><span class="hl">Sweden updates a Cold War-era booklet…</span></li>
+              <li class="shot hd sf"><span class="st"><b>The Local</b><i>thelocal.fr</i></span><span class="hl">'World in crisis': France publishes new emergency survival guide</span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_bag.avif" /><img src="/assets/lp/vis/nw_bag.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span></li>
+              <li class="shot"><span class="st"><b>CBS News</b><i>cbsnews.com</i></span><span class="hl">…long lines and outages at gas stations as Colonial Pipeline shutdown drags on</span></li>
+              <li class="shot gb"><span class="st"><i>yahoo.com/news</i></span><span class="hl">Berlin aims to boost civil defence, tells Germans to prep for crisis</span><span class="dt">dpa</span></li>
+              <li class="shot"><span class="st"><b>NBC News</b><i>nbcnews.com</i></span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_pylons.avif" /><img src="/assets/lp/vis/nw_pylons.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span><span class="hl">Spain says April blackout was caused by grid failures and poor planning, not a cyberattack</span></li>
+              <li class="shot gb"><span class="st"><b>ITV News</b><i>itv.com/news</i></span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_water.avif" /><img src="/assets/lp/vis/nw_water.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span><span class="hl">EU tells public to stockpile 72 hours of supplies in case of disaster or attack</span></li>
+              <li class="shot hd sf"><span class="st"><b>NPR</b><i>npr.org</i></span><span class="hl">The huge solar storm is keeping power grid and satellite operators on edge</span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_aurora.avif" /><img src="/assets/lp/vis/nw_aurora.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span></li>
+              <li class="shot quote"><span class="st"><b>U.S. Department of War</b><i>war.gov</i></span><span class="kk">State of the Force address</span><span class="hl">"Every major military installation in America is going to generate its own power, independent of the civilian grid."</span></li>
+              <li class="shot"><span class="st"><b>Channel 4 News</b><i>channel4.com/news</i></span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_milton.avif" /><img src="/assets/lp/vis/nw_milton.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span><span class="hl">Hurricane Milton: More than 1m people warned to evacuate</span></li>
+              <li class="shot hd sf"><span class="st"><b>WUNC</b><i>wunc.org</i></span><span class="hl">Moore County attack spurs U.S. regulators to order study of electric grid security</span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_grid.avif" /><img src="/assets/lp/vis/nw_grid.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span></li>
+              <li class="shot title"><span class="st"><b>Ready.gov</b><i>ready.gov/plan</i></span><span class="hl"><mark>Make A Plan</mark></span></li>
+              <li class="shot sf"><span class="st"><b>The White House</b><i>whitehouse.gov</i></span><span class="hl">Presidential Message on National Preparedness Month</span></li>
+              <li class="shot"><span class="st"><b>ABC News</b><i>abcnews.go.com</i></span><span class="hl">Egg prices continue to crack record highs: USDA</span></li>
+              <li class="shot sf"><span class="st"><b>Newsweek</b><i>newsweek.com</i></span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_cans.avif" /><img src="/assets/lp/vis/nw_cans.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span><span class="hl">Map shows countries urging residents to stockpile food as France issues warning</span></li>
+              <li class="shot gb"><span class="st"><b>U.S. Energy Information Administration</b><i>eia.gov</i></span><span class="ph"><picture><source type="image/avif" srcset="/assets/lp/vis/nw_storm.avif" /><img src="/assets/lp/vis/nw_storm.jpg" width="720" height="405" loading="lazy" decoding="async" alt="" /></picture></span><span class="hl">Hurricanes in 2024 led to the most hours without power in the United States in 10 years</span></li>
+            </ul>
+              </div>
+            </div>
+            <p class="news-note">Real headlines from recent years. Cards are recreated for this page. Images are illustrations, not the articles' own photos.<br />Prepared, Not Scared 2027 is not affiliated with or endorsed by any news outlet or government agency.</p>
+            <details class="news-src"><summary>Sources</summary>
+            <ol>
+            <li>The Texas Tribune · Mar 29, 2021: <a href="https://www.texastribune.org/2021/03/29/texas-power-outage-ercot-2/" target="_blank" rel="noopener">Almost 70% of Texans served by ERCOT lost power in winter storm, study says</a></li>
+            <li>GOV.UK · Oct 22, 2026: <a href="https://www.gov.uk/government/news/households-encouraged-to-take-small-simple-steps-to-stay-prepared-in-an-emergency" target="_blank" rel="noopener">Households encouraged to take small, simple steps to stay prepared in an emergency</a></li>
+            <li>TechCrunch · Jul 19, 2024: <a href="https://techcrunch.com/2024/07/19/faulty-crowdstrike-update-causes-major-global-it-outage-taking-out-banks-airlines-and-businesses-globally/" target="_blank" rel="noopener">Faulty CrowdStrike update causes major global IT outage, taking out banks, airlines…</a></li>
+            <li>Euronews · Oct 11, 2024: <a href="https://www.euronews.com/2024/10/11/sweden-updates-a-cold-war-era-booklet-with-nuclear-attack-advice" target="_blank" rel="noopener">Sweden updates a Cold War-era booklet…</a></li>
+            <li>The Local · Nov 20, 2025: <a href="https://www.thelocal.fr/20251120/world-in-crisis-france-publishes-new-emergency-survival-guide" target="_blank" rel="noopener">'World in crisis': France publishes new emergency survival guide</a></li>
+            <li>CBS News · May 12, 2021: <a href="https://www.cbsnews.com/news/gas-prices-colonial-pipeline-shutdown-panic-buying-hoarding-long-lines-outages/" target="_blank" rel="noopener">…long lines and outages at gas stations as Colonial Pipeline shutdown drags on</a></li>
+            <li>dpa · Jul 12, 2025: <a href="https://www.yahoo.com/news/berlin-aims-boost-civil-defence-125635661.html" target="_blank" rel="noopener">Berlin aims to boost civil defence, tells Germans to prep for crisis</a></li>
+            <li>NBC News · Jun 18, 2025: <a href="https://www.nbcnews.com/world/europe/spain-says-april-blackout-was-caused-grid-failures-poor-planning-rcna213672" target="_blank" rel="noopener">Spain says April blackout was caused by grid failures and poor planning, not a cyberattack</a></li>
+            <li>ITV News · Mar 27, 2025: <a href="https://www.itv.com/news/2025-03-27/eu-tells-public-to-stockpile-72-hours-of-supplies-in-case-of-disaster-or-attack" target="_blank" rel="noopener">EU tells public to stockpile 72 hours of supplies in case of disaster or attack</a></li>
+            <li>NPR · May 10, 2024: <a href="https://www.npr.org/2024/05/10/1250515730/solar-storm-geomagnetic-g4" target="_blank" rel="noopener">The huge solar storm is keeping power grid and satellite operators on edge</a></li>
+            <li>U.S. Department of War · Sep 30, 2026: <a href="https://www.war.gov/News/Speeches/Speech/Article/4616486/secretary-of-war-pete-hegseths-state-of-the-force-address-as-delivered/" target="_blank" rel="noopener">"Every major military installation in America is going to generate its own power, independent of the civilian grid."</a></li>
+            <li>Channel 4 News · Oct 8, 2024: <a href="https://www.channel4.com/news/hurricane-milton-more-than-1m-people-warned-to-evacuate" target="_blank" rel="noopener">Hurricane Milton: More than 1m people warned to evacuate</a></li>
+            <li>WUNC · Dec 15, 2022: <a href="https://www.wunc.org/2022-12-15/moore-county-attack-spurs-u-s-regulators-to-order-study-of-electric-grid-security" target="_blank" rel="noopener">Moore County attack spurs U.S. regulators to order study of electric grid security</a></li>
+            <li>Ready.gov · U.S. government: <a href="https://www.ready.gov/plan" target="_blank" rel="noopener">Make A Plan</a></li>
+            <li>The White House · Sep 2, 2025: <a href="https://www.whitehouse.gov/briefings-statements/2025/09/presidential-message-on-national-preparedness-month/" target="_blank" rel="noopener">Presidential Message on National Preparedness Month</a></li>
+            <li>ABC News · Feb 17, 2025: <a href="https://abcnews.go.com/US/egg-prices-continue-crack-record-highs-usda/story?id=118891681" target="_blank" rel="noopener">Egg prices continue to crack record highs: USDA</a></li>
+            <li>Newsweek · Oct 28, 2026: <a href="https://www.newsweek.com/map-shows-countries-urging-residents-to-stockpile-food-12629524" target="_blank" rel="noopener">Map shows countries urging residents to stockpile food as France issues warning</a></li>
+            <li>U.S. Energy Information Administration · Dec 1, 2025: <a href="https://www.eia.gov/todayinenergy/detail.php?id=66744" target="_blank" rel="noopener">Hurricanes in 2024 led to the most hours without power in the United States in 10 years</a></li>
+            </ol>
+            <p class="news-credit">Satellite images: NOAA and CIRA/Colorado State University, public domain via Wikimedia Commons.</p>
+            </details>
+          </div>
+          <p class="line"><span>You can't control any of it.</span> You can get your house ready.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 THE WARNINGS (Copy 01c v0.2, built to Foundation: Message's brief): the turn of the page, from the headlines to the
+         four nights. Nothing of hers is crossed out any more. Six questions a plan answers; data-night = the night that answers
+         each one (Brand may show it). Red mark: "warnings". With hero B the headline becomes "Could you answer these tonight?"
+         so the page does not say "You've had the warnings" twice. Picture: Brand's blank plan sheet (handoff3 part B). -->
+    <section class="sec warn" id="warn">
+      <div class="wrap">
+        <div class="two">
+          <div>
+            <h2><span class="hv-control">You've had the <span class="nb"><span class="mk mk-swipe" data-mk>warnings.</span></span></span><span class="hv-variant">Could you answer these tonight?</span></h2>
+            <p class="start">A few cases of water is a start, not a plan.</p>
+            <figure class="shot warn-pic">
+              <picture>
+                <source type="image/avif" srcset="/assets/lp/vis/warn_1120.avif" />
+                <source type="image/webp" srcset="/assets/lp/vis/warn_1120.webp" />
+                <img src="/assets/lp/vis/warn_1120.jpg" width="1120" height="896" loading="lazy" decoding="async"
+                     alt="A table crowded with emergency gear: backpacks and a duffel, a case of bottled water and jugs, canned food, a thermos, two walkie-talkies, a radio, flashlights, an oil lantern, binoculars, batteries, two small unlabeled bottles and a clipboard with a blank &quot;Our family's 72-hour plan&quot;." />
+              </picture>
+            </figure>
+          </div>
+          <div>
+            <p class="qlabel">A plan answers these.</p>
+            <ul class="qs">
+              <li data-night="1">How ready is our house?</li>
+              <li data-night="2">Where does our family meet?</li>
+              <li data-night="2">What goes in the bag?</li>
+              <li data-night="3">How many days of water do we have?</li>
+              <li data-night="3">What do we cook on with the power off?</li>
+              <li data-night="4">What do we do first? And next?</li>
+            </ul>
+            <p class="nofault">You're not behind because you're lazy or faithless. Nobody ever gave you the plan.</p>
+            <p class="never">In four nights, you answer every one.</p>
+            <div class="cta"><p class="pre">Get the plan.</p><a class="btn" href="#register" data-to-form="warn">Save my free seat</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 FOUR NIGHTS: torn paper, four day-pages. Night 2 is the ink one. Red mark: "One plan".
+         Card titles = the long titles from Copy's 01c (landing cards ONLY; the short night names stay everywhere else). -->
+    <div class="lift"><section class="sec paper" id="nights">
+      <div class="wrap">
+        <h2>Four nights. <span class="mk mk-swipe" data-mk>One plan.</span></h2>
+        <p class="lede">Live at 6&nbsp;PM Central. Free. You watch from home.</p>
+        <ol class="nights">
+          <li class="night">
+            <picture class="np">
+              <source type="image/avif" srcset="/assets/lp/vis/n1_720.avif 720w, /assets/lp/vis/n1_1440.avif 1440w" sizes="(min-width: 900px) 300px, (min-width: 600px) 228px, 100vw" />
+              <source type="image/webp" srcset="/assets/lp/vis/n1_720.webp 720w, /assets/lp/vis/n1_1440.webp 1440w" sizes="(min-width: 900px) 300px, (min-width: 600px) 228px, 100vw" />
+              <img src="/assets/lp/vis/n1_720.jpg" width="720" height="480" loading="lazy" decoding="async" alt="On a kitchen table: a printed Readiness Score sheet showing 60% and &quot;Growing Stronger&quot;, with bars for Energy, Water & Utilities 50%, Family & Household 100%, Faith & Spiritual 67% and Financial 8% in red, and the line &quot;Your lowest area: Financial. Night 4 covers it.&quot;; a phone showing the same result; a yellow pad headed &quot;Who would come to our house?&quot; listing names and &quot;11 people&quot; circled in red; Workbook 1 open to &quot;Wisdom, not fear&quot; with handwritten answers; a red marker; and a sticky note reading &quot;Live, 6 PM Central, Tue Jan 19&quot;." />
+            </picture>
+            <div class="n"><b>1</b><small>Tue · Jan 19</small><i class="live">Live · 6&nbsp;PM Central</i></div><div class="t"><h3>Why we prepare, and where you stand</h3><p>Joseph stored grain because he was wise, not afraid. See how ready your house is.</p></div></li>
+          <li class="night two">
+            <picture class="np">
+              <source type="image/avif" srcset="/assets/lp/vis/n2_720.avif 720w, /assets/lp/vis/n2_1440.avif 1440w" sizes="(min-width: 900px) 300px, (min-width: 600px) 228px, 100vw" />
+              <source type="image/webp" srcset="/assets/lp/vis/n2_720.webp 720w, /assets/lp/vis/n2_1440.webp 1440w" sizes="(min-width: 900px) 300px, (min-width: 600px) 228px, 100vw" />
+              <img src="/assets/lp/vis/n2_720.jpg" width="720" height="480" loading="lazy" decoding="async" alt="On a kitchen table: a filled-in sheet titled &quot;Our family's 72-hour plan&quot; marked &quot;Done!&quot;, a green backpack labeled &quot;72-hour bag&quot;, two water bottles, a radio, a flashlight, an envelope marked &quot;Cash&quot;, two apples, a street map with a red circle and &quot;We meet here!&quot;, Workbook 2, and a sticky note reading &quot;Live, 6 PM Central, Wed Jan 20&quot;." />
+            </picture>
+            <div class="n"><b>2</b><small>Wed · Jan 20</small><i class="live">Live · 6&nbsp;PM Central</i></div><div class="t"><h3>Build your family's 72-hour plan, live</h3><p>Your first 72 hours. Your bag. Your meeting place. Written down before you log off.</p></div></li>
+          <li class="night">
+            <picture class="np">
+              <source type="image/avif" srcset="/assets/lp/vis/n3_720.avif 720w, /assets/lp/vis/n3_1440.avif 1440w" sizes="(min-width: 900px) 300px, (min-width: 600px) 228px, 100vw" />
+              <source type="image/webp" srcset="/assets/lp/vis/n3_720.webp 720w, /assets/lp/vis/n3_1440.webp 1440w" sizes="(min-width: 900px) 300px, (min-width: 600px) 228px, 100vw" />
+              <img src="/assets/lp/vis/n3_720.jpg" width="720" height="480" loading="lazy" decoding="async" alt="On a kitchen table: two gallon jugs of water, a battery lantern, batteries, a camp stove with a pot, an index card reading &quot;Water for 14 days: 4 people × 1 gal × 14 days = 56 gal&quot;, a checklist titled &quot;House or apartment?&quot; with red ticks, a box of matches, Workbook 3, and a sticky note reading &quot;Live, 6 PM Central, Thu Jan 21&quot;." />
+            </picture>
+            <div class="n"><b>3</b><small>Thu · Jan 21</small><i class="live">Live · 6&nbsp;PM Central</i></div><div class="t"><h3>Water and power when the lights go out</h3><p>For a house or an apartment. Even if everything you own runs on electricity.</p></div></li>
+          <li class="night">
+            <picture class="np">
+              <source type="image/avif" srcset="/assets/lp/vis/n4_720.avif 720w, /assets/lp/vis/n4_1440.avif 1440w" sizes="(min-width: 900px) 300px, (min-width: 600px) 228px, 100vw" />
+              <source type="image/webp" srcset="/assets/lp/vis/n4_720.webp 720w, /assets/lp/vis/n4_1440.webp 1440w" sizes="(min-width: 900px) 300px, (min-width: 600px) 228px, 100vw" />
+              <img src="/assets/lp/vis/n4_720.jpg" width="720" height="480" loading="lazy" decoding="async" alt="On a kitchen table: a sheet titled &quot;Every step, up to three months&quot; with four boxes (72 hours, 2 weeks, 1 month, 3 months) filled in by hand, a binder labeled &quot;Our family plan&quot; with tabs for Nights 1 to 4, a handwritten &quot;Pantry: 3 months&quot; list, Workbook 4, a red marker, and a sticky note reading &quot;Live, 6 PM Central, Fri Jan 22&quot;." />
+            </picture>
+            <div class="n"><b>4</b><small>Fri · Jan 22</small><i class="live">Live · 6&nbsp;PM Central</i></div><div class="t"><h3>Every step after that, up to three months</h3><p>Three days. Two weeks. A month. Three months. You'll know exactly what to do next.</p></div></li>
+        </ol>
+        <div class="cta"><p class="pre">All four nights are free.</p><a class="btn" href="#register" data-to-form="nights">Save my free seat</a></div>
+      </div>
+    </section></div>
+    <section class="sec ink seat" id="free">
+      <div class="wrap two">
+        <div>
+          <h2><span class="mk mk-swipe" data-mk>Free</span> with your seat</h2>
+          <figure class="shot seat-pic">
+            <picture>
+              <source type="image/avif" srcset="/assets/lp/vis/seat_1120.avif 1120w, /assets/lp/vis/seat_1600.avif 1600w" sizes="(min-width: 900px) 560px, 100vw" />
+              <source type="image/webp" srcset="/assets/lp/vis/seat_1120.webp 1120w, /assets/lp/vis/seat_1600.webp 1600w" sizes="(min-width: 900px) 560px, 100vw" />
+              <img src="/assets/lp/vis/seat_1120.jpg" width="1120" height="896" loading="lazy" decoding="async"
+                   alt="Everything that comes free with your seat, together on a table: a laptop showing Dr. Stella Immanuel live on Night 1, a tablet with the replays of all four nights, the four printed workbooks for Nights 1 to 4, a printed Readiness Score report reading 60%, Growing Stronger, and a phone showing the same result." />
+            </picture>
+          </figure>
+        </div>
+        <div>
+          <ul class="ticket sheet">
+            <li>Four live nights with Dr.&nbsp;Stella</li>
+            <li>Dr.&nbsp;Stella's Readiness Score test, right after you sign up</li>
+            <li>A workbook for every night</li>
+            <li>A free replay of every night</li>
+          </ul>
+          <p class="small">You get each workbook's password at the end of that night.</p>
+          <div class="cta"><p class="pre">It takes one minute.</p><a class="btn" href="#register" data-to-form="seat">Save my free seat</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 DR. STELLA (Copy 01c v0.3, built to Foundation: Message's brief): why her, for my house. The test first (Texas 2021),
+         then the years, the mistake with its ending, today, teaching. Red mark: "had power". The "Today" block needs Charles's OK
+         (it shows where she does this); if he says no, delete that <li> and the rest stands. Picture: the current one until Brand
+         has real ones (her saying the Texas line on video, her storehouse, solar, farm). -->
+    <section class="sec host" id="host">
+      <div class="wrap two">
+        <div>
+          <p class="kicker">February 2021</p>
+          <h2>The power went out across Texas for days. Dr.&nbsp;Stella's house <span class="nb"><span class="mk mk-swipe" data-mk>had power.</span></span></h2>
+          <div class="photo shot">
+            <picture>
+              <source type="image/avif" srcset="/assets/lp/vis/host_1120.avif" />
+              <source type="image/webp" srcset="/assets/lp/vis/host_1120.webp" />
+              <img src="/assets/lp/vis/host_1120.jpg" width="1120" height="1200" loading="lazy" decoding="async"
+                   alt="Two photos of Dr. Stella Immanuel taped to a wall beside a February 2021 newspaper clipping about the Texas freeze and two handwritten cards." />
+            </picture>
+            <p class="name ink">Dr.&nbsp;Stella Immanuel · pastor · your host</p>
+          </div>
+        </div>
+        <div>
+          <ol class="tl">
+            <li><b>2015</b>She starts getting her own house ready. People thought she was crazy.</li>
+            <li><b>The hard way</b><strong>$50,000</strong> paid to a solar company, and still not the power she needed. So she studied solar and built her own.<span class="aside">Mice in the rice and the beans. Food nobody would eat. She made those mistakes too.</span></li>
+            <li class="hot"><b>Feb 2021</b>Texas loses power for days. Her house has power.</li>
+            <li><b>2026</b>She teaches it live, online and in person.</li>
+            <li class="hot" data-today><b>Today</b>Her own storehouse. The solar she built. A working farm outside Houston. A food bank that feeds people.</li>
+          </ol>
+          <p class="close">You get the plan she had to find the hard way.</p>
+          <div class="cta"><p class="pre">Learn from her mistakes, not yours.</p><a class="btn" href="#register" data-to-form="host">Save my free seat</a></div>
+          <!-- Real messages from people she has taught, with permission. None exist yet: hidden until PNS_CONFIG.showStudentMessages
+               is true. Put each one in its own <li><q>...</q><span>first name, state</span></li>. Never invent one. -->
+          <div class="said" data-student-messages hidden>
+            <h3>From people she has taught</h3>
+            <ul></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 IS THIS FOR ME: torn paper. What she says in heavy type, one line back. No red. -->
+    <div class="lift"><section class="sec paper" id="for-me">
+      <div class="wrap">
+        <h2>Is this for me?</h2>
+        <ul class="forme">
+          <li><b>"I live in an apartment."</b><span>You don't need land. Night three is for you.</span></li>
+          <li><b>"I don't have much to spend."</b><span>Start where you are. Build steadily.</span></li>
+          <li><b>"I'm starting from zero."</b><span>Good. Night two plans your first 72 hours.</span></li>
+          <li><b>"I already have supplies."</b><span>Night four shows what is done and what is missing.</span></li>
+          <li><b>"My family thinks I'm overdoing it."</b><span>Bring them to night one. It starts with Joseph.</span></li>
+        </ul>
+        <div class="cta"><p class="pre">Start where you are.</p><a class="btn" href="#register" data-to-form="forme">Save my free seat</a></div>
+      </div>
+    </section></div>
+
+    <!-- 6 FREE WITH YOUR SEAT: ink ground, one paper ticket. Red mark: "Free". -->
+
+    <!-- 7 QUICK ANSWERS: white, native details, closed. No red. -->
+    <section class="sec" id="faq">
+      <div class="wrap">
+        <h2>Quick answers</h2>
+        <div class="faq">
+          <details><summary>Is it really free?</summary><p>Yes. All four nights are free. You don't need a card to save your seat.</p></details>
+          <details><summary>What is it, exactly?</summary><p>A free online event. Four live classes with Dr.&nbsp;Stella Immanuel, one each night, on getting your house ready for an emergency.</p></details>
+          <details><summary>When is it?</summary><p>Tuesday, January 19 to Friday, January 22, 2027. Every night starts at 6&nbsp;PM Central (US time).</p></details>
+          <details><summary>How do I watch?</summary><p>On your phone or your computer, from home. We email you the link. There is nothing to download.</p></details>
+          <details><summary>What if I'm working?</summary><p>Every night has a free replay. Come live if you can: on night two you build your plan with Dr.&nbsp;Stella.</p></details>
+          <!-- Shown only when PNS_CONFIG.showOfferFaq is true (pending Charles: Dec 12 rule says registration assets say nothing about an offer). -->
+          <details data-offer-faq hidden><summary>Is there an offer?</summary><p>Yes. On the last night Dr.&nbsp;Stella tells you about a paid program. It is optional, and the four nights are free.</p></details>
+          <details><summary>Is this about fear?</summary><p>No. Nobody knows what 2027 will bring. This is about having a plan, so you are prepared and not scared.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 FINAL: torn paper, her smile, the date ringed. Red mark: the ring. -->
+    <div class="lift"><section class="sec paper final" id="final">
+      <div class="wrap">
+        <div class="txt">
+          <h2>Don't wait till something happens.</h2>
+          <p class="what">A free online event. Starts Tuesday, January 19, 6&nbsp;PM Central.</p>
+          <p class="date"><span class="mk mk-ring" data-mk>Jan 19 to 22</span></p>
+          <div class="cta"><a class="btn" href="#register" data-to-form="final">Save my free seat</a><p class="motto">Be prepared, not scared.</p></div>
+        </div>
+        <img class="her" src="/assets/lp/stella_orange.webp" width="1100" height="918" alt="Dr. Stella Immanuel, smiling" loading="lazy" decoding="async" />
+      </div>
+    </section></div>
   </main>
 
-  <footer class="site-footer">
+  <footer class="foot">
     <div class="wrap">
-      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
+      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr.&nbsp;Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
       <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
-      <p>Educational content only. Not medical, legal or financial advice.</p>
+      <p>Prepared, Not Scared 2027 is a free online event about getting your household ready for an emergency. It makes no predictions about what will happen in 2027.</p>
+      <p class="biz-line">We run free live online events and paid educational programs on household preparedness.</p>
+      <p>Educational content only. Not professional, legal or financial advice.</p>
+      <p>This site is not part of Facebook or Meta Platforms, Inc.</p>
     </div>
   </footer>
+
+  <!-- Sticky phone CTA: funnel.js adds .show once the form has scrolled off, and hides it while a section button is on screen. -->
+  <div id="m-cta"><a class="btn" href="#register" data-to-form="sticky">Save my free seat · Jan 19 to 22</a></div>
+
+  <script src="/funnel/calendar.js?v=139ea54"></script>
+  <script src="/funnel/form-helpers.js?v=139ea54"></script>
+  <script src="/funnel/funnel.js?v=139ea54"></script>
 </body>
 </html>

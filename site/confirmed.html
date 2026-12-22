@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>You're in · Prepared, Not Scared 2027</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/funnel/landing.css?v=139ea54" />
+  <link rel="stylesheet" href="/funnel/after.css?v=139ea54" />
+  <script src="/funnel/config.js?v=139ea54"></script>
+  <script src="/funnel/head.js?v=139ea54"></script>
+</head>
+<!-- Copy: Copy & Scripts thank-you copy v1.0 (ook_agents pns/work/copy/funnel/02_thank_you_page.md), word for word. Not approved yet.
+     VIP version shows ONLY with ?vip=1 in the URL (Whop's after-checkout redirect), never from stored state.
+     Look: Brand & Style, landing v2 look (ook_agents pns/work/brand/pages_after/). Same words, same hooks; this page loads
+     landing.css + after.css and no longer loads funnel.css or the Google fonts. -->
+<body data-page="confirmed" class="after">
+  <header class="top">
+    <div class="wrap">
+      <div>
+        <a class="wm" href="/">Prepared, Not Scared 2027</a>
+        
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="a-top">
+      <div class="wrap">
+        <div data-ga>
+          <h1 data-noname-h1><span class="mk mk-swipe" data-mk>Confirmed.</span> <span class="l2">3 quick steps left.</span></h1>
+          <h1 data-name-h1 hidden><span class="mk mk-swipe" data-mk>Confirmed,</span> <span data-fill="first-name"></span>. <span class="l2">3 quick steps left.</span></h1>
+          <p class="sub">Your free seat is saved for all four nights. Do these three now, so you don't miss a thing.</p>
+        </div>
+        <div data-vip hidden>
+          <h1><span class="mk mk-swipe" data-mk>Confirmed.</span> You're VIP. <span class="l2">3 quick steps left.</span></h1>
+          <p class="sub">Your VIP Q&amp;A is at 5&nbsp;PM Central, one hour before each night. Do these three now, so you don't miss a thing.</p>
+        </div>
+        <ol class="ty-check" aria-label="Your steps">
+          <li class="done">Seat saved</li>
+          <li data-check="cal">Calendar</li>
+          <li data-check="score">Score</li>
+          <li data-check="invite">Invite</li>
+        </ol>
+        <p class="small-line">Tuesday, January 19 to Friday, January 22 · 6&nbsp;PM Central · Online, you watch from home</p>
+      </div>
+    </section>
+
+    <!-- Second chance for text / WhatsApp reminders (Accounts, Dec 18). Shown ONLY right after a sign-up in this tab
+         where no box was ticked (funnel.js reads sessionStorage "pns_optin"; never from a link), for one channel:
+         SMS for US numbers, WhatsApp for the rest. Unticked, optional, never blocks anything. The wording and version
+         must stay identical to the boxes on / (tests/consent-wording.test.js checks it). -->
+    <section class="optin-again" id="optin-again" hidden>
+      <div class="wrap">
+        <form class="optin-card" name="messaging-optin" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="pns_hp" novalidate>
+          <input type="hidden" name="form-name" value="messaging-optin" />
+          <div class="hp" aria-hidden="true"><input name="pns_hp" tabindex="-1" autocomplete="off" aria-label="Leave empty" /></div>
+          <h2 data-ch="sms">Get text reminders before each night</h2>
+          <h2 data-ch="whatsapp" hidden>Get WhatsApp reminders before each night</h2>
+          <p class="optin-to">To <b data-fill="optin-phone"></b></p>
+          <div class="optin" data-channel="sms" data-consent-version="sms_v3">
+            <input id="o-sms" type="checkbox" name="sms_consent" value="true" autocomplete="off" />
+            <label for="o-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+          </div>
+          <div class="optin" data-channel="whatsapp" data-consent-version="whatsapp_v2" hidden>
+            <input id="o-whatsapp" type="checkbox" name="whatsapp_consent" value="true" autocomplete="off" />
+            <label for="o-whatsapp"><strong>Yes, message me on WhatsApp.</strong> I agree to receive messages from Prepared, Not Scared 2027 on WhatsApp at the number provided, including event reminders, access links and offers. Consent is not a condition of purchase. You can opt out at any time by replying STOP. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+          </div>
+          <!-- Filled in by /funnel/funnel.js. Listed so Netlify Forms stores them. -->
+          <input type="hidden" name="email" />
+          <input type="hidden" name="phone" />
+          <input type="hidden" name="phone_country" />
+          <input type="hidden" name="sms_consent_at" />
+          <input type="hidden" name="sms_consent_version" />
+          <input type="hidden" name="sms_consent_text" />
+          <input type="hidden" name="whatsapp_consent_at" />
+          <input type="hidden" name="whatsapp_consent_version" />
+          <input type="hidden" name="whatsapp_consent_text" />
+          <input type="hidden" name="page_url" />
+          <input type="hidden" name="internal" />
+          <div class="form-error" role="alert" aria-live="polite"></div>
+          <button type="submit" class="btn">Send me reminders</button>
+        </form>
+        <p class="optin-done" role="status" hidden></p>
+      </div>
+    </section>
+
+    <div class="lift"><section class="sec paper a-steps ty">
+      <div class="wrap">
+        <div class="ty-steps">
+          <div class="step" id="step-cal" data-step="cal">
+            <div class="step-head">
+              <div class="step-num">1</div>
+              <div>
+                <h2 data-ga>Add the 4 nights to your calendar</h2>
+                <h2 data-vip hidden>Add the 4 nights and your VIP Q&amp;A to your calendar</h2>
+                <p class="step-line">One tap. The link to watch is inside each event.</p>
+              </div>
+            </div>
+            <picture class="step-pic">
+              <source type="image/avif" srcset="/assets/lp/after/step_cal_720.avif 720w, /assets/lp/after/step_cal_1440.avif 1440w" sizes="(min-width: 900px) 340px, 100vw" />
+              <source type="image/webp" srcset="/assets/lp/after/step_cal_720.webp 720w, /assets/lp/after/step_cal_1440.webp 1440w" sizes="(min-width: 900px) 340px, 100vw" />
+              <img src="/assets/lp/after/step_cal_720.jpg" width="720" height="450" alt="A phone on a pale wooden table showing a calendar with a red banner &quot;4 nights added&quot;: January 2027 with Tuesday 19 to Friday 22 circled in red, and four events, &quot;Prepared, Not Scared 2027 · Night 1&quot; to &quot;Night 4&quot;, each at 6:00 PM Central with a red tick. A red pencil lies beside it." decoding="async" />
+            </picture>
+            <a class="btn btn-block" data-cal="google" data-step-done="cal" href="#">Add to Google Calendar</a>
+            <p class="cal-alt"><a data-cal="ics" data-step-done="cal" href="/prepared-not-scared-2027.ics">Apple or Outlook calendar</a></p>
+            <p class="cal-alt" data-vip hidden><a data-cal="google-vip" data-step-done="cal" href="#">VIP Q&amp;A: Google Calendar</a></p>
+          </div>
+
+          <div class="step" id="step-score" data-step="score">
+            <div class="step-head">
+              <div class="step-num">2</div>
+              <div>
+                <h2>Take Dr.&nbsp;Stella's Readiness Score</h2>
+                <p class="step-line" data-score="live" hidden>See where your house stands today. <span data-fill="score-minutes">3-5</span> minutes.</p>
+                <p class="step-line" data-score="soon">See where your house stands today. We're sending it to your email.</p>
+              </div>
+            </div>
+            <picture class="step-pic">
+              <source type="image/avif" srcset="/assets/lp/after/step_score_720.avif 720w, /assets/lp/after/step_score_1440.avif 1440w" sizes="(min-width: 900px) 340px, 100vw" />
+              <source type="image/webp" srcset="/assets/lp/after/step_score_720.webp 720w, /assets/lp/after/step_score_1440.webp 1440w" sizes="(min-width: 900px) 340px, 100vw" />
+              <img src="/assets/lp/after/step_score_720.jpg" width="720" height="450" alt="A phone on a kitchen table showing Dr. Stella's Readiness Score result: &quot;60%&quot;, &quot;Growing Stronger&quot; on a red marker band, and the score by area with bars for Energy, Water & Utilities 50%, Land, Food & Agriculture 67% and Family & Household 100%. Next to it, the cover of Workbook 1 with a large red &quot;1&quot;, and a pencil." decoding="async" />
+            </picture>
+            <div data-score="live" hidden>
+              <a class="btn btn-block" id="score-btn" data-step-done="score" href="#">Take my Readiness Score</a>
+            </div>
+          </div>
+
+          <div class="step" id="step-invite" data-step="invite">
+            <div class="step-head">
+              <div class="step-num">3</div>
+              <div>
+                <h2>Invite one person</h2>
+                <p class="step-line">Don't prepare by yourself. Your sister. Your husband. Your children.</p>
+              </div>
+            </div>
+            <picture class="step-pic">
+              <source type="image/avif" srcset="/assets/lp/after/step_invite_720.avif 720w, /assets/lp/after/step_invite_1440.avif 1440w" sizes="(min-width: 900px) 340px, 100vw" />
+              <source type="image/webp" srcset="/assets/lp/after/step_invite_720.webp 720w, /assets/lp/after/step_invite_1440.webp 1440w" sizes="(min-width: 900px) 340px, 100vw" />
+              <img src="/assets/lp/after/step_invite_720.jpg" width="720" height="450" alt="A phone on a red linen cloth beside a cup of coffee, showing a text conversation with Grace. The sent message reads &quot;Come with me to Prepared, Not Scared 2027, a free online event with Dr. Stella. 4 nights, Jan 19-22, 6 PM Central: preparednotscared.org&quot;, and Grace has replied &quot;I'm in!&quot;." decoding="async" loading="lazy" />
+            </picture>
+            <a class="btn btn-block btn-2" id="share-btn" data-step-done="invite" href="#" data-message="I just signed up for Dr. Stella Immanuel's free online event, Prepared, Not Scared 2027. Four nights on getting your house ready for an emergency. Jan 19 to 22, 6 PM Central. Come with me: https://preparednotscared.org">Send them the link</a>
+            <p class="share-msg" id="share-msg" role="status" hidden></p>
+          </div>
+        </div>
+
+        <div class="ty-notes">
+          <div class="ty-wb">
+            <h2>Your 4 workbooks</h2>
+            <p>Every night has its own workbook. Dr.&nbsp;Stella gives the password live, at the end of that night. Come, and stay to the end.</p>
+          </div>
+          <div class="ty-mail">
+            <h2>Check your email</h2>
+            <p>Your link to watch is in an email from Dr.&nbsp;Stella Immanuel. Not there in ten minutes? Look in spam or promotions and move it to your inbox, so you get the reminders.</p>
+            <p data-sms-line hidden>You asked for text reminders. We'll text you before each night. Reply STOP at any time to end them.</p>
+          </div>
+        </div>
+      </div>
+    </section></div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>© 2026 PRGN Live Events LLC. Prepared, Not Scared 2027 is presented by Dr. Stella Immanuel (DrStellaMD) and operated by PRGN Live Events LLC, 1500 N Grant St, Denver, CO 80203.</p>
+      <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@preparednotscared.org">support@preparednotscared.org</a></p>
+      <p>Prepared, Not Scared 2027 is a free online event about getting your household ready for an emergency. It makes no predictions about what will happen in 2027.</p>
+      <p class="biz-line">We run free live online events and paid educational programs on household preparedness.</p>
+      <p>Educational content only. Not professional, legal or financial advice.</p>
+      <p>This site is not part of Facebook or Meta Platforms, Inc.</p>
+    </div>
+  </footer>
+
+  <script src="/funnel/calendar.js?v=139ea54"></script>
+  <script src="/funnel/funnel.js?v=139ea54"></script>
+</body>
+</html>
