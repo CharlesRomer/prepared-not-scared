@@ -465,3 +465,5 @@
 @media (min-width: 900px) { .after .live-top h1.live-title { font-size: 40px; max-width: none; } }
 .after .yt-alt { margin: 10px 0 0; font-size: 14px; } .after .yt-alt a { color: #cfc4b4; }
 @media (prefers-reduced-motion: reduce) { .after .live-pill .dot { animation: none; } }
+/* Desktop: keep the video short enough that the dropped button is on screen without scrolling */
+@media (min-width: 900px) { .after .live-video .vsl { max-width: max(560px, calc((100vh - 380px) * 16 / 9)); } .after .live-top:has(#live-video:not([hidden])) { padding-top: 64px; } }
