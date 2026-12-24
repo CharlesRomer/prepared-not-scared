@@ -418,7 +418,7 @@
         } catch (x) {}
         var wait = 0;
         if (window.fbq && !data.internal) {
-          try { window.fbq('track', 'CompleteRegistration', { content_name: 'pns2027' }, { eventID: data.meta_event_id }); } catch (x) {}
+          try { window.pnsFbq && window.pnsFbq('CompleteRegistration', { content_name: 'pns2027' }, data.meta_event_id); } catch (x) {}
           wait = 350; // let the pixel request leave before the page changes
         }
         phIdentify(reg.email); window.pnsTrack && window.pnsTrack('registered', { utm_source: attr.utm_source || '', utm_content: attr.utm_content || '', sms: !!reg.sms });
@@ -576,16 +576,20 @@
     });
   }
 
-  // Meta Purchase ($47) on /confirmed?vip=1 (the checkout's after-payment redirect). Browser only; once per buyer.
+  // Meta Purchase ($47) on /confirmed?vip=1: browser copy ONLY when the redirect carries a payment id (then it dedups with the
+  // server copy). Otherwise the Whop webhook's CAPI Purchase alone counts the sale.
   function trackVipPurchase(reg) {
     if (!window.fbq || window.PNS_INTERNAL) return;
     var qs = new URLSearchParams(location.search);
     var pid = '';
     (C.purchaseIdParams || []).some(function (k) { pid = qs.get(k) || ''; return !!pid; });
-    var id = pid ? 'vip_' + pid : (reg.email ? 'vip_' + reg.email : 'vip_anon');
+    // No payment id in the URL (Whop's redirect carries none today) = don't fire: the server's CAPI Purchase (event_id
+    // vip_<payment id>, from the Whop webhook) is the one Meta counts, and a browser copy with a different ID would double it.
+    if (!pid) return;
+    var id = 'vip_' + pid;
     var key = 'pns_vip_purchase_' + id;
     try { if (localStorage.getItem(key)) return; localStorage.setItem(key, String(Date.now())); } catch (e) {}
-    try { window.fbq('track', 'Purchase', { value: C.vipPrice, currency: 'USD', content_name: 'pns2027_vip' }, { eventID: id.slice(0, 99) }); } catch (e) {}
+    try { window.pnsFbq && window.pnsFbq('Purchase', { value: C.vipPrice, currency: 'USD', content_name: 'pns2027_vip' }, id.slice(0, 99)); } catch (e) {}
   }
 
   // =====================================================================
@@ -1041,7 +1045,7 @@
       Object.keys(data).forEach(function (k) { if (k !== 'event') nf.set(k, data[k] === true ? 'true' : data[k] === false ? 'false' : String(data[k])); });
       try { fetch('/', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: nf.toString() }).catch(function () {}); } catch (e) {}
       // Pixel: the event name only. No answers, no band, no area (nothing she told us goes to Meta).
-      if (window.fbq && !window.PNS_INTERNAL) { try { window.fbq('trackCustom', 'ReadinessScoreCompleted'); } catch (e) {} }
+      if (window.pnsFbq) { try { window.pnsFbq('ReadinessScoreCompleted', null, null, true); } catch (e) {} }
       window.pnsTrack && window.pnsTrack('score_completed', { band: res.band, pct: res.pct });
     }
     function fill(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
