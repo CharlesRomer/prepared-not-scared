@@ -76,7 +76,24 @@ function client({ token, locationId, deadline }) {
       const c = j.contact || {};
       const id = c.id || c._id;
       if (!id) throw new GhlError('GHL upsert: no contact id in response');
-      return { id, isNew: !!j.new, tags: Array.isArray(c.tags) ? c.tags.map(t => String(t).toLowerCase()) : [] };
+      return { id, isNew: !!j.new, email: String(c.email || '').toLowerCase(), tags: Array.isArray(c.tags) ? c.tags.map(t => String(t).toLowerCase()) : [] };
+    },
+    // Who already owns this email / phone in the location (null = nobody). Uses GHL's duplicate lookup, then the
+    // search endpoint as a fallback. Any failure throws; callers treat that as "unknown" and keep going.
+    async findBy(field, value) {
+      const q = field === 'email' ? `email=${encodeURIComponent(value)}` : `number=${encodeURIComponent(value)}`;
+      let c = null;
+      try {
+        const j = await call('GET', `/contacts/search/duplicate?locationId=${encodeURIComponent(locationId)}&${q}`);
+        c = j && j.contact ? j.contact : null;
+      } catch (e) {
+        if (e.status !== 404 && e.status !== 400 && e.status !== 422) throw e;
+        const j = await call('POST', '/contacts/search', { locationId, pageLimit: 1, filters: [{ field, operator: 'eq', value }] });
+        c = j && Array.isArray(j.contacts) && j.contacts[0] ? j.contacts[0] : null;
+      }
+      if (!c) return null;
+      const id = c.id || c._id;
+      return id ? { id, email: String(c.email || '').toLowerCase(), phone: String(c.phone || '') } : null;
     },
     updateFields(contactId, customFields) {
       return customFields.length ? call('PUT', `/contacts/${encodeURIComponent(contactId)}`, { customFields }) : Promise.resolve({});
