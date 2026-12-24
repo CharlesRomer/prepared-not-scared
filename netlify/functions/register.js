@@ -21,6 +21,8 @@ const email = require('./lib/confirmation-email');
 // Readiness Score v2: the same words and math the page uses. The server recomputes every number from the 30 answers.
 const SCORE_DATA = require('../../site/funnel/score-content.js');
 const SCORE = require('../../site/funnel/score-core.js');
+const When = require('../../site/funnel/when.js');
+const EVENT = require('./lib/event');
 
 const PNS_LOCATION_DEFAULT = 'TVXBIkNqrQ4ZS0UvnoKk';
 const CDR_LOCATION_DEFAULT = 'DFP2ZxMAUJBlGkoQlwyI';
@@ -196,8 +198,11 @@ async function pnsChain(r, env, deadline) {
       c = await api.upsert(contact);
     }
 
+    // Event week (Viktor, Dec 24): pns2027-late-n2..n4 = joined with Night N next, pns2027-after-live = after Night 4.
+    // Server clock, never the browser's. Nothing before Night 1.
+    const joinTag = When.joinTag(EVENT, Date.now());
     const tags = ['pns2027', 'pns2027-registered']
-      .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : []);
+      .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : [], joinTag ? [joinTag] : []);
     const jobs = [api.addTags(c.id, tags)];
 
     // First sign-up for this contact (no pns2027-registered tag yet): also store its ad in the pns_first_* fields,

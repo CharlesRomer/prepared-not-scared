@@ -55,7 +55,7 @@
       </div>
       <div class="wrap">
         <div class="head">
-          <p class="eyebrow"><span class="mk mk-ring date" data-mk>Jan 19 to 22 · 6&nbsp;PM Central</span></p>
+          <p class="eyebrow"><span class="mk mk-ring date" data-mk data-when="eyebrow">Jan 19 to 22 · 6&nbsp;PM Central</span></p>
           <!-- Headline A = control (default). B = the hv-variant arm, only shown when PNS_CONFIG.heroTest is on (or ?hero=variant). -->
           <div class="hv-control">
             <h1>If something crazy happens in 2027, will your family be okay?</h1>
@@ -66,13 +66,15 @@
             <p class="sub">Get the plan to get your house ready for an emergency. Free, live online, over four nights with Dr.&nbsp;Stella Immanuel.</p>
           </div>
           <ul class="four"><li>Food</li><li>Water</li><li>Power</li><li>A family plan</li></ul>
+          <!-- Event week only (funnel.js applyWhen): which night is next and what a late joiner missed. -->
+          <p class="late" data-when="late" hidden></p>
         </div>
         <div class="l">
           <!-- Wistia VSL (config.regVslWistiaId) replaces the poster when set. Until then: poster + play square + "Video coming"
                (previews), or her photo alone when config.regVslComingSoon is false (if ads start before the VSL is in). -->
           <div class="video" id="reg-vsl" data-wistia-key="regVslWistiaId"><picture><source type="image/avif" srcset="/assets/lp/poster_640.avif 640w, /assets/lp/poster_960.avif 960w, /assets/lp/poster_1280.avif 1280w" sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1099px) calc(100vw - 544px), 576px" /><source type="image/webp" srcset="/assets/lp/poster_640.webp 640w, /assets/lp/poster_960.webp 960w, /assets/lp/poster_1280.webp 1280w" sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1099px) calc(100vw - 544px), 576px" /><img src="/assets/lp/poster.jpg" width="1280" height="720" alt="Dr. Stella Immanuel" fetchpriority="high" /></picture><span class="play" aria-hidden="true"></span><span class="soon">Video coming</span></div>
           <div class="facts sheet" aria-label="Event details">
-            <div>When<b>Jan 19 to 22</b>Tuesday to Friday</div>
+            <div>When<b data-when="when-b">Jan 19 to 22</b><span data-when="when-s">Tuesday to Friday</span></div>
             <div>Time<b>6&nbsp;PM Central</b>US time, every night</div>
             <div>Where<b>Online</b>You watch from home</div>
             <div>Cost<b>Free</b>No card needed</div>
@@ -334,7 +336,7 @@
             </picture>
             <div class="n"><b>4</b><small>Fri · Jan 22</small><i class="live">Live · 6&nbsp;PM Central</i></div><div class="t"><h3>Every step after that, up to three months</h3><p>Three days. Two weeks. A month. Three months. You'll know exactly what to do next.</p></div></li>
         </ol>
-        <div class="cta"><p class="pre">All four nights are free.</p><a class="btn" href="#register" data-to-form="nights">Save my free seat</a></div>
+        <div class="cta"><p class="pre" data-when="pre">All four nights are free.</p><a class="btn" href="#register" data-to-form="nights">Save my free seat</a></div>
       </div>
     </section></div>
     <section class="sec ink seat" id="free">
@@ -441,7 +443,7 @@
       <div class="wrap">
         <div class="txt">
           <h2>Don't wait till something happens.</h2>
-          <p class="what">A free online event. Starts Tuesday, January 19, 6&nbsp;PM Central.</p>
+          <p class="what" data-when="what">A free online event. Starts Tuesday, January 19, 6&nbsp;PM Central.</p>
           <p class="date"><span class="mk mk-ring" data-mk>Jan 19 to 22</span></p>
           <div class="cta"><a class="btn" href="#register" data-to-form="final">Save my free seat</a><p class="motto">Be prepared, not scared.</p></div>
         </div>
@@ -463,6 +465,8 @@
 
   <!-- Sticky phone CTA: funnel.js adds .show once the form has scrolled off, and hides it while a section button is on screen. -->
   <div id="m-cta"><a class="btn" href="#register" data-to-form="sticky">Save my free seat · Jan 19 to 22</a></div>
+
+  <script src="/funnel/when.js?v=91a472b"></script>
 
   <script src="/funnel/calendar.js?v=91a472b"></script>
   <script src="/funnel/form-helpers.js?v=91a472b"></script>

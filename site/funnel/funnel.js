@@ -16,6 +16,16 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var page = document.body.getAttribute('data-page');
   var cal = Cal && C.sessions ? Cal.build(C) : null;
+  // Event-week clock (when.js): NOW() honours the ?now= fake clock on internal/preview browsers; storage timestamps keep Date.now().
+  var W = window.PNSWhen, NOW = function () { return W ? W.now() : Date.now(); };
+  var when = W && C.sessions ? W.phase(C, NOW()) : null;
+  var NIGHT_DAYS = ['Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  function nightWhen(p) {                          // "tonight at 6 PM Central" / "tomorrow, Wednesday, at 6 PM Central" / "Thursday at 6 PM Central"
+    if (p.rel === 'tonight') return 'tonight at 6\u00a0PM Central';
+    if (p.rel === 'tomorrow') return 'tomorrow, ' + NIGHT_DAYS[p.next] + ', at 6\u00a0PM Central';
+    return NIGHT_DAYS[p.next] + ' at 6\u00a0PM Central';
+  }
+  function missedList(n) { return n === 1 ? 'Night 1' : n === 2 ? 'Nights 1 and 2' : 'Nights 1 to ' + n; }
 
   function clean(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
   function b64url(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -120,7 +130,45 @@
   // =====================================================================
   // Registration page
   // =====================================================================
+  // Event week on the registration page (Viktor, Dec 24): say which night is next, mark the nights already held as
+  // replays, keep the form open. After Night 4 (its end): the replays line, "Get the free replays" buttons, form still open.
+  function applyWhen() {
+    var p = when;
+    if (!p || p.phase === 'before') return;
+    var set = function (sel, html) { $$(sel).forEach(function (el) { el.innerHTML = html; el.hidden = false; }); };
+    var nights = $$('.nights .night');
+    document.body.classList.add('when-' + p.phase);
+    if (p.phase === 'week') {
+      var n = p.next + 1, live = p.rel === 'live';
+      set('[data-when="eyebrow"]', 'Night ' + n + ' · ' + (live ? 'Live right now' : p.rel === 'tonight' ? 'Tonight, 6\u00a0PM Central' : p.rel === 'tomorrow' ? 'Tomorrow, 6\u00a0PM Central' : NIGHT_DAYS[p.next] + ', 6\u00a0PM Central'));
+      set('[data-when="late"]', (p.missed ? missedList(p.missed) + (p.missed === 1 ? ' has' : ' have') + ' already happened. Sign up now and the replay' + (p.missed === 1 ? ' is' : 's are') + ' yours to watch today, free. Then ' : 'Sign up now and ') +
+        (live ? 'join Night ' + n + ' live, right now.' : 'be with us live for Night ' + n + ' ' + nightWhen(p) + '.'));
+      set('[data-when="when-b"]', live ? 'Live now' : p.rel === 'tonight' ? 'Tonight' : p.rel === 'tomorrow' ? 'Tomorrow' : NIGHT_DAYS[p.next]);
+      set('[data-when="when-s"]', 'Night ' + n + ' of 4 · ' + ['Tue', 'Wed', 'Thu', 'Fri'][p.next] + ' Jan ' + (19 + p.next));
+      set('[data-when="what"]', 'A free online event. Night ' + n + (live ? ' is live right now.' : ' is ' + nightWhen(p) + '.'));
+      set('[data-when="pre"]', 'Still free. The replays of the nights you missed come with your seat.');
+      nights.forEach(function (li, i) {
+        var tag = $('.n i', li);
+        if (i < p.next) { li.classList.add('past'); if (tag) tag.textContent = 'Replay · Free with your seat'; }
+        else if (i === p.next) { li.classList.add('next'); if (tag) tag.textContent = live ? 'Live right now' : p.rel === 'tonight' ? 'Tonight · 6\u00a0PM Central' : 'Next · 6\u00a0PM Central'; }
+      });
+      $$('#m-cta .btn').forEach(function (a) { a.textContent = live ? 'Save my free seat · Night ' + n + ' is live' : 'Save my free seat · Night ' + n + ' ' + (p.rel === 'tonight' ? 'tonight' : p.rel === 'tomorrow' ? 'tomorrow' : NIGHT_DAYS[p.next]); });
+    } else {                                       // after
+      set('[data-when="eyebrow"]', p.replayOpen ? 'Replays free until Sunday, Jan 24' : 'The live nights have ended');
+      set('[data-when="late"]', p.replayOpen ? 'The four live nights are over, and the replays are free until Sunday, January 24. Sign up and we send you the link to watch them.'
+        : 'The four live nights and the free replays have ended. Leave your name and email and we will tell you when Dr.\u00a0Stella does this again.');
+      set('[data-when="when-b"]', p.replayOpen ? 'Replays' : 'Ended'); set('[data-when="when-s"]', p.replayOpen ? 'Free until Sun Jan 24' : 'Jan 19 to 22, 2027');
+      set('[data-when="what"]', p.replayOpen ? 'A free online event. The replays are free until Sunday, January 24.' : 'A free online event, held January 19 to 22, 2027.');
+      set('[data-when="pre"]', p.replayOpen ? 'All four replays are free until Sunday.' : 'All four nights were free.');
+      nights.forEach(function (li) { var tag = $('.n i', li); li.classList.add('past'); if (tag) tag.textContent = p.replayOpen ? 'Replay · Free with your seat' : 'Held live · 6\u00a0PM Central'; });
+      var lbl = p.replayOpen ? 'Get the free replays' : 'Keep me posted';
+      $$('[data-to-form], #register button[type="submit"]').forEach(function (b) { b.textContent = lbl; });
+      $$('#register h2').forEach(function (h) { h.textContent = lbl; });
+    }
+  }
+
   function initRegister() {
+    applyWhen();
     var regVsl = (C.regVslUseShort && C.regVslShortWistiaId) || C.regVslWistiaId;
     wistia($('#reg-vsl'), regVsl);
     if (!regVsl && C.regVslComingSoon === false) $$('#reg-vsl .play, #reg-vsl .soon').forEach(function (el) { el.remove(); });
@@ -441,27 +489,37 @@
   // =====================================================================
   function initConfirmed() {
     var reg = readReg();
-    // Live countdown to Night 1 (Charles, Dec 24). Once Night 1 has started: "Live now" + a link to /live.
+    // Live countdown (Charles, Dec 24) to the NEXT night (Viktor, Dec 24: late joiners all week). Live now: a link to /live.
+    // After Night 4: the replays (while they are up).
     var cd = $('#ty-cd');
     if (cd && (C.sessions || []).length) {
-      var t1 = new Date(C.sessions[0]).getTime(), cells = {};
+      var cells = {}, label = $('.ty-cd-label', cd), tiles = $('.ty-cd-tiles', cd), missed = $('[data-when="missed"]', cd);
       ['d', 'h', 'm', 's'].forEach(function (k) { cells[k] = $('[data-cd="' + k + '"]', cd); });
       var two = function (n) { return (n < 10 ? '0' : '') + n; };
       var tick = function () {
-        var left = t1 - Date.now();
-        if (left <= 0) {
+        var p = W ? W.phase(C, NOW()) : null;
+        if (!p || p.phase === 'after') {
           cd.classList.add('is-live');
-          $('.ty-cd-label', cd).innerHTML = 'We\u2019re live. <a href="/live">Watch here</a>';
-          $('.ty-cd-tiles', cd).hidden = true;
+          label.innerHTML = p && p.replayOpen ? 'The four live nights are over. <a href="/replay">Watch the replays</a>' : 'The four live nights are over.';
+          tiles.hidden = true;
           return;
         }
-        var sec = Math.floor(left / 1000);
+        if (missed && p.missed) { missed.innerHTML = 'Missed ' + missedList(p.missed) + '? <a href="/replay">Watch the replay' + (p.missed === 1 ? '' : 's') + '</a> before ' + (p.rel === 'live' ? 'you join' : 'tonight') + '.'; missed.hidden = false; }
+        if (p.liveNow) {
+          cd.classList.add('is-live');
+          label.innerHTML = 'Night ' + (p.next + 1) + ' is live now. <a href="/live">Watch here</a>';
+          tiles.hidden = true;
+          setTimeout(tick, 30e3);
+          return;
+        }
+        var left = p.nextStart - NOW(), sec = Math.floor(left / 1000);
+        label.textContent = 'Night ' + (p.next + 1) + ' starts in';
         cells.d.textContent = Math.floor(sec / 86400);
         cells.h.textContent = two(Math.floor(sec % 86400 / 3600));
         cells.m.textContent = two(Math.floor(sec % 3600 / 60));
         cells.s.textContent = two(sec % 60);
         if (left < 3600e3) cd.classList.add('soon');
-        setTimeout(tick, 1000 - (Date.now() % 1000));
+        setTimeout(tick, 1000 - (NOW() % 1000));
       };
       tick();
     }
@@ -674,7 +732,7 @@
       return true;
     }
     function render() {
-      var now = Date.now(), on = videoOn(now), id = on ? videoId() : '';
+      var now = NOW(), on = videoOn(now), id = on ? videoId() : '';
       // the video (and the holding page when it's off)
       if (id !== shown.video) {
         shown.video = id;
@@ -755,7 +813,7 @@
       if (t.length < 3) { m.textContent = 'Please type your question first.'; ask.text.focus(); return; }
       var btn = $('button[type=submit]', ask); btn.disabled = true; btn.classList.add('busy'); m.textContent = '';
       fetch('/api/live/question', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: t, name: ask.name.value.trim(), email: reg.email || '', night: String(nightIndex(Date.now()) + 1) }) })
+        body: JSON.stringify({ text: t, name: ask.name.value.trim(), email: reg.email || '', night: String(nightIndex(NOW()) + 1) }) })
         .then(function (r) { if (!r.ok) throw 0; ask.text.value = ''; m.textContent = ''; ask.classList.add('sent'); window.pnsTrack && pnsTrack('live_question', {}); })
         .catch(function () { m.textContent = "That didn't send. Please try again."; })
         .then(function () { btn.disabled = false; btn.classList.remove('busy'); });
@@ -817,7 +875,7 @@
 
   // /replay: one YouTube embed per night as the IDs arrive; after replayEndsAt, the "ended" line only.
   function initReplay() {
-    var closed = C.replayEndsAt && Date.now() > Date.parse(C.replayEndsAt) && !/[?&]open=1/.test(location.search);
+    var closed = C.replayEndsAt && NOW() > Date.parse(C.replayEndsAt) && !/[?&]open=1/.test(location.search);
     $$('[data-replay-open]').forEach(function (el) { el.hidden = !!closed; });
     $$('[data-replay-closed]').forEach(function (el) { el.hidden = !closed; });
     if (closed) return;
