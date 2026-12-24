@@ -41,12 +41,14 @@
   html.setAttribute('data-hero', arm);
   window.PNS_HERO = arm;
 
-  // 4) Meta pixel (dataset on Dr. Stella's ad account)
-  if (C.metaPixelId && !internal) {
+  // 4) Meta pixel(s): Dr. Stella's dataset, plus the Goshen one when metaPixelId2 is set. One fbq, two inits: every
+  //    track call then reaches both datasets with the same event ID, and each dataset deduplicates against its own CAPI copy.
+  if ((C.metaPixelId || C.metaPixelId2) && !internal) {
     /* eslint-disable */
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
-    window.fbq('init', C.metaPixelId);
+    if (C.metaPixelId) window.fbq('init', C.metaPixelId);
+    if (C.metaPixelId2) window.fbq('init', C.metaPixelId2);
     window.fbq('track', 'PageView');
   }
 
