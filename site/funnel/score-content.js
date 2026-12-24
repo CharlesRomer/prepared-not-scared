@@ -36,7 +36,7 @@
         'How prepared are you?',
         'Take this 3-5 minute assessment to discover your current preparedness level and areas you may need to strengthen.',
       ],
-      time: { text: '3 quick questions about your home, then 30 questions in 10 areas.', draft: true },
+      time: { text: '38 quick questions: a few about your home, 30 about how ready you are.', draft: true },
       start: 'Start my assessment',
     },
 
@@ -116,35 +116,34 @@
     household: {
       title: 'About your household',
       line: { text: "These don't change your score. They help Dr. Stella speak to your home on the four nights.", draft: true },
-      // The first `askFirst` questions are asked BEFORE the 30 (easy start, Charles Dec 21); the rest come last, before the result.
-      askFirst: 3,
-      lineLater: { text: "Almost done. These don't change your score.", draft: true },
+      // Each question's `at` = how many of the 30 scored questions come before it (Charles, Dec 24: the budget and
+      // "how ready" questions near the start, the rest spread through the 30, the optional one last).
       pickAll: 'Pick all that apply',
       pickUpTo: 'Pick up to 2',
       optional: 'Optional',
       questions: [
-        { code: 'h1', field: 'home', text: 'Where do you live?', options: [
+        { code: 'h1', at: 0, field: 'home', text: 'Where do you live?', options: [
           { code: 'house', label: 'A house' }, { code: 'apt', label: 'An apartment or condo' },
           { code: 'rural', label: 'A farm or rural property' }, { code: 'other', label: 'Other' } ] },
-        { code: 'h2', field: 'people', text: 'How many people are you getting ready for?', options: [
+        { code: 'h2', at: 0, field: 'people', text: 'How many people are you getting ready for?', options: [
           { code: '1', label: 'Just me' }, { code: '2', label: '2' }, { code: '3_4', label: '3-4' }, { code: '5_plus', label: '5 or more' } ] },
-        { code: 'h3', field: 'depends', multi: true, text: 'Does anyone depend on you?', options: [
+        { code: 'h3', at: 6, field: 'depends', multi: true, text: 'Does anyone depend on you?', options: [
           { code: 'children', label: 'Children' }, { code: 'parents', label: 'Older parents' }, { code: 'pets', label: 'Pets' },
           { code: 'special', label: 'Someone with special needs' }, { code: 'none', label: 'No one', exclusive: true } ] },
-        { code: 'h4', field: 'worry', multi: true, max: 2, text: 'What worries you most about 2027?', options: [
+        { code: 'h4', at: 12, field: 'worry', multi: true, max: 2, text: 'What worries you most about 2027?', options: [
           { code: 'power', label: 'The power going out for days' }, { code: 'economy', label: 'The economy or my job' },
           { code: 'food', label: 'Food prices and empty shelves' }, { code: 'storms', label: 'Storms and disasters' },
           { code: 'war', label: 'War' }, { code: 'cyber', label: 'A cyber attack' }, { code: 'evacuate', label: 'Having to leave home fast' } ] },
-        { code: 'h5', field: 'held_back', text: 'What has held you back so far?', options: [
+        { code: 'h5', at: 18, field: 'held_back', text: 'What has held you back so far?', options: [
           { code: 'start', label: "Don't know where to start" }, { code: 'cost', label: 'Cost' }, { code: 'time', label: 'Time' },
           { code: 'family', label: "My family isn't on board" }, { code: 'overwhelm', label: 'It feels overwhelming' },
           { code: 'next_steps', label: "I've started and need next steps" } ] },
-        { code: 'h6', field: 'budget', text: "What's your current budget to invest in preparedness?", options: [
+        { code: 'h6', at: 0, field: 'budget', text: "What's your current budget to invest in preparedness?", options: [
           { code: 'none', label: 'Nothing set aside yet' }, { code: 'under_100', label: 'Under $100' }, { code: '100_500', label: '$100-$500' },
           { code: '500_2000', label: '$500-$2,000' }, { code: '2000_plus', label: '$2,000+' }, { code: 'no_say', label: 'Prefer not to say' } ] },
-        { code: 'h7', field: 'ready', text: 'How ready are you to start?', options: [
+        { code: 'h7', at: 3, field: 'ready', text: 'How ready are you to start?', options: [
           { code: 'now', label: "I'm ready to start now" }, { code: 'weeks', label: 'In the next few weeks' }, { code: 'looking', label: "I'm just looking" } ] },
-        { code: 'h8', field: 'trained', optional: true, text: "Have you joined one of Dr. Stella's trainings before?", options: [
+        { code: 'h8', at: 30, field: 'trained', optional: true, text: "Have you joined one of Dr. Stella's trainings before?", options: [
           { code: 'yes', label: 'Yes' }, { code: 'no', label: 'No' } ] },
       ],
       button: 'See my result',
