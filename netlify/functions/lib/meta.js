@@ -31,31 +31,42 @@ function buildEvent(d, headers) {
   };
 }
 
+// The datasets we send to: Dr. Stella's (META_DATASET_ID/META_CAPI_TOKEN) and, when set, the Goshen one
+// (META_DATASET_ID_2/META_CAPI_TOKEN_2). Same event, same event_id to each; each dataset dedups against its own pixel.
+function targets(env) {
+  return [[env.META_DATASET_ID, env.META_CAPI_TOKEN], [env.META_DATASET_ID_2, env.META_CAPI_TOKEN_2]]
+    .filter(([dataset, token]) => dataset && token).map(([dataset, token]) => ({ dataset, token }));
+}
+async function post(body, { dataset, token }, label) {
+  const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(dataset)}/events?access_token=${encodeURIComponent(token)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(4000),
+  });
+  const text = await r.text();
+  if (r.ok) { console.log(label, 'Meta CAPI', dataset, r.status, text.slice(0, 200)); return true; }
+  console.error(label, 'Meta CAPI error', dataset, r.status, text.slice(0, 400));
+  return false;
+}
+// 'ok' = every configured dataset accepted it, 'failed' = at least one didn't, 'skipped' = nothing configured / not applicable.
+async function sendAll(body, env, label) {
+  const t = targets(env);
+  if (!t.length) return 'skipped';
+  const results = await Promise.all(t.map(x => post(body, x, label).catch(e => { console.error(label, 'Meta CAPI failed', x.dataset, e.message); return false; })));
+  return results.every(Boolean) ? 'ok' : 'failed';
+}
+
 async function sendCompleteRegistration(d, headers, env = process.env) {
-  const dataset = env.META_DATASET_ID, token = env.META_CAPI_TOKEN;
-  if (!dataset || !token) return 'skipped';
+  if (!targets(env).length) return 'skipped';
   if (d.internal === true || d.internal === 'true') return 'skipped'; // team/test browser (?internal=1)
   if (!d.meta_event_id) return 'skipped';                            // no shared ID -> can't deduplicate
-  try {
-    const body = { data: [buildEvent(d, headers)] };
-    if (env.META_TEST_EVENT_CODE) body.test_event_code = env.META_TEST_EVENT_CODE;
-    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(dataset)}/events?access_token=${encodeURIComponent(token)}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(4000),
-    });
-    const text = await r.text();
-    if (r.ok) { console.log('register: Meta CAPI', r.status, text.slice(0, 200)); return 'ok'; }
-    console.error('register: Meta CAPI error', r.status, text.slice(0, 400));
-  } catch (e) {
-    console.error('register: Meta CAPI failed', e.message);
-  }
-  return 'failed';
+  const body = { data: [buildEvent(d, headers)] };
+  if (env.META_TEST_EVENT_CODE) body.test_event_code = env.META_TEST_EVENT_CODE;
+  return sendAll(body, env, 'register:');
 }
 
 // Server copy of a Purchase (Whop webhook). event_id = "vip_<payment id>", the same ID the browser Purchase uses on
 // /confirmed?vip=1 (it reads the payment id from Whop's redirect), so Meta counts one sale. Never logs the token.
 async function sendPurchase({ email, value, eventId, contentName, ip, ua }, env = process.env) {
-  const dataset = env.META_DATASET_ID, token = env.META_CAPI_TOKEN;
-  if (!dataset || !token || !email || !eventId) return 'skipped';
+  if (!targets(env).length || !email || !eventId) return 'skipped';
   const user_data = { em: [sha256(String(email).trim().toLowerCase())] };
   if (ip) user_data.client_ip_address = ip;
   if (ua) user_data.client_user_agent = ua;
@@ -63,14 +74,7 @@ async function sendPurchase({ email, value, eventId, contentName, ip, ua }, env 
     action_source: 'website', event_source_url: 'https://preparednotscared.org/confirmed', user_data,
     custom_data: { value, currency: 'USD', content_name: contentName } }] };
   if (env.META_TEST_EVENT_CODE) body.test_event_code = env.META_TEST_EVENT_CODE;
-  try {
-    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(dataset)}/events?access_token=${encodeURIComponent(token)}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(4000),
-    });
-    if (r.ok) return 'ok';
-    console.error('whop: Meta CAPI Purchase error', r.status, (await r.text()).slice(0, 300));
-  } catch (e) { console.error('whop: Meta CAPI Purchase failed', e.message); }
-  return 'failed';
+  return sendAll(body, env, 'whop:');
 }
 
 module.exports = { sendCompleteRegistration, sendPurchase, buildEvent, sha256 };
