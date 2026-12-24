@@ -467,3 +467,42 @@ test('registration: each consent keeps the page it was given on', async () => {
   assert.equal(cf.f_sms_page, 'https://preparednotscared.org/?utm_source=meta');
   assert.equal(cf.f_wa_page, undefined);
 });
+
+// Shared phone (Charles's test, Dec 24): a new email on a phone that already belongs to another contact gets its own
+// contact (no phone on it, number in pns_phone_raw, tag pns2027-shared-phone), so the confirmation fires for them too.
+test('shared phone: second registrant becomes their own contact without the phone', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ owners: { phone: { id: 'c_other', email: 'spouse@example.com', phone: '+15550100101' } } }));
+  const res = await post(handler, reg({ email: 'me@example.com' }));
+  assert.equal(res.body.ghl, 'ok');
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(up.body.email, 'me@example.com');
+  assert.equal(up.body.phone, undefined, 'no phone on the new contact');
+  assert.ok(up.body.customFields.some(x => x.field_value === '+15550100101'), 'number kept in pns_phone_raw');
+  const tags = f.calls.find(c => /\/tags$/.test(c.url)).body.tags;
+  assert.ok(tags.includes('pns2027-shared-phone') && tags.includes('pns2027-registered'));
+  const lookups = f.calls.filter(c => c.url.includes('/contacts/search/duplicate'));
+  assert.equal(lookups.length, 2, 'email lookup, then phone lookup');
+});
+
+test('same person again (email already known): plain upsert with the phone, no phone lookup', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ owners: { email: { id: 'c1', email: 'test@example.com', phone: '+15550100101' }, phone: { id: 'c_other', email: 'x@example.com' } } }));
+  await post(handler, reg());
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
+  assert.equal(up.body.phone, '+15550100101');
+  assert.equal(f.calls.filter(c => c.url.includes('/contacts/search/duplicate')).length, 1);
+  assert.ok(!f.calls.find(c => /\/tags$/.test(c.url)).body.tags.includes('pns2027-shared-phone'));
+});
+
+test('phone free (nobody has it): plain upsert with the phone', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes());
+  await post(handler, reg());
+  assert.equal(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.phone, '+15550100101');
+});
+
+test('duplicate lookup broken (500): falls back to plain upsert, lead still saved', async () => {
+  const routes = ghlRoutes(); routes[0] = [['GET', /\/contacts\/search\/duplicate\?/], () => ({ status: 500, json: {} })];
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, routes);
+  const res = await post(handler, reg());
+  assert.equal(res.body.ghl, 'ok');
+  assert.equal(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.phone, '+15550100101');
+});
