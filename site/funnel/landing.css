@@ -75,6 +75,10 @@ html.mk-anim .mk-ring.on::after { --mk-a: 360deg; }
 .eyebrow .date { display: table; font-size: 18px; font-weight: 900; letter-spacing: -.02em; margin: 14px 0 6px 22px; }
 .hero h1 { font-size: 41px; margin-top: 20px; text-wrap: balance; }
 .hero .sub { font-size: 19px; line-height: 1.38; margin-top: 16px; font-weight: 500; }
+/* Event week (funnel.js applyWhen): the late-joiner line under the chips; past nights fade, the next night gets the red tag */
+.hero .late { margin: 14px 0 0; padding: 10px 14px; font-size: 16px; line-height: 1.4; font-weight: 700; background: rgba(214, 40, 27, .92); color: #fff; border-radius: 4px; }
+.night.past .np img { filter: grayscale(.65) brightness(.8); } .night.past .n i { color: var(--grey); } .night.past .n i::before { content: '\25B6\00a0'; }
+.night.next .n i { color: #fff; background: var(--red); padding: 2px 8px; border-radius: 3px; } .night.past .t h3 { color: var(--grey); }
 /* The four topics: a quiet dot list at every width (Charles, Dec 22: the boxed chips were too loud on desktop) */
 .four { display: block; margin-top: 12px; padding: 0; list-style: none; font-size: 15px; font-weight: 700; color: #d9d2c5; }
 .four li { display: inline; margin: 0; white-space: nowrap; }
@@ -455,6 +459,7 @@ html.copy-marks .ph-copy { background: #fff3a3; box-shadow: 0 0 0 2px #fff3a3; }
   .hero .video { order: 3; margin-top: 18px; }
   .hero .sub { order: 4; margin-top: 18px; }
   .hero .four { order: 5; }
+  .hero .late { order: 2; margin-top: 12px; }   /* event week: right under the date line, above the headline */
   .hero .facts { order: 6; }
   .hero .form { order: 7; }
   .hero .wall { position: absolute; left: 0; right: 0; top: 0; height: min(118vw, 620px); margin: 0; }

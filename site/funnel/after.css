@@ -531,3 +531,6 @@
   .after .ty-cd-date { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .after .ty-badge span { animation: none; } }
+
+/* Event week (Viktor, Dec 24): the late joiner's replay line under the countdown tiles */
+[data-page="confirmed"] .ty-cd-missed { margin: 14px 0 0; font-size: 17px; font-weight: 600; color: #fff; } [data-page="confirmed"] .ty-cd-missed a { color: #ffb4ab; }
