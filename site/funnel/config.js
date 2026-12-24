@@ -71,7 +71,7 @@ window.PNS_CONFIG = {
   posthogHost: 'https://us.i.posthog.com',
 
   // Meta pixel (dataset ID on Dr. Stella's ad account). Blank = no pixel loads.
-  metaPixelId: '',
+  metaPixelId: '1734873388165661', // PNS dataset in Dr. Stella's business (Dec 24)
 
   // Registration form. PENDING DECISION (Charles): mobile required (lenient: any 7+ digits) or optional.
   phoneRequired: true,
