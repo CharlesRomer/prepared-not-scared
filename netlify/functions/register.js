@@ -184,6 +184,25 @@ async function pnsChain(r, env, deadline) {
       pns_landing_page: r.page_url, pns_registered_at: r.registered_at, pns_hero_variant: r.hero_variant,
     });
     const contact = Object.assign(contactBase(r), { customFields: ghl.customFields(ids, values, ghl.AD_SET_KEYS) }); // no tags here: upsert would replace them
+    // Shared phone (Charles's test, Dec 24 night): GHL's upsert also matches on the phone, so a second person signing
+    // up with a number already on another contact was MERGED into that contact (its tags were already there, so the
+    // confirmation never fired, and its name/fields were overwritten). Now: if nobody has this email yet but somebody
+    // else has this phone, the new registrant becomes their own contact WITHOUT the phone on it (the number is kept in
+    // pns_phone_raw, tag pns2027-shared-phone). Lookups that fail leave today's behaviour untouched.
+    let sharedPhone = false;
+    if (contact.phone) {
+      try {
+        const own = await api.findBy('email', r.email);
+        if (!own) {
+          const other = await api.findBy('phone', contact.phone);
+          sharedPhone = !!(other && other.email !== r.email);
+        }
+      } catch (e) { console.error('register: duplicate lookup failed, plain upsert -', e.message); }
+    }
+    if (sharedPhone) {
+      delete contact.phone;
+      contact.customFields = ghl.customFields(ids, Object.assign({}, values, { pns_phone_raw: r.phone }), ghl.AD_SET_KEYS);
+    }
     let c;
     try {
       c = await api.upsert(contact);
@@ -201,8 +220,10 @@ async function pnsChain(r, env, deadline) {
     // Event week (Viktor, Dec 24): pns2027-late-n2..n4 = joined with Night N next, pns2027-after-live = after Night 4.
     // Server clock, never the browser's. Nothing before Night 1.
     const joinTag = When.joinTag(EVENT, Date.now());
+    if (c.email && c.email !== r.email) console.error('register: GHL merged', r.email, 'into another contact', c.id); // should not happen any more; worth knowing if it does
     const tags = ['pns2027', 'pns2027-registered']
-      .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : [], joinTag ? [joinTag] : []);
+      .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : [], joinTag ? [joinTag] : [],
+        sharedPhone ? ['pns2027-shared-phone'] : []);
     const jobs = [api.addTags(c.id, tags)];
 
     // First sign-up for this contact (no pns2027-registered tag yet): also store its ad in the pns_first_* fields,

@@ -21,8 +21,10 @@ function mockFetch(routes) {
 }
 
 // A GHL that knows two of the custom fields and has a contact with the given existing tags.
-function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailStatus = 200, prefix = '' } = {}) {
+function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailStatus = 200, prefix = '', owners = {} } = {}) {
+  // owners: { email: contact, phone: contact } = who GHL's duplicate lookup returns for the given email / number
   return [
+    [['GET', /\/contacts\/search\/duplicate\?/], ({ url }) => ({ json: { contact: /[?&]email=/.test(url) ? (owners.email || null) : (owners.phone || null) } })],
     [['GET', /\/locations\/[^/]+\/customFields/], () => ({ json: { customFields: [
       { id: prefix + 'f_sms', fieldKey: 'contact.pns_sms_consent' },
       { id: prefix + 'f_sms_v', fieldKey: 'contact.pns_sms_consent_version' },
