@@ -44,13 +44,15 @@ async function post(body, { dataset, token }, label) {
   const text = await r.text();
   if (r.ok) { console.log(label, 'Meta CAPI', dataset, r.status, text.slice(0, 200)); return true; }
   console.error(label, 'Meta CAPI error', dataset, r.status, text.slice(0, 400));
+  module.exports.lastError = `${dataset} ${r.status} ${text.slice(0, 160)}`;
   return false;
 }
 // 'ok' = every configured dataset accepted it, 'failed' = at least one didn't, 'skipped' = nothing configured / not applicable.
 async function sendAll(body, env, label) {
   const t = targets(env);
   if (!t.length) return 'skipped';
-  const results = await Promise.all(t.map(x => post(body, x, label).catch(e => { console.error(label, 'Meta CAPI failed', x.dataset, e.message); return false; })));
+  module.exports.lastError = '';
+  const results = await Promise.all(t.map(x => post(body, x, label).catch(e => { console.error(label, 'Meta CAPI failed', x.dataset, e.message); module.exports.lastError = `${x.dataset} ${e.name === 'TimeoutError' ? 'timeout' : e.message}`.slice(0, 200); return false; })));
   return results.every(Boolean) ? 'ok' : 'failed';
 }
 
@@ -65,8 +67,11 @@ async function sendCompleteRegistration(d, headers, env = process.env) {
 
 // Server copy of a Purchase (Whop webhook). event_id = "vip_<payment id>", the same ID the browser Purchase uses on
 // /confirmed?vip=1 (it reads the payment id from Whop's redirect), so Meta counts one sale. Never logs the token.
+// value 0 (promo / test order) is never sent as live traffic: with META_TEST_EVENT_CODE set it goes as a test event
+// (visible in Events Manager > Test events), without it nothing is sent ('skipped'). Never count a $0 order as a sale.
 async function sendPurchase({ email, value, eventId, contentName, ip, ua }, env = process.env) {
   if (!targets(env).length || !email || !eventId) return 'skipped';
+  if (!(value > 0) && !env.META_TEST_EVENT_CODE) return 'skipped';
   const user_data = { em: [sha256(String(email).trim().toLowerCase())] };
   if (ip) user_data.client_ip_address = ip;
   if (ua) user_data.client_user_agent = ua;
@@ -77,4 +82,4 @@ async function sendPurchase({ email, value, eventId, contentName, ip, ua }, env 
   return sendAll(body, env, 'whop:');
 }
 
-module.exports = { sendCompleteRegistration, sendPurchase, buildEvent, sha256 };
+module.exports = { sendCompleteRegistration, sendPurchase, buildEvent, sha256, lastError: '' };

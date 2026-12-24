@@ -81,3 +81,63 @@ test('VIP purchase also sends a deduplicated Meta Purchase when Meta is configur
   const m = f.calls.find(c => /graph\.facebook/.test(c.url)).body.data[0];
   assert.equal(m.event_name, 'Purchase'); assert.equal(m.event_id, 'vip_pay_9'); assert.equal(m.custom_data.value, 47);
 });
+
+// Dec 24: Charles's $0 promo VIP buys reached GHL and PostHog but Meta showed no Purchase. Rules now: real amount from
+// Whop, $0 is never a $47 sale (test traffic only, with META_TEST_EVENT_CODE), Meta's outcome is reported + sent to PostHog.
+function metaMock(metaStatus = 200) {
+  const f = mockFetch([
+    [['POST', /\/contacts\/upsert/], () => ({ json: { contact: { id: 'c1' } } })],
+    [['POST', /\/contacts\/c1\/tags/], () => ({ json: {} })],
+    [['POST', /graph\.facebook\.com/], () => (metaStatus === 200 ? { json: { events_received: 1 } } : { status: metaStatus, json: { error: { message: 'Invalid parameter' } } })],
+    [['POST', /posthog\.com/], () => ({ json: { status: 1 } })],
+  ]); global.fetch = f; return f;
+}
+const META = { ...env, META_DATASET_ID: 'ds', META_CAPI_TOKEN: 't' };
+
+test('$0 promo order: tag yes, Meta Purchase skipped (no test code), PostHog says so', async () => {
+  const f = metaMock();
+  const body = ev({ id: 'pay_free', user: { email: 'z@c.co' }, product: { id: 'prod_vip' }, final_amount: 0 });
+  const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, META);
+  const j = JSON.parse(r.body);
+  assert.equal(j.tag, 'pns2027-vip'); assert.equal(j.meta, 'skipped'); assert.equal(j.value, 0);
+  assert.ok(!f.calls.some(c => /graph\.facebook/.test(c.url)), 'nothing sent to Meta');
+  const ph = f.calls.find(c => /posthog/.test(c.url)).body;
+  assert.equal(ph.event, 'vip_purchased'); assert.equal(ph.properties.meta, 'skipped'); assert.equal(ph.properties.value, 0);
+});
+
+test('$0 order with META_TEST_EVENT_CODE: sent as a test event with value 0', async () => {
+  const f = metaMock();
+  const body = ev({ id: 'pay_free2', user: { email: 'z@c.co' }, product: { id: 'prod_vip' }, final_amount: 0 });
+  const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, { ...META, META_TEST_EVENT_CODE: 'TEST123' });
+  assert.equal(JSON.parse(r.body).meta, 'ok');
+  const m = f.calls.find(c => /graph\.facebook/.test(c.url)).body;
+  assert.equal(m.test_event_code, 'TEST123'); assert.equal(m.data[0].custom_data.value, 0); assert.equal(m.data[0].event_id, 'vip_pay_free2');
+});
+
+test('real amounts: 47 dollars and 4700 cents both become 47; no amount = list price', async () => {
+  for (const [amt, want] of [[47, 47], [4700, 47], [undefined, 47], ['47.00', 47]]) {
+    const f = metaMock();
+    const d = { id: 'pay_a', user: { email: 'z@c.co' }, product: { id: 'prod_vip' } }; if (amt !== undefined) d.final_amount = amt;
+    const body = ev(d);
+    const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, META);
+    assert.equal(JSON.parse(r.body).meta, 'ok', 'amt ' + amt);
+    assert.equal(f.calls.find(c => /graph\.facebook/.test(c.url)).body.data[0].custom_data.value, want, 'amt ' + amt);
+  }
+});
+
+test('Meta rejects: meta failed + error text in the response and in PostHog; still 200 and tagged', async () => {
+  const f = metaMock(400);
+  const body = ev({ id: 'pay_b', user: { email: 'z@c.co' }, product: { id: 'prod_vip' }, final_amount: 47 });
+  const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, META);
+  const j = JSON.parse(r.body);
+  assert.equal(r.statusCode, 200); assert.equal(j.tag, 'pns2027-vip'); assert.equal(j.meta, 'failed');
+  assert.match(j.meta_error, /400/);
+  assert.match(f.calls.find(c => /posthog/.test(c.url)).body.properties.meta_error, /400/);
+});
+
+test('membership.went_valid with an amount of 0 and no receipt field still tags, Meta skipped', async () => {
+  const f = metaMock();
+  const body = ev({ user: { email: 'z@c.co' }, plan: { id: 'prod_vip' }, final_amount: 0 }, 'membership.went_valid');
+  const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, META);
+  assert.equal(JSON.parse(r.body).tag, 'pns2027-vip'); assert.equal(JSON.parse(r.body).meta, 'skipped');
+});
