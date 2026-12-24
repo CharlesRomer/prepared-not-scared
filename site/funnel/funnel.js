@@ -441,6 +441,30 @@
   // =====================================================================
   function initConfirmed() {
     var reg = readReg();
+    // Live countdown to Night 1 (Charles, Dec 24). Once Night 1 has started: "Live now" + a link to /live.
+    var cd = $('#ty-cd');
+    if (cd && (C.sessions || []).length) {
+      var t1 = new Date(C.sessions[0]).getTime(), cells = {};
+      ['d', 'h', 'm', 's'].forEach(function (k) { cells[k] = $('[data-cd="' + k + '"]', cd); });
+      var two = function (n) { return (n < 10 ? '0' : '') + n; };
+      var tick = function () {
+        var left = t1 - Date.now();
+        if (left <= 0) {
+          cd.classList.add('is-live');
+          $('.ty-cd-label', cd).innerHTML = 'We\u2019re live. <a href="/live">Watch here</a>';
+          $('.ty-cd-tiles', cd).hidden = true;
+          return;
+        }
+        var sec = Math.floor(left / 1000);
+        cells.d.textContent = Math.floor(sec / 86400);
+        cells.h.textContent = two(Math.floor(sec % 86400 / 3600));
+        cells.m.textContent = two(Math.floor(sec % 3600 / 60));
+        cells.s.textContent = two(sec % 60);
+        if (left < 3600e3) cd.classList.add('soon');
+        setTimeout(tick, 1000 - (Date.now() % 1000));
+      };
+      tick();
+    }
     var vip = new URLSearchParams(location.search).get('vip') === '1';
     $$('[data-vip]').forEach(function (el) { el.hidden = !vip; });
     $$('[data-ga]').forEach(function (el) { el.hidden = vip; });
@@ -819,13 +843,18 @@
     var reg = readReg();
     var areaOf = function (code) { return D.areas.filter(function (a) { return a.code === code; })[0]; };
     // The 38 screens, in the order asked.
-    // h1-h3 first (easy start), then the 30, then the rest of the household questions (Charles, Dec 21).
-    var HQ = D.household.questions, nFirst = D.household.askFirst || 0;
-    var hStep = function (q, k) { return { kind: 'h', q: q, line: k === 0 ? D.household.line : (k === nFirst ? D.household.lineLater : null) }; };
-    var hAll = HQ.map(hStep);
-    var steps = hAll.slice(0, nFirst)
-      .concat(S.displayQuestions(D).map(function (q) { return { kind: 'q', q: q }; }))
-      .concat(hAll.slice(nFirst));
+    // The 30 scored questions in D.displayOrder, with each household question slotted in at its `at` position
+    // (how many scored questions come before it). The first household screen carries the "doesn't change your score" line.
+    var HQ = D.household.questions, scored = S.displayQuestions(D), steps = [], firstH = true;
+    var slot = function (n) {
+      HQ.forEach(function (q) {
+        if ((q.at || 0) !== n) return;
+        steps.push({ kind: 'h', q: q, line: firstH ? D.household.line : null }); firstH = false;
+      });
+    };
+    slot(0);
+    scored.forEach(function (q, k) { steps.push({ kind: 'q', q: q }); slot(k + 1); });
+    HQ.forEach(function (q) { if ((q.at || 0) > scored.length) steps.push({ kind: 'h', q: q, line: null }); });
     var TOTAL = steps.length, ADVANCE_MS = 250;
     var i = -1, answers = {}, house = {}, timer = null;
     var sec = { intro: $('#sc-intro', app), q: $('#sc-q', app), gate: $('#sc-gate', app), result: $('#sc-result', app) };
