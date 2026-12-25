@@ -48,7 +48,7 @@ Set in Netlify → Site configuration → Environment variables (secret, scope F
 | `GHL_LOCATION_ID` | default `TVXBIkNqrQ4ZS0UvnoKk` |
 | `SEND_CONFIRMATION_EMAIL=1` | sends the confirmation email (`lib/confirmation-email.js`) from "Dr. Stella Immanuel" <stella@preparednotscared.org>, once per contact ever (tag `pns2027-confirmation-sent`) |
 | `META_DATASET_ID` + `META_CAPI_TOKEN` | Conversions API `CompleteRegistration`, deduplicated with the pixel |
-| `META_TEST_EVENT_CODE` | only while testing in Events Manager; delete + redeploy afterwards |
+| `META_TEST_EVENT_CODE` / `META_PURCHASE_TEST_CODE` | test codes still count in the dataset (Meta does not drop test-coded events; they are used for targeting and measurement). Set only for a one-off test and remove right after. Leave both unset while ads run. `META_PURCHASE_TEST_CODE` applies to $0 (promo) Whop orders only; without it those send nothing |
 | `CDR_SYNC_ENABLED=1` + `GHL_PIT_CDR` (+ `GHL_CDR_LOCATION_ID`, default `DFP2ZxMAUJBlGkoQlwyI`) | copies SMS opt-ins to the CDR sub-account (backup texting number). Runs ONLY when the consent version is not `sms_v3` (sms_v3 names PRGN only) |
 
 GHL token scopes: contacts.write, contacts.readonly, conversations/message.write, locations/customFields.readonly (+ .write for the setup script).

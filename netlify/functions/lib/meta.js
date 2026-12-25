@@ -67,10 +67,12 @@ async function sendCompleteRegistration(d, headers, env = process.env) {
 
 // Server copy of a Purchase (Whop webhook). event_id = "vip_<payment id>", the same ID the browser Purchase uses on
 // /confirmed?vip=1 (it reads the payment id from Whop's redirect), so Meta counts one sale. Never logs the token.
-// value 0 (promo / test order) is never live traffic: with META_PURCHASE_TEST_CODE set (purchase-only, can stay set
-// for good) it goes to Events Manager > Test events; without it nothing is sent ('skipped'). Never a $47 sale.
-// META_TEST_EVENT_CODE (every CAPI event, registrations included) keeps its old meaning and is NOT for production
-// while ads run (PM, Dec 25).
+// value 0 (promo / test order): nothing is sent unless META_PURCHASE_TEST_CODE is set; never reported as a $47 sale.
+// TEST CODES STILL COUNT: Meta's docs say events sent with a test_event_code are NOT dropped, they flow into the dataset
+// and are used for targeting and measurement (they just also appear in the Test events tab). So neither
+// META_PURCHASE_TEST_CODE nor META_TEST_EVENT_CODE (all CAPI events, registrations included) keeps anything out of live
+// data: set one only for a one-off test and remove it right after. Decision (PM/Viktor, Dec 25): leave both unset;
+// the first real sale is the proof (PostHog vip_purchased shows meta:ok, value 47).
 async function sendPurchase({ email, value, eventId, contentName, ip, ua }, env = process.env) {
   if (!targets(env).length || !email || !eventId) return 'skipped';
   const zero = !(value > 0);
