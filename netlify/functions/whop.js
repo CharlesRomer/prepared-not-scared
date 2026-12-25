@@ -72,6 +72,15 @@ function readOrder(ev) {
   return { email, ids, amount, name, receipt: String(pick(d, ['id', 'receipt_id', 'payment_id'])) };
 }
 const list = v => String(v || '').split(',').map(s => s.trim()).filter(Boolean);
+// Whop's payment fields are dollars in the payloads we have seen (final_amount: 47), but some Whop objects use cents.
+// Rule (PM, Dec 25): treat a number as cents ONLY when amount/100 is one of our list prices and the amount itself isn't.
+// So 47 -> 47, 4700 -> 47, 4000 -> $4,000 (3-day training), 400000 -> 4000, 7500 -> $7,500 (Full Throttle), 750000 -> 7500.
+const LIST_PRICES = [47, 997, 4000, 7500];
+function toDollars(a) {
+  if (LIST_PRICES.includes(a)) return a;
+  if (Number.isInteger(a) && a % 100 === 0 && LIST_PRICES.includes(a / 100)) return a / 100;
+  return a;
+}
 function tagFor(order, env) {
   if (order.ids.some(i => list(env.WHOP_PACK_IDS).includes(i))) return 'pns2027-pack-buyer';
   if (order.ids.some(i => list(env.WHOP_VIP_IDS).includes(i))) return 'pns2027-vip';
@@ -95,7 +104,7 @@ async function handle(event, env = process.env, now = Date.now()) {
   const vip = tag === 'pns2027-vip';
   // What the sale is worth, for Meta: Whop's amount (dollars; 4700-style cents are divided), or the list price when
   // Whop sends none. A $0 promo/test order stays 0 and is never reported as a $47 sale (meta.sendPurchase).
-  const value = order.amount == null ? (vip ? 47 : 997) : (order.amount >= 1000 && Number.isInteger(order.amount) ? order.amount / 100 : order.amount);
+  const value = order.amount == null ? (vip ? 47 : 997) : toDollars(order.amount);
   if (!order.email || !tag) { console.warn('whop: paid event not matched', JSON.stringify({ type, hasEmail: !!order.email, ids: order.ids, amount: order.amount })); return json(200, { ok: true, matched: false }); }
   const token = env.GHL_PIT_PNS || env.GHL_PIT;
   if (!token) return json(500, { ok: false, error: 'no GHL token' });
@@ -121,4 +130,4 @@ async function handle(event, env = process.env, now = Date.now()) {
 }
 
 exports.handler = event => handle(event);
-exports._test = { handle, verify, readOrder, tagFor };
+exports._test = { handle, verify, readOrder, tagFor, toDollars };

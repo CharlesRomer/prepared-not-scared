@@ -67,18 +67,22 @@ async function sendCompleteRegistration(d, headers, env = process.env) {
 
 // Server copy of a Purchase (Whop webhook). event_id = "vip_<payment id>", the same ID the browser Purchase uses on
 // /confirmed?vip=1 (it reads the payment id from Whop's redirect), so Meta counts one sale. Never logs the token.
-// value 0 (promo / test order) is never sent as live traffic: with META_TEST_EVENT_CODE set it goes as a test event
-// (visible in Events Manager > Test events), without it nothing is sent ('skipped'). Never count a $0 order as a sale.
+// value 0 (promo / test order) is never live traffic: with META_PURCHASE_TEST_CODE set (purchase-only, can stay set
+// for good) it goes to Events Manager > Test events; without it nothing is sent ('skipped'). Never a $47 sale.
+// META_TEST_EVENT_CODE (every CAPI event, registrations included) keeps its old meaning and is NOT for production
+// while ads run (PM, Dec 25).
 async function sendPurchase({ email, value, eventId, contentName, ip, ua }, env = process.env) {
   if (!targets(env).length || !email || !eventId) return 'skipped';
-  if (!(value > 0) && !env.META_TEST_EVENT_CODE) return 'skipped';
+  const zero = !(value > 0);
+  if (zero && !env.META_PURCHASE_TEST_CODE) return 'skipped';
   const user_data = { em: [sha256(String(email).trim().toLowerCase())] };
   if (ip) user_data.client_ip_address = ip;
   if (ua) user_data.client_user_agent = ua;
   const body = { data: [{ event_name: 'Purchase', event_time: Math.floor(Date.now() / 1000), event_id: String(eventId).slice(0, 99),
     action_source: 'website', event_source_url: 'https://preparednotscared.org/confirmed', user_data,
     custom_data: { value, currency: 'USD', content_name: contentName } }] };
-  if (env.META_TEST_EVENT_CODE) body.test_event_code = env.META_TEST_EVENT_CODE;
+  if (zero) body.test_event_code = env.META_PURCHASE_TEST_CODE;
+  else if (env.META_TEST_EVENT_CODE) body.test_event_code = env.META_TEST_EVENT_CODE;
   return sendAll(body, env, 'whop:');
 }
 

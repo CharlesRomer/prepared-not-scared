@@ -105,13 +105,26 @@ test('$0 promo order: tag yes, Meta Purchase skipped (no test code), PostHog say
   assert.equal(ph.event, 'vip_purchased'); assert.equal(ph.properties.meta, 'skipped'); assert.equal(ph.properties.value, 0);
 });
 
-test('$0 order with META_TEST_EVENT_CODE: sent as a test event with value 0', async () => {
-  const f = metaMock();
+test('$0 order with META_PURCHASE_TEST_CODE: sent as a test event with value 0; META_TEST_EVENT_CODE alone does not send it', async () => {
+  let f = metaMock();
   const body = ev({ id: 'pay_free2', user: { email: 'z@c.co' }, product: { id: 'prod_vip' }, final_amount: 0 });
-  const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, { ...META, META_TEST_EVENT_CODE: 'TEST123' });
+  let r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, { ...META, META_PURCHASE_TEST_CODE: 'TEST123' });
   assert.equal(JSON.parse(r.body).meta, 'ok');
   const m = f.calls.find(c => /graph\.facebook/.test(c.url)).body;
   assert.equal(m.test_event_code, 'TEST123'); assert.equal(m.data[0].custom_data.value, 0); assert.equal(m.data[0].event_id, 'vip_pay_free2');
+  f = metaMock();
+  r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, { ...META, META_TEST_EVENT_CODE: 'GLOBAL' });
+  assert.equal(JSON.parse(r.body).meta, 'skipped'); assert.ok(!f.calls.some(c => /graph\.facebook/.test(c.url)));
+  // a real sale is never tagged with the purchase test code
+  f = metaMock();
+  const paid = ev({ id: 'pay_p', user: { email: 'z@c.co' }, product: { id: 'prod_vip' }, final_amount: 47 });
+  await handle({ httpMethod: 'POST', body: paid, headers: sign(paid) }, { ...META, META_PURCHASE_TEST_CODE: 'TEST123' });
+  assert.equal(f.calls.find(c => /graph\.facebook/.test(c.url)).body.test_event_code, undefined);
+});
+
+test('cents vs dollars keyed on list prices: 4000 and 7500 stay dollars, 400000 / 750000 are cents', () => {
+  const { toDollars } = require('../netlify/functions/whop')._test;
+  for (const [a, want] of [[47, 47], [4700, 47], [997, 997], [99700, 997], [4000, 4000], [400000, 4000], [7500, 7500], [750000, 7500], [0, 0], [12.5, 12.5], [1234, 1234]]) assert.equal(toDollars(a), want, 'amount ' + a);
 });
 
 test('real amounts: 47 dollars and 4700 cents both become 47; no amount = list price', async () => {
