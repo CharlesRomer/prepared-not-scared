@@ -64,11 +64,14 @@
     try { localStorage.setItem('pns_reg', v); } catch (e) {}
   }
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // The hand-off fragment: head.js already read it into window.PNS_HANDOFF and removed it from the address before the
+  // analytics loaded (privacy, Dec 25). Fall back to location.hash only if head.js did not run.
+  var HASH = typeof window.PNS_HANDOFF === 'string' ? window.PNS_HANDOFF : (location.hash || '');
   // "#e=<email>&n=<first name>" (GHL campaign emails, which can't build base64). Values are URL-decoded; a literal
   // "+" is kept (GHL doesn't encode merge fields, and plus-addressed emails must survive).
   function hashParams() {
     var out = {};
-    location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
+    HASH.replace(/^#/, '').split('&').forEach(function (kv) {
       var i = kv.indexOf('=');
       if (i > 0) { try { out[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { out[kv.slice(0, i)] = kv.slice(i + 1); } }
     });
@@ -78,7 +81,7 @@
   // then sessionStorage, then localStorage (45 days). A link always wins over what's stored on the device.
   function readReg() {
     var r = {};
-    var m = location.hash.match(/(?:^#|&)r=([A-Za-z0-9_-]+)/);
+    var m = HASH.match(/(?:^#|&)r=([A-Za-z0-9_-]+)/);
     var hp = hashParams();
     var fromLink = !!m || hp.e != null;
     if (m) { try { r = JSON.parse(unb64url(m[1])); } catch (e) { r = {}; } }
@@ -99,7 +102,7 @@
     r = { first_name: clean(r.first_name), email: clean(r.email).toLowerCase(), sms: r.sms === true, at: r.at || Date.now() };
     if (!EMAIL_RE.test(r.email)) r.email = '';
     if (r.email) saveReg(r);
-    if (fromLink) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } // strip the fragment
+    if (fromLink && /(^#|&)(r|e|n)=/.test(location.hash || '')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } // strip the fragment if head.js has not
     return r;
   }
 
