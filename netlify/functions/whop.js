@@ -17,7 +17,7 @@ const meta = require('./lib/meta');
 // PostHog public project key (the same one the pages use; public by design). The buyer is the same person the pages
 // identified: 'e_' + the first 32 hex of SHA-256(email), so the purchase joins their page funnel.
 const POSTHOG_KEY_DEFAULT = 'phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m';
-async function posthogPurchase(order, tag, env) {
+async function posthogPurchase(order, tag, env, extra = {}) {
   const key = env.POSTHOG_PUBLIC_KEY || POSTHOG_KEY_DEFAULT;
   if (!key || !order.email || typeof fetch !== 'function') return 'skipped';
   const id = 'e_' + crypto.createHash('sha256').update(order.email).digest('hex').slice(0, 32);
@@ -25,7 +25,7 @@ async function posthogPurchase(order, tag, env) {
     const r = await fetch((env.POSTHOG_HOST || 'https://us.i.posthog.com') + '/i/v0/e/', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(2500),
       body: JSON.stringify({ api_key: key, event: tag === 'pns2027-vip' ? 'vip_purchased' : 'pack_purchased', distinct_id: id,
-        properties: { project: 'pns2027', source: 'whop_webhook', value: tag === 'pns2027-vip' ? 47 : 997, payment_id: order.receipt } }),
+        properties: Object.assign({ project: 'pns2027', source: 'whop_webhook', value: tag === 'pns2027-vip' ? 47 : 997, payment_id: order.receipt }, extra) }),
     });
     return r.ok ? 'ok' : 'error';
   } catch (e) { return 'error'; }
@@ -66,11 +66,21 @@ function readOrder(ev) {
   const email = String(pick(d, ['user.email', 'email', 'member.email', 'customer.email', 'customer_email', 'billing_details.email', 'membership.user.email'])).trim().toLowerCase();
   const ids = ['product.id', 'product_id', 'plan.id', 'plan_id', 'access_pass.id', 'membership.product.id', 'membership.plan.id']
     .map(p => String(pick(d, [p]))).filter(Boolean);
-  const amount = Number(pick(d, ['final_amount', 'total', 'amount', 'subtotal', 'usd_total'])) || 0;
+  const amountRaw = pick(d, ['final_amount', 'total', 'amount', 'subtotal', 'usd_total']);
+  const amount = amountRaw === '' || isNaN(Number(amountRaw)) ? null : Number(amountRaw); // null = Whop sent no amount; 0 = a free (promo) order
   const name = String(pick(d, ['user.name', 'billing_details.name', 'member.name'])).trim();
   return { email, ids, amount, name, receipt: String(pick(d, ['id', 'receipt_id', 'payment_id'])) };
 }
 const list = v => String(v || '').split(',').map(s => s.trim()).filter(Boolean);
+// Whop's payment fields are dollars in the payloads we have seen (final_amount: 47), but some Whop objects use cents.
+// Rule (PM, Dec 25): treat a number as cents ONLY when amount/100 is one of our list prices and the amount itself isn't.
+// So 47 -> 47, 4700 -> 47, 4000 -> $4,000 (3-day training), 400000 -> 4000, 7500 -> $7,500 (Full Throttle), 750000 -> 7500.
+const LIST_PRICES = [47, 997, 4000, 7500];
+function toDollars(a) {
+  if (LIST_PRICES.includes(a)) return a;
+  if (Number.isInteger(a) && a % 100 === 0 && LIST_PRICES.includes(a / 100)) return a / 100;
+  return a;
+}
 function tagFor(order, env) {
   if (order.ids.some(i => list(env.WHOP_PACK_IDS).includes(i))) return 'pns2027-pack-buyer';
   if (order.ids.some(i => list(env.WHOP_VIP_IDS).includes(i))) return 'pns2027-vip';
@@ -91,6 +101,10 @@ async function handle(event, env = process.env, now = Date.now()) {
   if (!PAID_EVENTS.has(type)) return json(200, { ok: true, ignored: type });
   const order = readOrder(ev);
   const tag = tagFor(order, env);
+  const vip = tag === 'pns2027-vip';
+  // What the sale is worth, for Meta: Whop's amount (dollars; 4700-style cents are divided), or the list price when
+  // Whop sends none. A $0 promo/test order stays 0 and is never reported as a $47 sale (meta.sendPurchase).
+  const value = order.amount == null ? (vip ? 47 : 997) : toDollars(order.amount);
   if (!order.email || !tag) { console.warn('whop: paid event not matched', JSON.stringify({ type, hasEmail: !!order.email, ids: order.ids, amount: order.amount })); return json(200, { ok: true, matched: false }); }
   const token = env.GHL_PIT_PNS || env.GHL_PIT;
   if (!token) return json(500, { ok: false, error: 'no GHL token' });
@@ -101,11 +115,14 @@ async function handle(event, env = process.env, now = Date.now()) {
     const { id } = await api.upsert({ email: order.email });
     await api.addTags(id, [tag]);
     // Meta Purchase, server copy (deduplicated with the browser's by the shared "vip_<payment id>" ID). Never blocks the 200.
-    const vip = tag === 'pns2027-vip';
-    const m = order.receipt ? await meta.sendPurchase({ email: order.email, value: vip ? 47 : 997, eventId: (vip ? 'vip_' : 'pack_') + order.receipt,
+    const m = order.receipt ? await meta.sendPurchase({ email: order.email, value, eventId: (vip ? 'vip_' : 'pack_') + order.receipt,
       contentName: vip ? 'pns2027_vip' : 'pns2027_pack' }, env) : 'skipped';
-    const ph = env.POSTHOG_OFF ? 'skipped' : await posthogPurchase(order, tag, env);
-    return json(200, { ok: true, tag, meta: m, posthog: ph });
+    const metaError = m === 'failed' ? String(meta.lastError || '') : '';
+    if (!order.receipt) console.warn('whop: no payment id in the event, Meta Purchase skipped', type);
+    // PostHog carries the Meta outcome too (meta / meta_error / value), so a dropped Purchase can be traced without
+    // the function logs (Dec 24: Charles's $0 VIP buys reached GHL + PostHog but no Purchase showed in Meta).
+    const ph = env.POSTHOG_OFF ? 'skipped' : await posthogPurchase(order, tag, env, { meta: m, meta_error: metaError, value, event_type: type });
+    return json(200, { ok: true, tag, meta: m, meta_error: metaError || undefined, value, posthog: ph });
   } catch (e) {
     console.error('whop: GHL failed', e.message);
     return json(502, { ok: false }); // non-2xx -> Whop retries
@@ -113,4 +130,4 @@ async function handle(event, env = process.env, now = Date.now()) {
 }
 
 exports.handler = event => handle(event);
-exports._test = { handle, verify, readOrder, tagFor };
+exports._test = { handle, verify, readOrder, tagFor, toDollars };
