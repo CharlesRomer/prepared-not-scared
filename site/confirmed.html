@@ -64,12 +64,16 @@
         <form class="optin-card" name="messaging-optin" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="pns_hp" novalidate>
           <input type="hidden" name="form-name" value="messaging-optin" />
           <div class="hp" aria-hidden="true"><input name="pns_hp" tabindex="-1" autocomplete="off" aria-label="Leave empty" /></div>
-          <h2 data-ch="sms">Get text reminders before each night</h2>
+          <h2 data-ch="sms">Get texts before each night</h2>
           <h2 data-ch="whatsapp" hidden>Get WhatsApp reminders before each night</h2>
           <p class="optin-to">To <b data-fill="optin-phone"></b></p>
-          <div class="optin" data-channel="sms" data-consent-version="sms_v3">
+          <div class="optin" data-channel="sms" data-consent-version="sms_v4_events">
             <input id="o-sms" type="checkbox" name="sms_consent" value="true" autocomplete="off" />
-            <label for="o-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+            <label for="o-sms"><strong>Yes, text me event reminders.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC at the number provided with event reminders and account and purchase notifications for Prepared, Not Scared 2027. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+          </div>
+          <div class="optin" data-channel="sms_offers" data-consent-version="sms_v4_offers">
+            <input id="o-sms-offers" type="checkbox" name="sms_offers_consent" value="true" autocomplete="off" />
+            <label for="o-sms-offers"><strong>Yes, text me offers.</strong> I agree to receive recurring automated marketing text messages from PRGN Live Events LLC at the number provided with offers and promotions for Prepared, Not Scared 2027. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
           </div>
           <div class="optin" data-channel="whatsapp" data-consent-version="whatsapp_v2" hidden>
             <input id="o-whatsapp" type="checkbox" name="whatsapp_consent" value="true" autocomplete="off" />
@@ -82,6 +86,9 @@
           <input type="hidden" name="sms_consent_at" />
           <input type="hidden" name="sms_consent_version" />
           <input type="hidden" name="sms_consent_text" />
+          <input type="hidden" name="sms_offers_consent_at" />
+          <input type="hidden" name="sms_offers_consent_version" />
+          <input type="hidden" name="sms_offers_consent_text" />
           <input type="hidden" name="whatsapp_consent_at" />
           <input type="hidden" name="whatsapp_consent_version" />
           <input type="hidden" name="whatsapp_consent_text" />

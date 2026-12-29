@@ -7,6 +7,8 @@ const VERSION = '2021-07-28';
 // Custom fields the funnel writes (contact.<key>). scripts/ghl-setup-fields.js creates them.
 const FIELD_KEYS = [
   'pns_sms_consent', 'pns_sms_consent_at', 'pns_sms_consent_text', 'pns_sms_consent_version', 'pns_sms_consent_page',
+  'pns_sms_events_consent', 'pns_sms_events_consent_at', 'pns_sms_events_consent_text', 'pns_sms_events_consent_version', 'pns_sms_events_consent_page',
+  'pns_sms_offers_consent', 'pns_sms_offers_consent_at', 'pns_sms_offers_consent_text', 'pns_sms_offers_consent_version', 'pns_sms_offers_consent_page',
   'pns_whatsapp_consent', 'pns_whatsapp_consent_at', 'pns_whatsapp_consent_text', 'pns_whatsapp_consent_version', 'pns_whatsapp_consent_page',
   'pns_phone_raw', 'pns_phone_country',
   'pns_utm_source', 'pns_utm_medium', 'pns_utm_campaign', 'pns_utm_content', 'pns_utm_term', 'pns_fbclid',
@@ -31,7 +33,7 @@ const FIELD_KEYS = [
 // Created as NUMERICAL (so a smart list can filter "less than 50"); everything else is TEXT unless in LARGE_TEXT_KEYS.
 const NUMBER_KEYS = ['pns_rs_pct', 'pns_rs_area_1', 'pns_rs_area_2', 'pns_rs_area_3', 'pns_rs_area_4', 'pns_rs_area_5',
   'pns_rs_area_6', 'pns_rs_area_7', 'pns_rs_area_8', 'pns_rs_area_9', 'pns_rs_area_10', 'pns_rs_night', 'pns_rs_priority_count'];
-const LARGE_TEXT_KEYS = ['pns_sms_consent_text', 'pns_whatsapp_consent_text', 'pns_sms_consent_page', 'pns_whatsapp_consent_page', 'pns_landing_page', 'pns_first_landing_page'];
+const LARGE_TEXT_KEYS = ['pns_sms_consent_text', 'pns_whatsapp_consent_text', 'pns_sms_consent_page', 'pns_whatsapp_consent_page', 'pns_sms_offers_consent_text', 'pns_sms_offers_consent_page', 'pns_sms_events_consent_text', 'pns_sms_events_consent_page', 'pns_landing_page', 'pns_first_landing_page'];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

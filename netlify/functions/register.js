@@ -68,7 +68,7 @@ function normalize(d) {
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'placement'].forEach(k => { out[k] = str(d[k], 300); });
   if (out.event === 'score_completed') out.score = scoreFrom(d);
   // Messaging consent needs a usable number; otherwise it is recorded as not given.
-  for (const ch of ['sms', 'whatsapp']) {
+  for (const ch of ['sms', 'sms_offers', 'whatsapp']) {
     const yes = truthy(d[ch + '_consent']) && !!phone;
     out[ch + '_consent'] = yes;
     out[ch + '_consent_at'] = yes ? (str(d[ch + '_consent_at'], 40) || new Date().toISOString()) : '';
@@ -123,10 +123,15 @@ function contactBase(r) {
 }
 
 // Consent fields are only ever written when consent was given (a later sign-up without the box never erases it).
+// Since Dec 30 (Twilio error 1401) SMS consent is two boxes stored apart (Viktor's fields): pns_sms_events_consent* =
+// event reminders + account/purchase notices (version sms_v4_events; tag pns2027-sms-optin as before, so the confirmation
+// text and reminder workflows need no change) and pns_sms_offers_consent* = offers and promotions (sms_v4_offers; NEW tag
+// pns2027-sms-offers, never the old one). The five old pns_sms_consent* fields (sms_v3 records) are never written again.
 // Each consent keeps the page it was given on (the sign-up page, or /confirmed for the second chance).
 function consentValues(r) {
   const v = {};
-  if (r.sms_consent) Object.assign(v, { pns_sms_consent: 'true', pns_sms_consent_at: r.sms_consent_at, pns_sms_consent_text: r.sms_consent_text, pns_sms_consent_version: r.sms_consent_version, pns_sms_consent_page: r.page_url });
+  if (r.sms_consent) Object.assign(v, { pns_sms_events_consent: 'true', pns_sms_events_consent_at: r.sms_consent_at, pns_sms_events_consent_text: r.sms_consent_text, pns_sms_events_consent_version: r.sms_consent_version, pns_sms_events_consent_page: r.page_url });
+  if (r.sms_offers_consent) Object.assign(v, { pns_sms_offers_consent: 'true', pns_sms_offers_consent_at: r.sms_offers_consent_at, pns_sms_offers_consent_text: r.sms_offers_consent_text, pns_sms_offers_consent_version: r.sms_offers_consent_version, pns_sms_offers_consent_page: r.page_url });
   if (r.whatsapp_consent) Object.assign(v, { pns_whatsapp_consent: 'true', pns_whatsapp_consent_at: r.whatsapp_consent_at, pns_whatsapp_consent_text: r.whatsapp_consent_text, pns_whatsapp_consent_version: r.whatsapp_consent_version, pns_whatsapp_consent_page: r.page_url });
   return v;
 }
@@ -173,8 +178,8 @@ async function pnsChain(r, env, deadline) {
         contact.customFields = ghl.customFields(ids, Object.assign({}, values, { pns_phone_raw: r.phone }));
         c = await api.upsert(contact);
       }
-      await api.addTags(c.id, [].concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [],
-        ['pns2027-optin-thankyou'], r.internal ? ['pns2027-internal'] : []));
+      await api.addTags(c.id, [].concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.sms_offers_consent ? ['pns2027-sms-offers'] : [],
+        r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], ['pns2027-optin-thankyou'], r.internal ? ['pns2027-internal'] : []));
       return 'ok';
     }
     const ids = await safeFieldIds(api);
@@ -221,7 +226,7 @@ async function pnsChain(r, env, deadline) {
 
     if (c.email && c.email !== r.email) console.error('register: GHL merged', r.email, 'into another contact', c.id); // should not happen any more; worth knowing if it does
     const tags = ['pns2027', 'pns2027-registered']
-      .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : [],
+      .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.sms_offers_consent ? ['pns2027-sms-offers'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : [],
         sharedPhone ? ['pns2027-shared-phone'] : []);
     const jobs = [api.addTags(c.id, tags)];
 
@@ -265,10 +270,10 @@ async function pnsChain(r, env, deadline) {
 }
 
 // ---- 3) CDR sub-account (backup texting number). ALL must be true: flag on, token set, SMS consent given,
-// and the consent version is not sms_v3 (sms_v3 names PRGN only, so CDR may not text those people).
+// and the consent version names CDR (sms_v3 and sms_v4_* name PRGN only, so CDR may not text those people).
 function cdrAllowed(r, env) {
   return env.CDR_SYNC_ENABLED === '1' && !!env.GHL_PIT_CDR && r.sms_consent === true
-    && !!r.sms_consent_version && r.sms_consent_version !== 'sms_v3';
+    && /cdr/i.test(r.sms_consent_version || '');
 }
 async function cdrChain(r, env, deadline) {
   if (r.event !== 'registration' || !cdrAllowed(r, env)) return 'skipped';
@@ -298,7 +303,7 @@ exports.handler = async function (event) {
   if (!EMAIL_RE.test(r.email)) return json(400, { ok: false, error: 'email' });
   if (r.event === 'registration' && !r.first_name) return json(400, { ok: false, error: 'name' });
   if (r.event === 'score_completed' && !r.score.ok) return json(400, { ok: false, error: 'score' });
-  if (r.event === 'messaging_optin' && !(r.phone && (r.sms_consent || r.whatsapp_consent))) return json(400, { ok: false, error: 'consent' });
+  if (r.event === 'messaging_optin' && !(r.phone && (r.sms_consent || r.sms_offers_consent || r.whatsapp_consent))) return json(400, { ok: false, error: 'consent' });
 
   const env = process.env;
   const deadline = Date.now() + CHAIN_BUDGET_MS;

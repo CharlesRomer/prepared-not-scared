@@ -13,7 +13,7 @@
   var form = document.getElementById('reg-form');
   if (!form) return;
 
-  var CONSENT_VERSION = { sms: 'sms_v3', whatsapp: 'whatsapp_v2' };
+  var CONSENT_VERSION = { sms: 'sms_v4_events', sms_offers: 'sms_v4_offers', whatsapp: 'whatsapp_v2' }; // two SMS boxes since Dec 30 (Twilio 1401)
   // Countries that get the SMS box: the US and US territories on +1. Everything else (incl. Canada) gets WhatsApp,
   // because the A2P campaign says texts go to US numbers only.
   var SMS_COUNTRIES = ['us', 'pr', 'vi', 'gu', 'as', 'mp'];
@@ -22,6 +22,7 @@
   var phoneEl = $('#f-phone');
   var boxes = {
     sms: { wrap: $('[data-channel="sms"]'), input: $('#f-sms') },
+    sms_offers: { wrap: $('[data-channel="sms_offers"]'), input: $('#f-sms-offers') },
     whatsapp: { wrap: $('[data-channel="whatsapp"]'), input: $('#f-whatsapp') },
   };
   var errEl = $('.form-error');
@@ -51,8 +52,8 @@
   var mode = 'both';
   function setMode(next) {
     mode = next;
-    ['sms', 'whatsapp'].forEach(function (ch) {
-      var show = mode === 'both' || mode === ch;
+    ['sms', 'sms_offers', 'whatsapp'].forEach(function (ch) {
+      var show = mode === 'both' || mode === (ch === 'sms_offers' ? 'sms' : ch);
       boxes[ch].wrap.hidden = !show;
       if (!show) boxes[ch].input.checked = false; // never submit consent from a box the visitor can't see
     });
@@ -135,6 +136,7 @@
     var phoneRaw = clean(phoneEl ? phoneEl.value : '');
     var digits = phoneRaw.replace(/\D/g, '');
     var smsYes = !boxes.sms.wrap.hidden && boxes.sms.input.checked;
+    var offersYes = !boxes.sms_offers.wrap.hidden && boxes.sms_offers.input.checked;
     var waYes = !boxes.whatsapp.wrap.hidden && boxes.whatsapp.input.checked;
 
     if (!first || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -147,7 +149,7 @@
       phoneEl.focus();
       return;
     }
-    if ((smsYes || waYes) && digits.length === 0) {
+    if ((smsYes || offersYes || waYes) && digits.length === 0) {
       errEl.textContent = 'Please add your mobile number to get messages, or untick the box.';
       phoneEl.focus();
       return;
@@ -177,6 +179,10 @@
     set('sms_consent_at', smsYes ? now : '');
     set('sms_consent_version', smsYes ? CONSENT_VERSION.sms : '');
     set('sms_consent_text', smsYes ? consentText('sms') : '');
+    set('sms_offers_consent', offersYes ? 'true' : 'false');
+    set('sms_offers_consent_at', offersYes ? now : '');
+    set('sms_offers_consent_version', offersYes ? CONSENT_VERSION.sms_offers : '');
+    set('sms_offers_consent_text', offersYes ? consentText('sms_offers') : '');
     set('whatsapp_consent', waYes ? 'true' : 'false');
     set('whatsapp_consent_at', waYes ? now : '');
     set('whatsapp_consent_version', waYes ? CONSENT_VERSION.whatsapp : '');

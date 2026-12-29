@@ -228,10 +228,15 @@
     var errEl = $('.form-error', form);
     var btn = $('button[type="submit"]', form);
     var btnLabel = btn.textContent;
+    // Three boxes (Dec 30, Twilio error 1401: one opt-in may not cover several uses): sms = event reminders + account/
+    // purchase notices, sms_offers = offers and promotions, whatsapp. The two SMS boxes show together for US numbers.
+    var CHANNELS = ['sms', 'sms_offers', 'whatsapp'];
     var boxes = {
       sms: { wrap: $('[data-channel="sms"]', form), input: $('#f-sms', form) },
+      sms_offers: { wrap: $('[data-channel="sms_offers"]', form), input: $('#f-sms-offers', form) },
       whatsapp: { wrap: $('[data-channel="whatsapp"]', form), input: $('#f-whatsapp', form) },
     };
+    var smsModeOf = function (ch) { return ch === 'sms_offers' ? 'sms' : ch; }; // both SMS boxes follow the 'sms' mode
     if (!C.phoneRequired) $$('[data-phone-optional]', form).forEach(function (el) { el.hidden = false; });
 
     var tz = '';
@@ -259,13 +264,14 @@
     // Accounts' conditions (Dec 18): a box NEVER starts ticked (incl. autofill / back button); an unticked box never
     // blocks submit; if the phone field is cleared the box hides AND is unticked, so it can't be submitted.
     var gated = form.hasAttribute('data-optin-on-phone');
-    function untickAll() { boxes.sms.input.checked = false; boxes.whatsapp.input.checked = false; }
+    function untickAll() { CHANNELS.forEach(function (ch) { if (boxes[ch].input) boxes[ch].input.checked = false; }); }
     untickAll();
     var phoneTyped = !gated;
     function setMode(next) {
       mode = next;
-      ['sms', 'whatsapp'].forEach(function (ch) {
-        var show = phoneTyped && (mode === 'both' || mode === ch);
+      CHANNELS.forEach(function (ch) {
+        if (!boxes[ch].wrap) return;
+        var show = phoneTyped && (mode === 'both' || mode === smsModeOf(ch));
         boxes[ch].wrap.hidden = !show;
         if (!show) boxes[ch].input.checked = false; // never submit consent from a box the visitor can't see
       });
@@ -350,8 +356,9 @@
       var email = clean(form.email.value).toLowerCase();
       var phoneRaw = clean(phoneEl ? phoneEl.value : '');
       var digits = phoneRaw.replace(/\D/g, '');
-      var smsYes = !boxes.sms.wrap.hidden && boxes.sms.input.checked;
-      var waYes = !boxes.whatsapp.wrap.hidden && boxes.whatsapp.input.checked;
+      var ticked = function (ch) { return !!(boxes[ch].wrap && !boxes[ch].wrap.hidden && boxes[ch].input.checked); };
+      var smsYes = ticked('sms'), offersYes = ticked('sms_offers');
+      var waYes = ticked('whatsapp');
 
       // Dec 19 sweep: check every field at once and outline each one that needs fixing (aria-invalid), so nobody has to
       // submit three times to find three problems. The message (Copy's words) is still the first problem's, and the
@@ -361,7 +368,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) bad.push(["That email doesn't look right. Please check it.", form.email]);
       if (digits.length > 0 && digits.length < 7) bad.push(['That mobile number looks too short. Please check it.', phoneEl]);
       else if (C.phoneRequired && digits.length === 0) bad.push(['Please add your mobile number.', phoneEl]);
-      else if ((smsYes || waYes) && digits.length === 0) bad.push(['Please add your mobile number to get messages, or untick the box.', phoneEl]);
+      else if ((smsYes || offersYes || waYes) && digits.length === 0) bad.push(['Please add your mobile number to get messages, or untick the box.', phoneEl]);
       [form.full_name, form.email, phoneEl].forEach(function (el) { if (el) el.removeAttribute('aria-invalid'); });
       if (bad.length) {
         bad.forEach(function (b) { if (b[1]) b[1].setAttribute('aria-invalid', 'true'); });
@@ -379,13 +386,14 @@
         }
       }
       // No usable number -> no messaging consent, whatever the box says (we couldn't message them anyway)
-      if (!e164) { smsYes = false; waYes = false; }
+      if (!e164) { smsYes = false; offersYes = false; waYes = false; }
 
       var now = new Date().toISOString();
       var data = {
         first_name: name.first, last_name: name.last, full_name: fullName, email: email,
         phone_raw: phoneRaw, phone: e164, phone_country: country,
         sms_consent: smsYes, sms_consent_at: smsYes ? now : '', sms_consent_version: smsYes ? consentVersion('sms') : '', sms_consent_text: smsYes ? consentText('sms') : '',
+        sms_offers_consent: offersYes, sms_offers_consent_at: offersYes ? now : '', sms_offers_consent_version: offersYes ? consentVersion('sms_offers') : '', sms_offers_consent_text: offersYes ? consentText('sms_offers') : '',
         whatsapp_consent: waYes, whatsapp_consent_at: waYes ? now : '', whatsapp_consent_version: waYes ? consentVersion('whatsapp') : '', whatsapp_consent_text: waYes ? consentText('whatsapp') : '',
         consent_boxes_shown: mode,
         page_url: location.href, timezone: tz, registered_at: now,
@@ -429,7 +437,7 @@
         // (sessionStorage), never in a URL: the number must not reach the page address the pixel reports.
         try {
           var och = F.consentMode(country);
-          if (!smsYes && !waYes && data.phone && (och === 'sms' || och === 'whatsapp')) {
+          if (!smsYes && !offersYes && !waYes && data.phone && (och === 'sms' || och === 'whatsapp')) {
             sessionStorage.setItem('pns_optin', JSON.stringify({ email: data.email, phone: data.phone, cc: data.phone_country, ch: och, internal: !!data.internal, at: Date.now() }));
           } else sessionStorage.removeItem('pns_optin');
         } catch (x) {}
@@ -552,31 +560,37 @@
     if (!(Date.now() - o.at < 2 * 3600e3) || (reg.email && reg.email !== o.email)) return;
     var form = $('form', box), errEl = $('.form-error', form), btn = $('button[type="submit"]', form), done = $('.optin-done', box);
     var btnLabel = btn.textContent;
-    var wrap = $('[data-channel="' + o.ch + '"]', form);
-    var input = $('input[type="checkbox"]', wrap);
+    // SMS = the two SMS boxes (reminders / offers, Dec 30), WhatsApp = its one box. At least one ticked to send.
+    var chans = o.ch === 'sms' ? ['sms', 'sms_offers'] : ['whatsapp'];
+    var wraps = chans.map(function (ch) { return $('[data-channel="' + ch + '"]', form); }).filter(Boolean);
+    var inputs = wraps.map(function (w) { return $('input[type="checkbox"]', w); });
     $$('[data-ch]', box).forEach(function (el) { el.hidden = el.getAttribute('data-ch') !== o.ch; });
-    $$('.optin', form).forEach(function (w) { w.hidden = w !== wrap; $('input[type="checkbox"]', w).checked = false; });
+    $$('.optin', form).forEach(function (w) { w.hidden = wraps.indexOf(w) === -1; $('input[type="checkbox"]', w).checked = false; });
     var m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(o.phone);
     $('[data-fill="optin-phone"]', box).textContent = m ? '+1 (' + m[1] + ') ' + m[2] + '-' + m[3] : o.phone;
     box.hidden = false;
-    window.addEventListener('pageshow', function (ev) { if (ev.persisted) input.checked = false; }); // never comes back ticked
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted) inputs.forEach(function (i) { i.checked = false; }); }); // never comes back ticked
 
     var sending = false;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (sending) return;
       errEl.textContent = '';
-      if (!input.checked) { errEl.textContent = 'Tick the box to get the reminders.'; return; }
+      var on = wraps.filter(function (w, i) { return inputs[i].checked; });
+      if (!on.length) { errEl.textContent = 'Tick a box to get the messages.'; return; }
       sending = true;
       btn.disabled = true;
       btn.textContent = 'Saving...';
       var now = new Date().toISOString();
       var data = { event: 'messaging_optin', email: o.email, phone: o.phone, phone_country: o.cc, page_url: location.origin + location.pathname,
         internal: !!o.internal, company: (form.pns_hp && form.pns_hp.value) || '' };
-      data[o.ch + '_consent'] = true;
-      data[o.ch + '_consent_at'] = now;
-      data[o.ch + '_consent_version'] = wrap.getAttribute('data-consent-version') || '';
-      data[o.ch + '_consent_text'] = clean($('label', wrap).textContent);
+      on.forEach(function (wrap) {
+        var ch = wrap.getAttribute('data-channel');
+        data[ch + '_consent'] = true;
+        data[ch + '_consent_at'] = now;
+        data[ch + '_consent_version'] = wrap.getAttribute('data-consent-version') || '';
+        data[ch + '_consent_text'] = clean($('label', wrap).textContent);
+      });
       var nf = new URLSearchParams();
       nf.set('form-name', 'messaging-optin');
       Object.keys(data).forEach(function (k) { if (k !== 'event') nf.set(k, data[k] === true ? 'true' : data[k] === false ? 'false' : String(data[k])); });
@@ -596,11 +610,12 @@
         }
         try { sessionStorage.removeItem('pns_optin'); } catch (x) {}
         form.hidden = true;
-        done.textContent = o.ch === 'sms'
-          ? "Done. We'll text you before each night. Reply STOP at any time to end them."
-          : "Done. We'll message you on WhatsApp before each night. Reply STOP at any time to end them.";
+        done.textContent = o.ch === 'whatsapp'
+          ? "Done. We'll message you on WhatsApp before each night. Reply STOP at any time to end them."
+          : data.sms_consent ? "Done. We'll text you before each night. Reply STOP at any time to end them."
+          : "Done. We'll text you our offers. Reply STOP at any time to end them.";
         done.hidden = false;
-        if (o.ch === 'sms' && reg.email) { reg.sms = true; saveReg(reg); }
+        if (data.sms_consent && reg.email) { reg.sms = true; saveReg(reg); }
       });
     });
   }
