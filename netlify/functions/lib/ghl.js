@@ -14,6 +14,11 @@ const FIELD_KEYS = [
   // The ad behind the contact's FIRST sign-up. Written once; the pns_utm_* fields above follow the latest sign-up.
   'pns_first_utm_source', 'pns_first_utm_medium', 'pns_first_utm_campaign', 'pns_first_utm_content', 'pns_first_utm_term',
   'pns_first_registered_at',
+  // Exact ad (Viktor, Dec 29): Meta's {{ad.id}} / {{adset.id}} / {{placement}} URL parameters. Latest + first sign-up.
+  'pns_ad_id', 'pns_adset_id', 'pns_placement', 'pns_utm_id', 'pns_first_ad_id', 'pns_first_adset_id', 'pns_first_placement', 'pns_first_utm_id', 'pns_first_landing_page',
+  // Buyers (Whop webhook): the latest paid order, plus one timestamp per product tier.
+  'pns_buy_product', 'pns_buy_amount', 'pns_buy_at', 'pns_buy_payment_id', 'pns_vip_paid_at', 'pns_pack_paid_at',
+  'pns_vip_amount', 'pns_vip_payment_id', 'pns_pack_amount', 'pns_pack_payment_id',
   // Readiness Score v2 (rs_v2_stella30, Dr. Stella's 30 questions). Codes: top of site/funnel/score-content.js.
   // pns_rs_answers = the 30 answers (0-4) in her order, "4,3,1,...". pns_rs_area_N = area N's % (her area order).
   'pns_rs_version', 'pns_rs_pct', 'pns_rs_band',
@@ -26,7 +31,7 @@ const FIELD_KEYS = [
 // Created as NUMERICAL (so a smart list can filter "less than 50"); everything else is TEXT unless in LARGE_TEXT_KEYS.
 const NUMBER_KEYS = ['pns_rs_pct', 'pns_rs_area_1', 'pns_rs_area_2', 'pns_rs_area_3', 'pns_rs_area_4', 'pns_rs_area_5',
   'pns_rs_area_6', 'pns_rs_area_7', 'pns_rs_area_8', 'pns_rs_area_9', 'pns_rs_area_10', 'pns_rs_night', 'pns_rs_priority_count'];
-const LARGE_TEXT_KEYS = ['pns_sms_consent_text', 'pns_whatsapp_consent_text', 'pns_sms_consent_page', 'pns_whatsapp_consent_page', 'pns_landing_page'];
+const LARGE_TEXT_KEYS = ['pns_sms_consent_text', 'pns_whatsapp_consent_text', 'pns_sms_consent_page', 'pns_whatsapp_consent_page', 'pns_landing_page', 'pns_first_landing_page'];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -99,6 +104,15 @@ function client({ token, locationId, deadline }) {
       return customFields.length ? call('PUT', `/contacts/${encodeURIComponent(contactId)}`, { customFields }) : Promise.resolve({});
     },
     addTags(contactId, tags) { return call('POST', `/contacts/${encodeURIComponent(contactId)}/tags`, { tags }); },
+    // The contact as GHL holds it: { tags: [...lowercase], fields: { pns_utm_campaign: '...', ... } } (our keys only, via the id map).
+    async getContact(contactId, ids) {
+      const j = await call('GET', `/contacts/${encodeURIComponent(contactId)}`);
+      const c = (j && j.contact) || {};
+      const byId = {}; Object.keys(ids || {}).forEach(k => { byId[ids[k]] = k.replace(/^contact\./, ''); });
+      const fields = {};
+      (c.customFields || []).forEach(x => { const k = byId[x.id]; if (k && x.value != null && x.value !== '') fields[k] = String(x.value); });
+      return { id: c.id || contactId, tags: Array.isArray(c.tags) ? c.tags.map(t => String(t).toLowerCase()) : [], fields };
+    },
     sendEmail(contactId, { from, subject, html, text }) {
       return call('POST', '/conversations/messages', { type: 'Email', contactId, emailFrom: from, subject, html, message: text });
     },
@@ -117,6 +131,6 @@ function customFields(ids, values, clear = []) {
 
 // The latest sign-up's ad. Written as one set every time (missing ones blanked), so utm_campaign and
 // utm_content can never come from two different ads (Accounts' check, Dec 18).
-const AD_SET_KEYS = ['pns_utm_source', 'pns_utm_medium', 'pns_utm_campaign', 'pns_utm_content', 'pns_utm_term', 'pns_fbclid'];
+const AD_SET_KEYS = ['pns_utm_source', 'pns_utm_medium', 'pns_utm_campaign', 'pns_utm_content', 'pns_utm_term', 'pns_utm_id', 'pns_fbclid', 'pns_ad_id', 'pns_adset_id', 'pns_placement'];
 
 module.exports = { client, customFields, AD_SET_KEYS, FIELD_KEYS, LARGE_TEXT_KEYS, NUMBER_KEYS, GhlError, BASE, VERSION, _fieldCache: fieldCache };

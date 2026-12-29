@@ -21,7 +21,8 @@ function mockFetch(routes) {
 }
 
 // A GHL that knows two of the custom fields and has a contact with the given existing tags.
-function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailStatus = 200, prefix = '', owners = {} } = {}) {
+function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailStatus = 200, prefix = '', owners = {}, existingFields = [] } = {}) {
+  // existingFields: [{ id, value }] = the custom field values GHL holds on contact c1 (read back by getContact)
   // owners: { email: contact, phone: contact } = who GHL's duplicate lookup returns for the given email / number
   return [
     [['GET', /\/contacts\/search\/duplicate\?/], ({ url }) => ({ json: { contact: /[?&]email=/.test(url) ? (owners.email || null) : (owners.phone || null) } })],
@@ -37,7 +38,14 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       { id: prefix + 'f_utm_content', fieldKey: 'contact.pns_utm_content' },
       { id: prefix + 'f_utm_campaign', fieldKey: 'contact.pns_utm_campaign' },
       { id: prefix + 'f_first_content', fieldKey: 'contact.pns_first_utm_content' },
+      { id: prefix + 'f_ad_id', fieldKey: 'contact.pns_ad_id' },
+      { id: prefix + 'f_placement', fieldKey: 'contact.pns_placement' },
+      { id: prefix + 'f_first_ad_id', fieldKey: 'contact.pns_first_ad_id' },
       { id: prefix + 'f_first_at', fieldKey: 'contact.pns_first_registered_at' },
+      { id: prefix + 'f_utm_id', fieldKey: 'contact.pns_utm_id' },
+      { id: prefix + 'f_first_utm_id', fieldKey: 'contact.pns_first_utm_id' },
+      { id: prefix + 'f_first_utm', fieldKey: 'contact.pns_first_utm_source' },
+      { id: prefix + 'f_first_page', fieldKey: 'contact.pns_first_landing_page' },
       // Readiness Score v2: every pns_rs_* field exists except pns_rs_trained (so the "skip unknown fields" path is tested)
       ...['version', 'pct', 'band', 'area_1', 'area_2', 'area_3', 'area_4', 'area_5', 'area_6', 'area_7', 'area_8', 'area_9', 'area_10',
         'lowest_area', 'night', 'priority_count', 'answers', 'at', 'home', 'people', 'depends', 'worry', 'held_back', 'budget', 'ready']
@@ -47,6 +55,7 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       ? { json: { new: isNew, contact: { id: prefix + 'c1', tags: existingTags, locationId: body.locationId } } }
       : { status: upsertStatus, json: { message: 'boom' } })],
     [['POST', /\/contacts\/[^/]+\/tags$/], () => ({ json: { tags: [] } })],
+    [['GET', /\/contacts\/[^/?]+$/], () => ({ json: { contact: { id: prefix + 'c1', tags: existingTags, customFields: existingFields } } })],
     [['PUT', /\/contacts\/[^/?]+$/], () => ({ json: { succeded: true } })],
     [['POST', /\/conversations\/messages$/], () => ({ status: emailStatus, json: { messageId: 'm1' } })],
     [['POST', /graph\.facebook\.com/], () => ({ json: { events_received: 1 } })],

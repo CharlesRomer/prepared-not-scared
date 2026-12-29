@@ -14,7 +14,7 @@ function runHead(hash, search = '') {
     history: { state: { x: 1 }, replaceState: (st, t, url) => { calls.push([st, url]); location.hash = ''; location.href = 'https://preparednotscared.org' + url; } },
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     document: { documentElement: { classList: { add() {} }, setAttribute() {} }, cookie: '', createElement: () => ({}), getElementsByTagName: () => [{ parentNode: { insertBefore() {} } }] },
-    URLSearchParams,
+    URLSearchParams, URL,
   };
   window.window = window;
   vm.runInNewContext(HEAD, Object.assign(window, { location, history: window.history, document: window.document, localStorage: window.localStorage, Math }));
@@ -33,6 +33,25 @@ test('#e=&n= (GHL emails) is removed too; plain anchors like #register stay', ()
   const { window, calls } = runHead('#register');
   assert.equal(calls.length, 0);
   assert.equal(window.PNS_HANDOFF, '');
+});
+
+test('?mcp_token= (ManyChat) is removed from the address before analytics, other parameters kept, PNS_MCP set', () => {
+  const { window, calls } = runHead('', '?mcp_token=abc.def-1&utm_campaign=x');
+  assert.equal(window.PNS_MCP, true);
+  assert.deepEqual(calls, [[{ x: 1 }, '/confirmed?utm_campaign=x']]);
+  const plain = runHead('', '?utm_source=meta');
+  assert.equal(plain.window.PNS_MCP, false); assert.equal(plain.calls.length, 0);
+  const only = runHead('#r=eyJ9', '?mcp_token=abc');
+  assert.equal(only.calls.length, 2); assert.equal(only.window.PNS_HANDOFF, '#r=eyJ9');
+  assert.equal(only.calls[1][1], '/confirmed');
+});
+
+test('pnsSanitize removes mcp_token from PostHog URL properties too', () => {
+  const { window } = runHead('');
+  const out = window.pnsSanitize({ $current_url: 'https://preparednotscared.org/?mcp_token=abc&utm_source=x', $referrer: 'https://x.y/?a=1&mcp_token=zz', $set_once: { $initial_current_url: 'https://preparednotscared.org/?mcp_token=abc' } });
+  assert.equal(out.$current_url, 'https://preparednotscared.org/?utm_source=x');
+  assert.equal(out.$referrer, 'https://x.y/?a=1');
+  assert.equal(out.$set_once.$initial_current_url, 'https://preparednotscared.org/');
 });
 
 test('pnsSanitize strips everything after # from PostHog URL properties, including $set_once', () => {

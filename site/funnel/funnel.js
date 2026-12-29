@@ -24,10 +24,13 @@
   // ---- Ad attribution. Ads are judged on buyers, so every sign-up and checkout carries the ad it came from.
   // The last ad click (utm_* / fbclid in the URL) is remembered for 45 days on this device (through cart close), so someone who
   // clicks an ad, leaves, and comes back by typing the address still counts for that ad.
-  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
+  // ad_id / adset_id / placement = Meta's {{ad.id}} / {{adset.id}} / {{placement}} URL parameters on Tomi's and Stella's ads (Viktor, Dec 29).
+  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'placement'];
   var attr = (function () {
     var qs = new URLSearchParams(location.search), now = Date.now(), fromUrl = {}, any = false;
     ATTR_KEYS.forEach(function (k) { var v = qs.get(k); if (v) { fromUrl[k] = String(v).slice(0, 300); any = true; } });
+    // ManyChat visit (head.js saw ?mcp_token=, already removed) with no utm_source of its own: source manychat, medium dm.
+    if (window.PNS_MCP && !fromUrl.utm_source) { fromUrl.utm_source = 'manychat'; fromUrl.utm_medium = fromUrl.utm_medium || 'dm'; any = true; }
     if (any) {
       fromUrl.at = now;
       try { localStorage.setItem('pns_attr', JSON.stringify(fromUrl)); } catch (e) {}
@@ -36,6 +39,11 @@
     try { var s = JSON.parse(localStorage.getItem('pns_attr') || 'null'); if (s && s.at && now - s.at < 45 * 864e5) return s; } catch (e) {}
     return {};
   })();
+  // Every PostHog event from this device carries the ad it came from (super properties), so page views, VIP offer,
+  // score and registration can all be cut by campaign / ad / placement. Never any personal data here.
+  var AD_PROPS = (function () { var o = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_id', 'ad_id', 'adset_id', 'placement'].forEach(function (k) { if (attr[k]) o[k] = attr[k]; }); return o; })();
+  try { if (Object.keys(AD_PROPS).length && window.posthog && window.posthog.register) window.posthog.register(AD_PROPS); } catch (e) {}
+
   // Any checkout link (VIP, /live buy button, later the Prepare Pack): email prefill + the ad's UTMs.
   // Whop may ignore the UTMs on a hosted link; the purchase email always matches the GHL contact that holds them.
   function checkoutUrl(base, email) {
@@ -424,7 +432,19 @@
           try { window.pnsFbq && window.pnsFbq('CompleteRegistration', { content_name: 'pns2027' }, data.meta_event_id); } catch (x) {}
           wait = 350; // let the pixel request leave before the page changes
         }
-        phIdentify(reg.email); window.pnsTrack && window.pnsTrack('registered', { utm_source: attr.utm_source || '', utm_content: attr.utm_content || '', sms: !!reg.sms });
+        // The person's first ad ($set_once, kept for ever) and latest ad ($set) live on the PostHog person as well; GHL holds
+        // the same. They go in with the identify, and 'registered' is captured AFTER it so the event is the person's, not
+        // the anonymous device's (person_profiles 'identified_only' ignores person properties on anonymous events).
+        var firstAd = {}, latestAd = {};
+        Object.keys(AD_PROPS).forEach(function (k) { firstAd['first_' + k] = AD_PROPS[k]; latestAd['latest_' + k] = AD_PROPS[k]; });
+        var hasAd = Object.keys(firstAd).length > 0;
+        var regProps = { utm_source: attr.utm_source || '', utm_medium: attr.utm_medium || '', utm_campaign: attr.utm_campaign || '', utm_content: attr.utm_content || '',
+          utm_id: attr.utm_id || '', ad_id: attr.ad_id || '', adset_id: attr.adset_id || '', placement: attr.placement || '', sms: !!reg.sms };
+        var fired = false;
+        var fire = function () { if (fired) return; fired = true; window.pnsTrack && window.pnsTrack('registered', hasAd ? Object.assign({ $set_once: firstAd, $set: latestAd }, regProps) : regProps); };
+        phIdentify(reg.email, hasAd ? latestAd : null, hasAd ? firstAd : null).then(fire, fire);
+        setTimeout(fire, 250); // hashing is instant; this only guards a browser without crypto.subtle
+        wait = Math.max(wait, 350); // let identify + registered leave before the page changes
         setTimeout(function () { location.href = (C.vipLive ? '/vip' : '/confirmed') + '#r=' + b64url(JSON.stringify(reg)); }, wait);
       });
     });
@@ -787,14 +807,20 @@
     check();
   }
   // PostHog: one person = a SHA-256 of their email (never the email itself).
-  function phIdentify(email) {
-    try {
-      if (!window.posthog || !window.posthog.identify || !email || !window.crypto || !crypto.subtle) return;
-      crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email).trim().toLowerCase())).then(function (b) {
-        var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-        window.posthog.identify('e_' + h.slice(0, 32));
-      });
-    } catch (e) {}
+  // Resolves once identify has been called (or straight away when PostHog is off). set / setOnce ride on the identify
+  // call: with person_profiles 'identified_only' PostHog drops $set / $set_once sent on an anonymous event, so the
+  // person's ad has to go in with (or after) the identify, never before it.
+  function phIdentify(email, set, setOnce) {
+    return new Promise(function (resolve) {
+      try {
+        if (!window.posthog || !window.posthog.identify || !email || !window.crypto || !crypto.subtle) return resolve(false);
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email).trim().toLowerCase())).then(function (b) {
+          var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+          window.posthog.identify('e_' + h.slice(0, 32), set || undefined, setOnce || undefined);
+          resolve(true);
+        }, function () { resolve(false); });
+      } catch (e) { resolve(false); }
+    });
   }
 
   // /confirmed: tapping a step's button ticks it (here and in the strip at the top) and, for the calendar, brings the

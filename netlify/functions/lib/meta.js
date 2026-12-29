@@ -50,10 +50,19 @@ async function post(body, { dataset, token }, label) {
 // 'ok' = every configured dataset accepted it, 'failed' = at least one didn't, 'skipped' = nothing configured / not applicable.
 async function sendAll(body, env, label) {
   const t = targets(env);
+  module.exports.lastResults = datasetStatus(env);
   if (!t.length) return 'skipped';
   module.exports.lastError = '';
   const results = await Promise.all(t.map(x => post(body, x, label).catch(e => { console.error(label, 'Meta CAPI failed', x.dataset, e.message); module.exports.lastError = `${x.dataset} ${e.name === 'TimeoutError' ? 'timeout' : e.message}`.slice(0, 200); return false; })));
+  t.forEach((x, i) => { module.exports.lastResults[x.dataset] = results[i] ? 'ok' : 'failed'; });
   return results.every(Boolean) ? 'ok' : 'failed';
+}
+// Per dataset, before sending: 'ready' (id + token), 'no token' (id only). Datasets with no id are left out.
+// Lets a function response show that every configured dataset was attempted (and which one is waiting for its token).
+function datasetStatus(env) {
+  const out = {};
+  [[env.META_DATASET_ID, env.META_CAPI_TOKEN], [env.META_DATASET_ID_2, env.META_CAPI_TOKEN_2]].forEach(([d, t]) => { if (d) out[d] = t ? 'ready' : 'no token'; });
+  return out;
 }
 
 async function sendCompleteRegistration(d, headers, env = process.env) {
@@ -86,4 +95,4 @@ async function sendPurchase({ email, value, eventId, contentName, ip, ua }, env 
   return sendAll(body, env, 'whop:');
 }
 
-module.exports = { sendCompleteRegistration, sendPurchase, buildEvent, sha256, lastError: '' };
+module.exports = { datasetStatus, sendCompleteRegistration, sendPurchase, buildEvent, sha256, lastError: '' };

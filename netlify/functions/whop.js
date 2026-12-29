@@ -9,6 +9,7 @@
 //   WHOP_WEBHOOK_SECRET         the webhook's secret from the Whop dashboard. Unset = function answers 503 (off).
 //   WHOP_VIP_IDS                comma list of Whop product / plan ids that mean the $47 VIP  -> tag pns2027-vip
 //   WHOP_PACK_IDS               comma list for the Prepare Pack                               -> tag pns2027-pack-buyer
+//   WHOP_PRODUCT_TAGS           extra tiers, "prod_a:pns2027-training-buyer,prod_b:pns2027-ft-buyer" -> that tag
 //   GHL_PIT_PNS (or GHL_PIT), GHL_LOCATION_ID   same as the register function
 // Unknown product + amount 47 = VIP (so a first test still works before the ids are filled in); anything else = logged, 200.
 const crypto = require('crypto');
@@ -24,7 +25,7 @@ async function posthogPurchase(order, tag, env, extra = {}) {
   try {
     const r = await fetch((env.POSTHOG_HOST || 'https://us.i.posthog.com') + '/i/v0/e/', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(2500),
-      body: JSON.stringify({ api_key: key, event: tag === 'pns2027-vip' ? 'vip_purchased' : 'pack_purchased', distinct_id: id,
+      body: JSON.stringify({ api_key: key, event: tag === 'pns2027-vip' ? 'vip_purchased' : tag === 'pns2027-pack-buyer' ? 'pack_purchased' : 'tier_purchased', distinct_id: id,
         properties: Object.assign({ project: 'pns2027', source: 'whop_webhook', value: tag === 'pns2027-vip' ? 47 : 997, payment_id: order.receipt }, extra) }),
     });
     return r.ok ? 'ok' : 'error';
@@ -81,7 +82,16 @@ function toDollars(a) {
   if (Number.isInteger(a) && a % 100 === 0 && LIST_PRICES.includes(a / 100)) return a / 100;
   return a;
 }
+// Extra tiers (the $4,000 training, the $7,500 Full Throttle, …): WHOP_PRODUCT_TAGS = "prod_a:pns2027-training-buyer,prod_b:pns2027-ft-buyer".
+function tierTags(env) {
+  const out = {};
+  list(env.WHOP_PRODUCT_TAGS).forEach(p => { const i = p.indexOf(':'); if (i > 0) out[p.slice(0, i).trim()] = p.slice(i + 1).trim(); });
+  return out;
+}
 function tagFor(order, env) {
+  const tiers = tierTags(env);
+  const t = order.ids.map(i => tiers[i]).find(Boolean);
+  if (t) return t;
   if (order.ids.some(i => list(env.WHOP_PACK_IDS).includes(i))) return 'pns2027-pack-buyer';
   if (order.ids.some(i => list(env.WHOP_VIP_IDS).includes(i))) return 'pns2027-vip';
   // cents or dollars
@@ -102,6 +112,7 @@ async function handle(event, env = process.env, now = Date.now()) {
   const order = readOrder(ev);
   const tag = tagFor(order, env);
   const vip = tag === 'pns2027-vip';
+  const product = vip ? 'vip' : tag === 'pns2027-pack-buyer' ? 'pack' : tag.replace(/^pns2027-/, '').replace(/-buyer$/, ''); // vip | pack | training | ft …
   // What the sale is worth, for Meta: Whop's amount (dollars; 4700-style cents are divided), or the list price when
   // Whop sends none. A $0 promo/test order stays 0 and is never reported as a $47 sale (meta.sendPurchase).
   const value = order.amount == null ? (vip ? 47 : 997) : toDollars(order.amount);
@@ -112,17 +123,41 @@ async function handle(event, env = process.env, now = Date.now()) {
   try {
     // Email only: never overwrite the name/phone the person registered with, and never send tags on the upsert
     // (it can replace the existing list, e.g. drop pns2027-registered). The tag goes on with addTags.
-    const { id } = await api.upsert({ email: order.email });
-    await api.addTags(id, [tag]);
+    const c = await api.upsert({ email: order.email });
+    const id = c.id;
+    // A buyer we never saw register (bought from a link that skipped the form, or another email): still tagged as a buyer,
+    // plus pns2027-buyer-unmatched so the CRM can reconcile. Never dropped (PM, Dec 29).
+    const unmatched = !c.tags.includes('pns2027-registered');
+    if (unmatched) console.warn('whop: buyer email has no registration', order.email, tag);
+    await api.addTags(id, [tag].concat(unmatched ? ['pns2027-buyer-unmatched'] : []));
+    // Buyer fields on the contact (latest paid order + one timestamp per tier) and the ad the person came from (first
+    // + latest, as GHL holds them), which also goes on the PostHog purchase event. Field writes never block the 200.
+    const paidAt = new Date(now).toISOString();
+    let ids = {}, ad = {};
+    try {
+      ids = await api.fieldIds();
+      // pns_buy_* = the latest paid order; pns_<product>_* = that product's own order (vip / pack / a tier from
+      // WHOP_PRODUCT_TAGS), so a VIP-then-training buyer keeps both. Fields GHL doesn't have are skipped.
+      const buy = { pns_buy_product: product, pns_buy_amount: String(value), pns_buy_at: paidAt, pns_buy_payment_id: order.receipt };
+      const p = product.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      buy['pns_' + p + '_paid_at'] = paidAt; buy['pns_' + p + '_amount'] = String(value); buy['pns_' + p + '_payment_id'] = order.receipt;
+      const [got] = await Promise.all([api.getContact(id, ids), api.updateFields(id, ghl.customFields(ids, buy))]);
+      const F = got.fields || {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ad_id', 'adset_id', 'placement'].forEach(k => {
+        if (F['pns_' + k]) ad[k] = F['pns_' + k];
+        if (F['pns_first_' + k]) ad['first_' + k] = F['pns_first_' + k];
+      });
+      if (F.pns_first_registered_at) ad.first_registered_at = F.pns_first_registered_at;
+    } catch (e) { console.error('whop: buyer fields / ad lookup failed (tag is on)', e.message); }
     // Meta Purchase, server copy (deduplicated with the browser's by the shared "vip_<payment id>" ID). Never blocks the 200.
-    const m = order.receipt ? await meta.sendPurchase({ email: order.email, value, eventId: (vip ? 'vip_' : 'pack_') + order.receipt,
-      contentName: vip ? 'pns2027_vip' : 'pns2027_pack' }, env) : 'skipped';
+    const m = order.receipt ? await meta.sendPurchase({ email: order.email, value, eventId: (vip ? 'vip_' : product + '_') + order.receipt,
+      contentName: 'pns2027_' + product }, env) : 'skipped';
     const metaError = m === 'failed' ? String(meta.lastError || '') : '';
     if (!order.receipt) console.warn('whop: no payment id in the event, Meta Purchase skipped', type);
-    // PostHog carries the Meta outcome too (meta / meta_error / value), so a dropped Purchase can be traced without
-    // the function logs (Dec 24: Charles's $0 VIP buys reached GHL + PostHog but no Purchase showed in Meta).
-    const ph = env.POSTHOG_OFF ? 'skipped' : await posthogPurchase(order, tag, env, { meta: m, meta_error: metaError, value, event_type: type });
-    return json(200, { ok: true, tag, meta: m, meta_error: metaError || undefined, value, posthog: ph });
+    // PostHog carries the Meta outcome (meta / meta_error / value) and the person's ad (first + latest), so every buyer
+    // can be read back to the exact ad without the function logs.
+    const ph = env.POSTHOG_OFF ? 'skipped' : await posthogPurchase(order, tag, env, Object.assign({ meta: m, meta_error: metaError, value, event_type: type, product, unmatched, ghl_contact_id: id }, ad));
+    return json(200, { ok: true, tag, unmatched: unmatched || undefined, meta: m, meta_error: metaError || undefined, value, posthog: ph });
   } catch (e) {
     console.error('whop: GHL failed', e.message);
     return json(502, { ok: false }); // non-2xx -> Whop retries
@@ -130,4 +165,4 @@ async function handle(event, env = process.env, now = Date.now()) {
 }
 
 exports.handler = event => handle(event);
-exports._test = { handle, verify, readOrder, tagFor, toDollars };
+exports._test = { handle, verify, readOrder, tagFor, toDollars, tierTags };

@@ -21,8 +21,20 @@
     if (/(^#|&)(r|e|n)=/.test(h)) { HANDOFF = h; history.replaceState(history.state, '', location.pathname + location.search); }
   } catch (e) { HANDOFF = ''; }
   window.PNS_HANDOFF = HANDOFF;
-  // Belt and braces for PostHog: whatever the URL looked like, nothing after '#' is ever sent.
-  var noFrag = function (v) { return typeof v === 'string' ? v.replace(/#.*$/, '') : v; };
+  // 0b) ManyChat (Dr. Stella's Instagram DM auto-reply) sends ?mcp_token=<subscriber token>, which identifies the person.
+  //     Remember it was there (funnel.js counts the visit as source manychat / medium dm) and remove ONLY that parameter
+  //     from the address before the trackers load. Every other query parameter stays.
+  var MCP = false;
+  try {
+    if (/[?&]mcp_token=/.test(location.search)) {
+      MCP = true;
+      var u = new URL(location.href); u.searchParams.delete('mcp_token');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    }
+  } catch (e) { MCP = false; }
+  window.PNS_MCP = MCP;
+  // Belt and braces for PostHog: whatever the URL looked like, nothing after '#' and no mcp_token is ever sent.
+  var noFrag = function (v) { return typeof v === 'string' ? v.replace(/#.*$/, '').replace(/([?&])mcp_token=[^&#]*(&|$)/, function (m, a, b) { return b ? a : ''; }) : v; };
   var URL_PROPS = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer', '$pathname'];
   window.pnsSanitize = function (props) {
     if (!props || typeof props !== 'object') return props;

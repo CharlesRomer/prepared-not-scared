@@ -53,20 +53,22 @@
   // single Google link, because one RRULE link can't carry per-night titles).
   function build(C) {
     var n = C.sessions.length;
-    var details = "Dr. Stella Immanuel's free online event. Watch here: " + C.liveUrl + '\nStarts at 6 PM Central. Bring a pen and paper. Stay to the end for the password to tonight\'s workbook.';
-    var vipDetails = "Dr. Stella Immanuel's VIP hour, 5 PM Central, one hour before each night. Watch here: " + C.liveUrl;
+    // Calendar links carry their own source (Viktor, Dec 29: every link we control is tagged), never any personal data.
+    var live = C.liveUrl + (C.liveUrl.indexOf('?') === -1 ? '?' : '&') + 'utm_source=calendar&utm_medium=reminder&utm_campaign=pns27_live';
+    var details = "Dr. Stella Immanuel's free online event. Watch here: " + live + '\nStarts at 6 PM Central. Bring a pen and paper. Stay to the end for the password to tonight\'s workbook.';
+    var vipDetails = "Dr. Stella Immanuel's VIP hour, 5 PM Central, one hour before each night. Watch here: " + live;
     var main = C.sessions.map(function (s, i) {
       return { uid: 'pns2027-night' + (i + 1) + '@preparednotscared.org', start: s, minutes: C.sessionMinutes,
-        title: C.name + ' · Night ' + (i + 1) + ': ' + C.nightTitles[i] + ' (Dr. Stella, live online)', description: details, url: C.liveUrl };
+        title: C.name + ' · Night ' + (i + 1) + ': ' + C.nightTitles[i] + ' (Dr. Stella, live online)', description: details, url: live };
     });
     var vip = C.sessions.map(function (s, i) {
       return { uid: 'pns2027-vip' + (i + 1) + '@preparednotscared.org', start: addMin(s, -C.vipMinutesBefore).toISOString(), minutes: C.vipMinutesBefore,
-        title: C.name + ' · VIP hour, Night ' + (i + 1) + ' (Dr. Stella, live online)', description: vipDetails, url: C.liveUrl };
+        title: C.name + ' · VIP hour, Night ' + (i + 1) + ' (Dr. Stella, live online)', description: vipDetails, url: live };
     });
     return {
       main: main, vip: vip,
-      google: googleLink({ title: C.name + ' · Dr. Stella, live online (' + n + ' nights)', start: C.sessions[0], minutes: C.sessionMinutes, count: n, details: details, location: C.liveUrl }),
-      googleVip: googleLink({ title: C.name + ' · VIP hour with Dr. Stella (' + n + ' nights)', start: vip[0].start, minutes: C.vipMinutesBefore, count: n, details: vipDetails, location: C.liveUrl }),
+      google: googleLink({ title: C.name + ' · Dr. Stella, live online (' + n + ' nights)', start: C.sessions[0], minutes: C.sessionMinutes, count: n, details: details, location: live }),
+      googleVip: googleLink({ title: C.name + ' · VIP hour with Dr. Stella (' + n + ' nights)', start: vip[0].start, minutes: C.vipMinutesBefore, count: n, details: vipDetails, location: live }),
       icsPath: '/prepared-not-scared-2027.ics',
       icsVipPath: '/prepared-not-scared-2027-vip.ics',
     };

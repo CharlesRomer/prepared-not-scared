@@ -42,6 +42,9 @@ const str = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().s
 const truthy = v => v === true || v === 'true';
 
 // Clean, bounded copy of what the browser sent. Consent text + version are stored exactly as sent.
+// A ManyChat subscriber token (?mcp_token=) identifies the person: never stored (head.js removes it before the page
+// posts; this is the server-side guarantee). Everything else in the URL stays.
+function scrubUrl(u) { return u.replace(/([?&])mcp_token=[^&#]*(&|(?=#)|$)/, (m, a, b) => (b === '&' ? a : '')).replace(/[?&]$/, '').replace(/[?&](?=#)/, ''); }
 function normalize(d) {
   const phone = E164.test(str(d.phone, 20)) ? str(d.phone, 20) : '';
   const first = str(d.first_name, 80) || str(d.full_name, 120).split(' ')[0];
@@ -55,14 +58,14 @@ function normalize(d) {
     phone_raw: str(d.phone_raw, 40),
     phone_country: str(d.phone_country, 2).toLowerCase(),
     timezone: str(d.timezone, 60),
-    page_url: String(d.page_url || '').slice(0, 1000),
+    page_url: scrubUrl(String(d.page_url || '')).slice(0, 1000),
     registered_at: str(d.registered_at, 40) || new Date().toISOString(),
     hero_variant: str(d.hero_variant, 20),
     meta_event_id: str(d.meta_event_id, 99),
     fbp: str(d.fbp, 200), fbc: str(d.fbc, 500),
     internal: truthy(d.internal),
   };
-  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(k => { out[k] = str(d[k], 300); });
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'placement'].forEach(k => { out[k] = str(d[k], 300); });
   if (out.event === 'score_completed') out.score = scoreFrom(d);
   // Messaging consent needs a usable number; otherwise it is recorded as not given.
   for (const ch of ['sms', 'whatsapp']) {
@@ -179,6 +182,7 @@ async function pnsChain(r, env, deadline) {
       pns_phone_raw: r.phone ? '' : r.phone_raw, pns_phone_country: r.phone_country,
       pns_utm_source: r.utm_source, pns_utm_medium: r.utm_medium, pns_utm_campaign: r.utm_campaign,
       pns_utm_content: r.utm_content, pns_utm_term: r.utm_term, pns_fbclid: r.fbclid,
+      pns_ad_id: r.ad_id, pns_adset_id: r.adset_id, pns_placement: r.placement, pns_utm_id: r.utm_id,
       pns_landing_page: r.page_url, pns_registered_at: r.registered_at, pns_hero_variant: r.hero_variant,
     });
     const contact = Object.assign(contactBase(r), { customFields: ghl.customFields(ids, values, ghl.AD_SET_KEYS) }); // no tags here: upsert would replace them
@@ -221,13 +225,25 @@ async function pnsChain(r, env, deadline) {
         sharedPhone ? ['pns2027-shared-phone'] : []);
     const jobs = [api.addTags(c.id, tags)];
 
-    // First sign-up for this contact (no pns2027-registered tag yet): also store its ad in the pns_first_* fields,
-    // which later sign-ups never overwrite. Ads are judged on buyers, joined to purchases by email.
+    // The ad behind the FIRST sign-up, pns_first_*, written once and never overwritten. Two ways in:
+    //  - a first sign-up (no pns2027-registered tag yet): written straight away;
+    //  - a REPEAT sign-up that carries a source while the contact's pns_first_* are still empty (Viktor's audit, Dec 29: the
+    //    first visit came in untagged, so empty values were skipped and the later tagged visit never filled them): one
+    //    GET to check, then written. Costs nothing on untagged repeats.
+    const firstFields = {
+      pns_first_utm_source: r.utm_source, pns_first_utm_medium: r.utm_medium, pns_first_utm_campaign: r.utm_campaign,
+      pns_first_utm_content: r.utm_content, pns_first_utm_term: r.utm_term, pns_first_utm_id: r.utm_id, pns_first_registered_at: r.registered_at,
+      pns_first_ad_id: r.ad_id, pns_first_adset_id: r.adset_id, pns_first_placement: r.placement, pns_first_landing_page: r.page_url,
+    };
+    const hasSource = !!(r.utm_source || r.utm_id || r.ad_id || r.fbclid);
     if (!c.tags.includes('pns2027-registered')) {
-      jobs.push(api.updateFields(c.id, ghl.customFields(ids, {
-        pns_first_utm_source: r.utm_source, pns_first_utm_medium: r.utm_medium, pns_first_utm_campaign: r.utm_campaign,
-        pns_first_utm_content: r.utm_content, pns_first_utm_term: r.utm_term, pns_first_registered_at: r.registered_at,
-      })));
+      jobs.push(api.updateFields(c.id, ghl.customFields(ids, firstFields)));
+    } else if (hasSource) {
+      jobs.push(api.getContact(c.id, ids).then(g => {
+        const F = g.fields || {};
+        if (F.pns_first_utm_source || F.pns_first_utm_id || F.pns_first_ad_id) return {};
+        return api.updateFields(c.id, ghl.customFields(ids, Object.assign({}, firstFields, { pns_first_registered_at: F.pns_first_registered_at || r.registered_at })));
+      }).catch(e => { console.warn('register: first-source fill skipped for', r.email, '-', e.message); return {}; })); // never fails the sign-up
     }
 
     // Confirmation email: once per contact, ever (tag), plus a same-container guard against double taps.
@@ -291,7 +307,9 @@ exports.handler = async function (event) {
     r.event === 'registration' ? meta.sendCompleteRegistration(r, event.headers || {}, env) : 'skipped',
     cdrChain(r, env, deadline),
   ]);
-  return json(200, { ok: true, ghl: ghlStatus, meta: metaStatus, cdr: cdrStatus });
+  // meta_datasets: per dataset 'ok' / 'failed' / 'ready' (configured) / 'no token' (waiting for its token), only when a send was attempted.
+  const metaDatasets = r.event === 'registration' && metaStatus !== 'skipped' ? meta.lastResults : undefined;
+  return json(200, { ok: true, ghl: ghlStatus, meta: metaStatus, meta_datasets: metaDatasets, cdr: cdrStatus });
 };
 
 exports._test = { normalize, cdrAllowed, recentEmails, scoreFrom };
