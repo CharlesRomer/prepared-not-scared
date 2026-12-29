@@ -35,3 +35,12 @@ test('second dataset off while blank; a half-set second dataset is ignored; one 
   assert.equal(await meta.sendCompleteRegistration(d, {}, { META_DATASET_ID: '111', META_CAPI_TOKEN: 't1', META_DATASET_ID_2: '222', META_CAPI_TOKEN_2: 't2' }), 'failed');
   assert.equal(calls.length, 2);
 });
+
+
+test('per-dataset status after a send: ok for the sent one, "no token" for a dataset still waiting for its token', async () => {
+  global.fetch = async () => ({ ok: true, status: 200, text: async () => '{"events_received":1}' });
+  const d = { email: 'a@b.co', meta_event_id: 'ev1', page_url: 'https://preparednotscared.org/' };
+  assert.equal(await meta.sendCompleteRegistration(d, {}, { META_DATASET_ID: '111', META_CAPI_TOKEN: 't1', META_DATASET_ID_2: '222' }), 'ok');
+  assert.deepEqual(meta.lastResults, { 111: 'ok', 222: 'no token' });
+  assert.deepEqual(meta.datasetStatus({ META_DATASET_ID: '111', META_CAPI_TOKEN: 't1', META_DATASET_ID_2: '222', META_CAPI_TOKEN_2: 't2' }), { 111: 'ready', 222: 'ready' });
+});

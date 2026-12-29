@@ -307,7 +307,9 @@ exports.handler = async function (event) {
     r.event === 'registration' ? meta.sendCompleteRegistration(r, event.headers || {}, env) : 'skipped',
     cdrChain(r, env, deadline),
   ]);
-  return json(200, { ok: true, ghl: ghlStatus, meta: metaStatus, cdr: cdrStatus });
+  // meta_datasets: per dataset 'ok' / 'failed' / 'ready' (configured) / 'no token' (waiting for its token), only when a send was attempted.
+  const metaDatasets = r.event === 'registration' && metaStatus !== 'skipped' ? meta.lastResults : undefined;
+  return json(200, { ok: true, ghl: ghlStatus, meta: metaStatus, meta_datasets: metaDatasets, cdr: cdrStatus });
 };
 
 exports._test = { normalize, cdrAllowed, recentEmails, scoreFrom };
