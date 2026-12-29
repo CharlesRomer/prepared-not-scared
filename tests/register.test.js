@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { mockFetch, ghlRoutes, reg, post } = require('./helpers');
 
-const ENV_KEYS = ['GHL_PIT', 'GHL_PIT_PNS', 'GHL_LOCATION_ID', 'SEND_CONFIRMATION_EMAIL', 'META_DATASET_ID', 'META_CAPI_TOKEN', 'META_TEST_EVENT_CODE', 'CDR_SYNC_ENABLED', 'GHL_PIT_CDR', 'GHL_CDR_LOCATION_ID'];
+const ENV_KEYS = ['GHL_PIT', 'GHL_PIT_PNS', 'GHL_LOCATION_ID', 'SEND_CONFIRMATION_EMAIL', 'META_DATASET_ID', 'META_CAPI_TOKEN', 'META_TEST_EVENT_CODE', 'CDR_SYNC_ENABLED', 'GHL_PIT_CDR', 'GHL_CDR_LOCATION_ID', 'DEPLOY_PRIME_URL'];
 let handler, mod;
 function fresh(env = {}, routes = ghlRoutes()) {
   ENV_KEYS.forEach(k => delete process.env[k]);
@@ -185,9 +185,10 @@ test('internal registration gets the internal tag', async () => {
 });
 
 test('Meta CAPI: hashed user data, shared event id, IP/UA, test code', async () => {
-  const f = fresh({ META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret', META_TEST_EVENT_CODE: 'TEST1' });
+  const f = fresh({ GHL_PIT_PNS: 'tok', META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret', META_TEST_EVENT_CODE: 'TEST1' });
   const restore = quiet();
   const r = await post(handler, reg({ fbp: 'fb.1.1.2', fbc: 'fb.1.1.abc' }));
+  assert.equal(r.body.new, true);
   restore();
   assert.equal(r.body.meta, 'ok');
   const c = f.calls.find(x => x.url.includes('graph.facebook.com'));
@@ -624,4 +625,37 @@ test('SMS boxes: offers consent without a usable phone is recorded as not given;
   const cf2 = Object.fromEntries(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.map(x => [x.id, x.field_value]));
   assert.equal(cf2.f_offers, 'true'); assert.equal(cf2.f_events, undefined);
   assert.deepEqual(f.calls.find(c => c.url.endsWith('/tags')).body.tags, ['pns2027-sms-offers', 'pns2027-optin-thankyou']);
+});
+
+
+// Viktor's check 3 (Dec 30): Meta's CompleteRegistration only for a NEW registrant (no pns2027-registered tag before this
+// request), never for a repeat sign-up; no GHL answer = no Meta. Check 4: a GHL failure raises the register-alert row.
+const META_ENV = { GHL_PIT_PNS: 'tok', META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret' };
+test('new contact: Meta sent, response new=true; existing registered contact: Meta skipped, new=false, tags still added', async () => {
+  let f = fresh(META_ENV);
+  let r = await post(handler, reg());
+  assert.equal(r.body.new, true); assert.equal(r.body.meta, 'ok'); assert.ok(f.calls.some(c => /graph\.facebook\.com/.test(c.url)));
+  f = fresh(META_ENV, ghlRoutes({ existingTags: ['pns2027', 'pns2027-registered'], isNew: false }));
+  r = await post(handler, reg());
+  assert.equal(r.body.new, false); assert.equal(r.body.meta, 'skipped'); assert.equal(r.body.ghl, 'ok');
+  assert.ok(!f.calls.some(c => /graph\.facebook\.com/.test(c.url)), 'no Meta event for a repeat sign-up');
+  assert.deepEqual(f.calls.find(c => /\/contacts\/c1\/tags$/.test(c.url)).body.tags, ['pns2027', 'pns2027-registered']);
+  // a contact GHL already had but without the tag (lead / import) counts as new
+  f = fresh(META_ENV, ghlRoutes({ existingTags: ['lead'], isNew: false }));
+  r = await post(handler, reg());
+  assert.equal(r.body.new, true); assert.equal(r.body.meta, 'ok');
+});
+test('GHL failure on a sign-up: no Meta, ghl failed, one register-alert row with a hash (never the email), response still 200', async () => {
+  const routes = ghlRoutes({ upsertStatus: 500 }).concat([[['POST', /example\.test\/$/], () => ({ json: {} })]]);
+  const f = fresh(Object.assign({ DEPLOY_PRIME_URL: 'https://example.test' }, META_ENV), routes);
+  const restore = quiet();
+  const r = await post(handler, reg());
+  restore();
+  assert.equal(r.statusCode, 200); assert.equal(r.body.ghl, 'failed'); assert.equal(r.body.meta, 'skipped'); assert.equal(r.body.new, undefined);
+  assert.ok(!f.calls.some(c => /graph\.facebook\.com/.test(c.url)));
+  const alert = f.calls.find(c => c.url === 'https://example.test/');
+  assert.ok(alert, 'alert posted');
+  const q = new URLSearchParams(alert.body);
+  assert.equal(q.get('form-name'), 'register-alert'); assert.match(q.get('reason'), /^ghl: /); assert.equal(q.get('event'), 'registration');
+  assert.match(q.get('email_hash'), /^[0-9a-f]{16}$/); assert.ok(!alert.body.includes('test@example.com'));
 });

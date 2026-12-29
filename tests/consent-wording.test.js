@@ -39,6 +39,4 @@ test('two SMS boxes: separate uses, separate versions, both with the required ca
   assert.equal(version(idx, 'sms', 0), 'sms_v4_events'); assert.equal(version(idx, 'sms_offers', 0), 'sms_v4_offers');
   const whatsapp = label(idx, 'f-whatsapp');
   assert.match(whatsapp, /^<strong>Yes, message me on WhatsApp\.<\/strong> I agree to receive messages from Prepared, Not Scared 2027 on WhatsApp/);
-  const sms = fs.readFileSync(path.join(__dirname, '..', 'site', 'assets', 'form.js'), 'utf8');
-  assert.match(sms, /sms: 'sms_v4_events', sms_offers: 'sms_v4_offers', whatsapp: 'whatsapp_v2'/);
 });

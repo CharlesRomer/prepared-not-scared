@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 // Registration for Prepared, Not Scared 2027 (POST JSON from /funnel/funnel.js).
 //
 // Runs in parallel, and never fails a registration because of them (Netlify Forms keeps a backup copy):
@@ -141,7 +142,7 @@ async function safeFieldIds(api) {
 }
 
 // ---- 1) PNS sub-account ----
-async function pnsChain(r, env, deadline) {
+async function pnsChain(r, env, deadline, onContact) {
   const token = env.GHL_PIT_PNS || env.GHL_PIT;
   if (!token) return 'skipped';
   const api = ghl.client({ token, locationId: env.GHL_LOCATION_ID || PNS_LOCATION_DEFAULT, deadline });
@@ -225,6 +226,11 @@ async function pnsChain(r, env, deadline) {
     }
 
     if (c.email && c.email !== r.email) console.error('register: GHL merged', r.email, 'into another contact', c.id); // should not happen any more; worth knowing if it does
+    // New registrant = the contact did not carry pns2027-registered before this request (GHL's own "new" flag is true
+    // for a brand-new contact; a contact that existed without the tag, e.g. a lead or an imported person, counts as new
+    // too). Meta's CompleteRegistration (server + browser) is sent only for these, never for a repeat sign-up.
+    const isNew = !!c.isNew || !c.tags.includes('pns2027-registered');
+    if (onContact) { try { onContact({ isNew }); } catch (e) { /* never blocks */ } }
     const tags = ['pns2027', 'pns2027-registered']
       .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.sms_offers_consent ? ['pns2027-sms-offers'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : [],
         sharedPhone ? ['pns2027-shared-phone'] : []);
@@ -265,8 +271,23 @@ async function pnsChain(r, env, deadline) {
     return bad.length ? 'failed' : 'ok';
   } catch (e) {
     console.error('register: GHL (PNS) failed for', r.email, '-', e.message);
+    if (r.event === 'registration') await alertFailure(r, 'ghl: ' + String(e.message || e).slice(0, 200), env);
     return 'failed';
   }
+}
+
+// A sign-up GHL did not take (the browser still has the Netlify Forms backup row) must not fail silently (Viktor, Dec 30):
+// one row in the Netlify form "register-alert" (declared in index.html) with the time, the reason and a hash of the
+// email (never the address), plus the function log. The Netlify form notification (email to the team) is set in the
+// Netlify UI / API by Charles or the PM. Never blocks the response.
+async function alertFailure(r, reason, env) {
+  try {
+    const base = env.DEPLOY_PRIME_URL || env.URL || 'https://preparednotscared.org';
+    const body = new URLSearchParams({ 'form-name': 'register-alert', at: new Date().toISOString(), event: r.event, reason,
+      email_hash: crypto.createHash('sha256').update(String(r.email || '')).digest('hex').slice(0, 16), page_url: String(r.page_url || '').slice(0, 300) });
+    const res = await fetch(base + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: AbortSignal.timeout(2500) });
+    console.error('register: ALERT raised (register-alert form)', res.status, reason);
+  } catch (e) { console.error('register: alert post failed', e.message); }
 }
 
 // ---- 3) CDR sub-account (backup texting number). ALL must be true: flag on, token set, SMS consent given,
@@ -307,14 +328,19 @@ exports.handler = async function (event) {
 
   const env = process.env;
   const deadline = Date.now() + CHAIN_BUDGET_MS;
-  const [ghlStatus, metaStatus, cdrStatus] = await Promise.all([
-    pnsChain(r, env, deadline),
-    r.event === 'registration' ? meta.sendCompleteRegistration(r, event.headers || {}, env) : 'skipped',
-    cdrChain(r, env, deadline),
-  ]);
+  // Meta CompleteRegistration starts the moment GHL has answered the upsert (not after the whole chain), and only for a
+  // NEW registrant. No GHL answer (GHL off, failed before the upsert) = no Meta event: better a missed event than a
+  // duplicate for someone already registered (Viktor, Dec 30).
+  let isNew;
+  let metaPromise = Promise.resolve('skipped');
+  let settleMeta = () => {};
+  const metaGate = new Promise(res => { settleMeta = res; });
+  if (r.event === 'registration') metaPromise = metaGate.then(info => (info && info.isNew ? meta.sendCompleteRegistration(r, event.headers || {}, env) : 'skipped'));
+  const ghlPromise = pnsChain(r, env, deadline, info => { isNew = info.isNew; settleMeta(info); }).then(st => { settleMeta(null); return st; });
+  const [ghlStatus, metaStatus, cdrStatus] = await Promise.all([ghlPromise, metaPromise, cdrChain(r, env, deadline)]);
   // meta_datasets: per dataset 'ok' / 'failed' / 'ready' (configured) / 'no token' (waiting for its token), only when a send was attempted.
   const metaDatasets = r.event === 'registration' && metaStatus !== 'skipped' ? meta.lastResults : undefined;
-  return json(200, { ok: true, ghl: ghlStatus, meta: metaStatus, meta_datasets: metaDatasets, cdr: cdrStatus });
+  return json(200, { ok: true, ghl: ghlStatus, new: r.event === 'registration' ? isNew : undefined, meta: metaStatus, meta_datasets: metaDatasets, cdr: cdrStatus });
 };
 
 exports._test = { normalize, cdrAllowed, recentEmails, scoreFrom };

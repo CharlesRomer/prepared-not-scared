@@ -35,27 +35,5 @@
   // Which consent box(es) to show: SMS for the US (+ territories), WhatsApp elsewhere, both when unknown.
   function consentMode(cc) { return !cc ? 'both' : (SMS_COUNTRIES.indexOf(cc) !== -1 ? 'sms' : 'whatsapp'); }
 
-  // What the register function receives for a sign-up (same keys as the home form in funnel.js, so /sms behaves exactly
-  // like a home-form registration: contact, tags, confirmation email, Meta skipped when internal). o = already-cleaned values.
-  var ATTR = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'placement'];
-  function registerPayload(o) {
-    var now = o.now || new Date().toISOString();
-    var c = function (ch) { var yes = !!(o.consents && o.consents[ch]); var out = {}; out[ch + '_consent'] = yes; out[ch + '_consent_at'] = yes ? now : ''; out[ch + '_consent_version'] = yes ? (o.versions[ch] || '') : ''; out[ch + '_consent_text'] = yes ? (o.texts[ch] || '') : ''; return out; };
-    var d = {
-      first_name: o.first_name || '', last_name: o.last_name || '', full_name: o.full_name || ((o.first_name || '') + (o.last_name ? ' ' + o.last_name : '')), email: o.email || '',
-      phone_raw: o.phone_raw || '', phone: o.phone || '', phone_country: o.phone_country || '',
-    };
-    ['sms', 'sms_offers', 'whatsapp'].forEach(function (ch) { Object.assign(d, c(ch)); });
-    d.consent_boxes_shown = o.mode || '';
-    d.page_url = o.page_url || ''; d.timezone = o.timezone || ''; d.registered_at = now;
-    d.hero_variant = o.hero_variant || '';
-    d.meta_event_id = o.meta_event_id || ('reg_' + now.replace(/\D/g, '') + '_' + Math.random().toString(36).slice(2));
-    d.fbp = o.fbp || ''; d.fbc = o.fbc || (o.fbclid ? 'fb.1.' + Date.now() + '.' + o.fbclid : '');
-    d.internal = !!o.internal;
-    d.company = o.company || '';
-    ATTR.forEach(function (k) { d[k] = (o.attr && o.attr[k]) || ''; });
-    return d;
-  }
-
-  return { clean: clean, splitName: splitName, fallbackE164: fallbackE164, consentMode: consentMode, SMS_COUNTRIES: SMS_COUNTRIES, registerPayload: registerPayload, ATTR_KEYS: ATTR };
+  return { clean: clean, splitName: splitName, fallbackE164: fallbackE164, consentMode: consentMode, SMS_COUNTRIES: SMS_COUNTRIES };
 });

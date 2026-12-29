@@ -133,6 +133,7 @@
   else if (page === 'score') initScore();
   else if (page === 'replay') initReplay();
   else if (page === 'pack') initPack();
+  else if (page === 'sms') { var smsForm = $('#reg-form'); if (smsForm) initForm(smsForm); } // /sms: the same form + code as the home page
 
   // =====================================================================
   // Registration page
@@ -222,7 +223,7 @@
 
   function initForm(form) {
     // Countries that get the SMS box: the US and US territories on +1. Everything else (incl. Canada) gets WhatsApp,
-    // because the A2P campaign covers US numbers only. Same rules as /sms (site/assets/form.js).
+    // because the A2P campaign covers US numbers only. /sms uses this same code (data-page="sms").
     var F = window.PNSForm;
     var phoneEl = $('#f-phone', form);
     var errEl = $('.form-error', form);
@@ -424,11 +425,15 @@
       Promise.all([backup, server]).then(function (res) {
         var savedBackup = res[0], s = res[1];
         var inGhl = !!(s && s.ok && s.ghl === 'ok');
-        if (!savedBackup && !inGhl) {
+        // Success only when the register function saved the contact (Viktor, Dec 30). A backup-only save is not shown as
+        // success: the person is asked to try again (the server has already raised the alert, see register.js).
+        if (!inGhl) {
           submitting = false;
           btn.disabled = false;
           btn.textContent = btnLabel;
-          errEl.textContent = 'Something went wrong on our side. Please try again.';
+          errEl.textContent = savedBackup
+            ? "We saved your details but couldn't confirm your seat yet. Please try again in a minute."
+            : 'Something went wrong on our side. Please try again.';
           return;
         }
         var reg = { first_name: data.first_name, email: data.email, sms: smsYes, at: Date.now() };
@@ -442,7 +447,9 @@
           } else sessionStorage.removeItem('pns_optin');
         } catch (x) {}
         var wait = 0;
-        if (window.fbq && !data.internal) {
+        // Meta CompleteRegistration (browser copy) only for a NEW registrant, never for a contact that was already registered
+        // (the server copy follows the same rule and shares the event id, so the two deduplicate). Viktor, Dec 30.
+        if (window.fbq && !data.internal && s.new === true) {
           try { window.pnsFbq && window.pnsFbq('CompleteRegistration', { content_name: 'pns2027' }, data.meta_event_id); } catch (x) {}
           wait = 350; // let the pixel request leave before the page changes
         }

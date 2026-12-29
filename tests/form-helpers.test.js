@@ -33,32 +33,25 @@ test('consent box: SMS for US, WhatsApp elsewhere, both when unknown', () => {
 });
 
 
-// /sms (Dec 30): the same register payload as the home form, so the server treats it as a normal registration.
-const FUNNEL = require('fs').readFileSync(__dirname + '/../site/funnel/funnel.js', 'utf8');
-test('registerPayload: same keys as the home form in funnel.js; consents only with a usable number; internal flag', () => {
-  const p = F.registerPayload({ first_name: 'Ann', email: 'a@b.co', phone_raw: '201 555 0100', phone: '+12015550100', phone_country: 'us',
-    consents: { sms_offers: true }, versions: { sms: 'sms_v4_events', sms_offers: 'sms_v4_offers', whatsapp: 'whatsapp_v2' }, texts: { sms: 'A', sms_offers: 'B', whatsapp: 'W' },
-    mode: 'sms', page_url: 'https://preparednotscared.org/sms?internal=1', timezone: 'America/Chicago', now: '2026-12-30T01:00:00.000Z', internal: true, attr: { utm_source: 'test' } });
-  // every key the home form posts (the data object in funnel.js) is present
-  const block = FUNNEL.slice(FUNNEL.indexOf('var data = {', FUNNEL.indexOf("form.addEventListener('submit'")), FUNNEL.indexOf('ATTR_KEYS.forEach(function (k) { data[k]'));
-  const homeKeys = Array.from(block.matchAll(/(?:^|[{,]\s*)([a-z_]+): /gm)).map(m => m[1]).filter(k => k !== 'var');
-  assert.ok(homeKeys.length > 25, 'home keys found: ' + homeKeys.length);
-  for (const k of homeKeys) assert.ok(k in p, 'missing ' + k);
-  for (const k of F.ATTR_KEYS) assert.ok(k in p, 'missing attr ' + k);
-  assert.equal(p.sms_offers_consent, true); assert.equal(p.sms_offers_consent_version, 'sms_v4_offers'); assert.equal(p.sms_offers_consent_text, 'B'); assert.equal(p.sms_offers_consent_at, '2026-12-30T01:00:00.000Z');
-  assert.equal(p.sms_consent, false); assert.equal(p.sms_consent_version, ''); assert.equal(p.whatsapp_consent, false);
-  assert.equal(p.internal, true); assert.equal(p.full_name, 'Ann'); assert.equal(p.registered_at, '2026-12-30T01:00:00.000Z'); assert.match(p.meta_event_id, /^reg_/);
-  assert.equal(p.utm_source, 'test'); assert.equal(p.consent_boxes_shown, 'sms');
-  const noPhone = F.registerPayload({ first_name: 'Ann', email: 'a@b.co', consents: {}, versions: {}, texts: {} });
-  assert.equal(noPhone.sms_offers_consent, false); assert.equal(noPhone.internal, false);
-});
-
-test('/sms script posts the register payload AND the Netlify Forms backup; helpers loaded on the page', () => {
-  const js = require('fs').readFileSync(__dirname + '/../site/assets/form.js', 'utf8');
-  assert.match(js, /window\.PNSForm\.registerPayload\(/);
-  assert.match(js, /fetch\('\/\.netlify\/functions\/register', \{ method: 'POST'/);
-  assert.match(js, /fetch\('\/', \{ method: 'POST', headers: \{ 'Content-Type': 'application\/x-www-form-urlencoded' \}/);
-  assert.match(js, /if \(!savedBackup && !\(s && s\.ok && s\.ghl === 'ok'\)\) throw/);
-  const html = require('fs').readFileSync(__dirname + '/../site/sms.html', 'utf8');
-  assert.ok(html.indexOf('<script src="/funnel/form-helpers.js">') < html.indexOf('<script src="/assets/form.js">'), 'helpers load before form.js');
+// /sms (Dec 30, PM/Viktor): the SAME form markup and the SAME code as the home page (head.js + funnel.js initForm), not a
+// copy: internal flag, pixels, attribution incl. the remembered ad, consent proof, backup + register, Meta only for new.
+test('/sms uses the funnel stack: config.js + head.js in <head>, data-page="sms", funnel-registration form, funnel.js; no assets/form.js', () => {
+  const fs = require('fs');
+  const html = fs.readFileSync(__dirname + '/../site/sms.html', 'utf8');
+  assert.ok(html.indexOf('<script src="/funnel/config.js') < html.indexOf('<script src="/funnel/head.js'));
+  assert.ok(html.indexOf('<script src="/funnel/head.js') < html.indexOf('<body'));
+  assert.match(html, /<body data-page="sms">/);
+  assert.match(html, /<form id="reg-form" name="funnel-registration" method="POST" action="\/confirmed" data-netlify="true" netlify-honeypot="pns_hp" novalidate>/);
+  assert.match(html, /<input id="f-name" name="full_name"/);
+  assert.ok(!/data-optin-on-phone/.test(html), 'boxes visible at once on the carrier page');
+  assert.match(html, /<script src="\/funnel\/form-helpers\.js[^"]*"><\/script>\s*<script src="\/funnel\/funnel\.js[^"]*"><\/script>/);
+  assert.ok(!/assets\/form\.js/.test(html)); assert.ok(!fs.existsSync(__dirname + '/../site/assets/form.js'));
+  const funnel = fs.readFileSync(__dirname + '/../site/funnel/funnel.js', 'utf8');
+  assert.match(funnel, /else if \(page === 'sms'\) \{ var smsForm = \$\('#reg-form'\); if \(smsForm\) initForm\(smsForm\); \}/);
+  // the hidden inputs Netlify Forms needs are the home form's (same list)
+  const idx = fs.readFileSync(__dirname + '/../site/index.html', 'utf8');
+  const hidden = h => Array.from(h.matchAll(/<input type="hidden" name="([a-z_]+)" \/>/g)).map(m => m[1]).filter(n => n !== 'email' && n !== 'internal').sort();
+  const smsHidden = hidden(html.slice(html.indexOf('<form id="reg-form"'), html.indexOf('</form>')));
+  const idxHidden = hidden(idx.slice(idx.indexOf('<form id="reg-form"'), idx.indexOf('</form>', idx.indexOf('<form id="reg-form"'))));
+  assert.deepEqual(smsHidden, idxHidden);
 });

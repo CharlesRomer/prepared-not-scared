@@ -3,7 +3,7 @@ function mockFetch(routes) {
   const calls = [];
   const fn = async (url, opts = {}) => {
     const method = opts.method || 'GET';
-    const body = opts.body ? JSON.parse(opts.body) : undefined;
+    let body; if (opts.body) { try { body = JSON.parse(opts.body); } catch (e) { body = String(opts.body); } } // form posts stay strings
     calls.push({ method, url: String(url), body, headers: opts.headers || {} });
     for (const [pattern, handler] of routes) {
       const [m, re] = pattern;
