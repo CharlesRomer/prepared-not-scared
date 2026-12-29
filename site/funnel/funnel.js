@@ -432,13 +432,19 @@
           try { window.pnsFbq && window.pnsFbq('CompleteRegistration', { content_name: 'pns2027' }, data.meta_event_id); } catch (x) {}
           wait = 350; // let the pixel request leave before the page changes
         }
-        phIdentify(reg.email);
-        // The person's first ad ($set_once, kept for ever) and latest ad ($set) live on the PostHog person as well; GHL holds the same.
+        // The person's first ad ($set_once, kept for ever) and latest ad ($set) live on the PostHog person as well; GHL holds
+        // the same. They go in with the identify, and 'registered' is captured AFTER it so the event is the person's, not
+        // the anonymous device's (person_profiles 'identified_only' ignores person properties on anonymous events).
         var firstAd = {}, latestAd = {};
         Object.keys(AD_PROPS).forEach(function (k) { firstAd['first_' + k] = AD_PROPS[k]; latestAd['latest_' + k] = AD_PROPS[k]; });
-        window.pnsTrack && window.pnsTrack('registered', Object.assign({ utm_source: attr.utm_source || '', utm_medium: attr.utm_medium || '', utm_campaign: attr.utm_campaign || '',
-          utm_content: attr.utm_content || '', ad_id: attr.ad_id || '', adset_id: attr.adset_id || '', placement: attr.placement || '', sms: !!reg.sms },
-          Object.keys(firstAd).length ? { $set_once: firstAd, $set: latestAd } : {}));
+        var hasAd = Object.keys(firstAd).length > 0;
+        var regProps = { utm_source: attr.utm_source || '', utm_medium: attr.utm_medium || '', utm_campaign: attr.utm_campaign || '', utm_content: attr.utm_content || '',
+          utm_id: attr.utm_id || '', ad_id: attr.ad_id || '', adset_id: attr.adset_id || '', placement: attr.placement || '', sms: !!reg.sms };
+        var fired = false;
+        var fire = function () { if (fired) return; fired = true; window.pnsTrack && window.pnsTrack('registered', hasAd ? Object.assign({ $set_once: firstAd, $set: latestAd }, regProps) : regProps); };
+        phIdentify(reg.email, hasAd ? latestAd : null, hasAd ? firstAd : null).then(fire, fire);
+        setTimeout(fire, 250); // hashing is instant; this only guards a browser without crypto.subtle
+        wait = Math.max(wait, 350); // let identify + registered leave before the page changes
         setTimeout(function () { location.href = (C.vipLive ? '/vip' : '/confirmed') + '#r=' + b64url(JSON.stringify(reg)); }, wait);
       });
     });
@@ -801,14 +807,20 @@
     check();
   }
   // PostHog: one person = a SHA-256 of their email (never the email itself).
-  function phIdentify(email) {
-    try {
-      if (!window.posthog || !window.posthog.identify || !email || !window.crypto || !crypto.subtle) return;
-      crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email).trim().toLowerCase())).then(function (b) {
-        var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-        window.posthog.identify('e_' + h.slice(0, 32));
-      });
-    } catch (e) {}
+  // Resolves once identify has been called (or straight away when PostHog is off). set / setOnce ride on the identify
+  // call: with person_profiles 'identified_only' PostHog drops $set / $set_once sent on an anonymous event, so the
+  // person's ad has to go in with (or after) the identify, never before it.
+  function phIdentify(email, set, setOnce) {
+    return new Promise(function (resolve) {
+      try {
+        if (!window.posthog || !window.posthog.identify || !email || !window.crypto || !crypto.subtle) return resolve(false);
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email).trim().toLowerCase())).then(function (b) {
+          var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+          window.posthog.identify('e_' + h.slice(0, 32), set || undefined, setOnce || undefined);
+          resolve(true);
+        }, function () { resolve(false); });
+      } catch (e) { resolve(false); }
+    });
   }
 
   // /confirmed: tapping a step's button ticks it (here and in the strip at the top) and, for the calendar, brings the
