@@ -14,7 +14,7 @@ function runHead(hash, search = '') {
     history: { state: { x: 1 }, replaceState: (st, t, url) => { calls.push([st, url]); location.hash = ''; location.href = 'https://preparednotscared.org' + url; } },
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     document: { documentElement: { classList: { add() {} }, setAttribute() {} }, cookie: '', createElement: () => ({}), getElementsByTagName: () => [{ parentNode: { insertBefore() {} } }] },
-    URLSearchParams, URL,
+    URLSearchParams, URL, atob: s => Buffer.from(s, 'base64').toString('binary'), JSON,
   };
   window.window = window;
   vm.runInNewContext(HEAD, Object.assign(window, { location, history: window.history, document: window.document, localStorage: window.localStorage, Math }));
@@ -37,13 +37,38 @@ test('#e=&n= (GHL emails) is removed too; plain anchors like #register stay', ()
 
 test('?mcp_token= (ManyChat) is removed from the address before analytics, other parameters kept, PNS_MCP set', () => {
   const { window, calls } = runHead('', '?mcp_token=abc.def-1&utm_campaign=x');
-  assert.equal(window.PNS_MCP, true);
+  assert.equal(JSON.stringify(window.PNS_MCP), '{"pid":""}');
   assert.deepEqual(calls, [[{ x: 1 }, '/confirmed?utm_campaign=x']]);
   const plain = runHead('', '?utm_source=meta');
   assert.equal(plain.window.PNS_MCP, false); assert.equal(plain.calls.length, 0);
   const only = runHead('#r=eyJ9', '?mcp_token=abc');
   assert.equal(only.calls.length, 2); assert.equal(only.window.PNS_HANDOFF, '#r=eyJ9');
   assert.equal(only.calls[1][1], '/confirmed');
+});
+
+// A real ManyChat token is base64url(JSON {pid, sid, ax, ts, exp}) '.' signature (checked against stored URLs, Dec 29).
+function mcpToken(payload) { return Buffer.from(JSON.stringify(payload)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '.sig_x9Y8z7'; }
+
+test('ManyChat token: only the page id is kept (PNS_MCP.pid); the subscriber part is never stored anywhere on window', () => {
+  const tok = mcpToken({ pid: 5087728, sid: 1234567890, ax: 'abcdefabcdef', ts: 1767000000, exp: 1767100000 });
+  const { window, calls } = runHead('', '?mcp_token=' + tok + '&x=1');
+  assert.equal(JSON.stringify(window.PNS_MCP), '{"pid":"5087728"}');
+  assert.deepEqual(calls, [[{ x: 1 }, '/confirmed?x=1']]);
+  const kept = JSON.stringify(Object.keys(window).filter(k => /^PNS_/.test(k)).map(k => window[k]));
+  assert.ok(!kept.includes('1234567890') && !kept.includes('sig_x9Y8z7'), 'subscriber id / signature not kept: ' + kept);
+  assert.ok(!JSON.stringify(window.PNS_MCP).includes('abcdef'));
+  const other = runHead('', '?mcp_token=' + mcpToken({ pid: 999, sid: 1 }));
+  assert.equal(other.window.PNS_MCP.pid, '999');
+  const bad = runHead('', '?mcp_token=not-a-token');
+  assert.equal(JSON.stringify(bad.window.PNS_MCP), '{"pid":""}', 'unreadable token: still a ManyChat visit, page unknown');
+  assert.equal(bad.calls.length, 1, 'still stripped');
+});
+
+test('funnel.js: ManyChat page 5087728 -> campaign pns27_organic_stella; other pages leave the campaign empty', () => {
+  const F = fs.readFileSync(__dirname + '/../site/funnel/funnel.js', 'utf8');
+  assert.match(F, /var MCP_PAGES = \{ '5087728': 'pns27_organic_stella' \};/);
+  assert.match(F, /if \(window\.PNS_MCP && !fromUrl\.utm_source\) \{\s*fromUrl\.utm_source = 'manychat'; fromUrl\.utm_medium = fromUrl\.utm_medium \|\| 'dm';/);
+  assert.match(F, /if \(mcpCampaign && !fromUrl\.utm_campaign\) fromUrl\.utm_campaign = mcpCampaign;/);
 });
 
 test('pnsSanitize removes mcp_token from PostHog URL properties too', () => {
