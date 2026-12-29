@@ -24,7 +24,8 @@
   // ---- Ad attribution. Ads are judged on buyers, so every sign-up and checkout carries the ad it came from.
   // The last ad click (utm_* / fbclid in the URL) is remembered for 45 days on this device (through cart close), so someone who
   // clicks an ad, leaves, and comes back by typing the address still counts for that ad.
-  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
+  // ad_id / adset_id / placement = Meta's {{ad.id}} / {{adset.id}} / {{placement}} URL parameters on Tomi's and Stella's ads (Viktor, Dec 29).
+  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ad_id', 'adset_id', 'placement'];
   var attr = (function () {
     var qs = new URLSearchParams(location.search), now = Date.now(), fromUrl = {}, any = false;
     ATTR_KEYS.forEach(function (k) { var v = qs.get(k); if (v) { fromUrl[k] = String(v).slice(0, 300); any = true; } });
@@ -36,6 +37,11 @@
     try { var s = JSON.parse(localStorage.getItem('pns_attr') || 'null'); if (s && s.at && now - s.at < 45 * 864e5) return s; } catch (e) {}
     return {};
   })();
+  // Every PostHog event from this device carries the ad it came from (super properties), so page views, VIP offer,
+  // score and registration can all be cut by campaign / ad / placement. Never any personal data here.
+  var AD_PROPS = (function () { var o = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ad_id', 'adset_id', 'placement'].forEach(function (k) { if (attr[k]) o[k] = attr[k]; }); return o; })();
+  try { if (Object.keys(AD_PROPS).length && window.posthog && window.posthog.register) window.posthog.register(AD_PROPS); } catch (e) {}
+
   // Any checkout link (VIP, /live buy button, later the Prepare Pack): email prefill + the ad's UTMs.
   // Whop may ignore the UTMs on a hosted link; the purchase email always matches the GHL contact that holds them.
   function checkoutUrl(base, email) {
@@ -424,7 +430,13 @@
           try { window.pnsFbq && window.pnsFbq('CompleteRegistration', { content_name: 'pns2027' }, data.meta_event_id); } catch (x) {}
           wait = 350; // let the pixel request leave before the page changes
         }
-        phIdentify(reg.email); window.pnsTrack && window.pnsTrack('registered', { utm_source: attr.utm_source || '', utm_content: attr.utm_content || '', sms: !!reg.sms });
+        phIdentify(reg.email);
+        // The person's first ad ($set_once, kept for ever) and latest ad ($set) live on the PostHog person as well; GHL holds the same.
+        var firstAd = {}, latestAd = {};
+        Object.keys(AD_PROPS).forEach(function (k) { firstAd['first_' + k] = AD_PROPS[k]; latestAd['latest_' + k] = AD_PROPS[k]; });
+        window.pnsTrack && window.pnsTrack('registered', Object.assign({ utm_source: attr.utm_source || '', utm_medium: attr.utm_medium || '', utm_campaign: attr.utm_campaign || '',
+          utm_content: attr.utm_content || '', ad_id: attr.ad_id || '', adset_id: attr.adset_id || '', placement: attr.placement || '', sms: !!reg.sms },
+          Object.keys(firstAd).length ? { $set_once: firstAd, $set: latestAd } : {}));
         setTimeout(function () { location.href = (C.vipLive ? '/vip' : '/confirmed') + '#r=' + b64url(JSON.stringify(reg)); }, wait);
       });
     });

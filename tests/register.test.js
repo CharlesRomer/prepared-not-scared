@@ -66,7 +66,7 @@ test('GHL: upsert (no tags), custom fields, tags, confirmation email once, sent 
     { id: 'f_utm', field_value: 'meta' },
     { id: 'f_utm_campaign', field_value: '' }, // ad set is written whole: missing ones blanked
     { id: 'f_utm_content', field_value: '' },
-  ]);
+  ].concat([{ id: 'f_ad_id', field_value: '' }, { id: 'f_placement', field_value: '' }]).sort((a, b) => a.id.localeCompare(b.id)));
   const tagCalls = f.calls.filter(c => /\/contacts\/c1\/tags$/.test(c.url)).map(c => c.body.tags);
   assert.deepEqual(tagCalls[0], ['pns2027', 'pns2027-registered', 'pns2027-sms-optin']);
   assert.deepEqual(tagCalls[1], ['pns2027-confirmation-sent']);
@@ -505,4 +505,20 @@ test('duplicate lookup broken (500): falls back to plain upsert, lead still save
   const res = await post(handler, reg());
   assert.equal(res.body.ghl, 'ok');
   assert.equal(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.phone, '+15550100101');
+});
+
+
+// Exact ad (Viktor, Dec 29): ad_id / adset_id / placement travel like the utm fields, latest on the upsert, first once.
+test('ad attribution: ad_id + placement on the upsert, pns_first_ad_id on the first sign-up only', async () => {
+  let f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ utm_campaign: 'pns27_tomi_test_us', utm_content: 'PNS-140', ad_id: '1200999', adset_id: '1200111', placement: 'Instagram_Reels' }));
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields;
+  assert.equal(up.find(x => x.id === 'f_ad_id').field_value, '1200999');
+  assert.equal(up.find(x => x.id === 'f_placement').field_value, 'Instagram_Reels');
+  const put = f.calls.filter(c => c.method === 'PUT' && /\/contacts\/c1$/.test(c.url));
+  assert.equal(put[0].body.customFields.find(x => x.id === 'f_first_ad_id').field_value, '1200999');
+  f = fresh({ GHL_PIT_NS: '', GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027-registered'] }));
+  await post(handler, reg({ ad_id: '555' }));
+  assert.equal(f.calls.filter(c => c.method === 'PUT' && /\/contacts\/c1$/.test(c.url)).length, 0, 'repeat sign-up: first ad untouched');
+  assert.equal(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.find(x => x.id === 'f_ad_id').field_value, '555', 'latest ad updated');
 });

@@ -37,6 +37,9 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       { id: prefix + 'f_utm_content', fieldKey: 'contact.pns_utm_content' },
       { id: prefix + 'f_utm_campaign', fieldKey: 'contact.pns_utm_campaign' },
       { id: prefix + 'f_first_content', fieldKey: 'contact.pns_first_utm_content' },
+      { id: prefix + 'f_ad_id', fieldKey: 'contact.pns_ad_id' },
+      { id: prefix + 'f_placement', fieldKey: 'contact.pns_placement' },
+      { id: prefix + 'f_first_ad_id', fieldKey: 'contact.pns_first_ad_id' },
       { id: prefix + 'f_first_at', fieldKey: 'contact.pns_first_registered_at' },
       // Readiness Score v2: every pns_rs_* field exists except pns_rs_trained (so the "skip unknown fields" path is tested)
       ...['version', 'pct', 'band', 'area_1', 'area_2', 'area_3', 'area_4', 'area_5', 'area_6', 'area_7', 'area_8', 'area_9', 'area_10',

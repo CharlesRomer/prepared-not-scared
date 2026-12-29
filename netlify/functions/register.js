@@ -62,7 +62,7 @@ function normalize(d) {
     fbp: str(d.fbp, 200), fbc: str(d.fbc, 500),
     internal: truthy(d.internal),
   };
-  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(k => { out[k] = str(d[k], 300); });
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ad_id', 'adset_id', 'placement'].forEach(k => { out[k] = str(d[k], 300); });
   if (out.event === 'score_completed') out.score = scoreFrom(d);
   // Messaging consent needs a usable number; otherwise it is recorded as not given.
   for (const ch of ['sms', 'whatsapp']) {
@@ -179,6 +179,7 @@ async function pnsChain(r, env, deadline) {
       pns_phone_raw: r.phone ? '' : r.phone_raw, pns_phone_country: r.phone_country,
       pns_utm_source: r.utm_source, pns_utm_medium: r.utm_medium, pns_utm_campaign: r.utm_campaign,
       pns_utm_content: r.utm_content, pns_utm_term: r.utm_term, pns_fbclid: r.fbclid,
+      pns_ad_id: r.ad_id, pns_adset_id: r.adset_id, pns_placement: r.placement,
       pns_landing_page: r.page_url, pns_registered_at: r.registered_at, pns_hero_variant: r.hero_variant,
     });
     const contact = Object.assign(contactBase(r), { customFields: ghl.customFields(ids, values, ghl.AD_SET_KEYS) }); // no tags here: upsert would replace them
@@ -227,6 +228,7 @@ async function pnsChain(r, env, deadline) {
       jobs.push(api.updateFields(c.id, ghl.customFields(ids, {
         pns_first_utm_source: r.utm_source, pns_first_utm_medium: r.utm_medium, pns_first_utm_campaign: r.utm_campaign,
         pns_first_utm_content: r.utm_content, pns_first_utm_term: r.utm_term, pns_first_registered_at: r.registered_at,
+        pns_first_ad_id: r.ad_id, pns_first_adset_id: r.adset_id, pns_first_placement: r.placement, pns_first_landing_page: r.page_url,
       })));
     }
 
