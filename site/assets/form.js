@@ -6,7 +6,9 @@
  * - Store with each registration: sms_consent / whatsapp_consent (true/false), consent timestamp, page URL,
  *   the exact checkbox text and its version (sms_v3 / whatsapp_v2). Netlify Forms records the IP itself.
  *
- * Until the new GHL account exists, submissions go to Netlify Forms only (form name "registration").
+ * Dec 30 (PM/Viktor): a /sms sign-up goes to the SAME register function as the home form (GHL contact, tags, consent
+ * fields, confirmation email, Meta skipped when internal), plus the Netlify Forms backup (form name "registration").
+ * Before that, /sms wrote to Netlify Forms only (2 live submissions never reached GHL; PM has the details).
  */
 (function () {
   'use strict';
@@ -198,12 +200,29 @@
     btn.disabled = true;
     btn.textContent = 'Saving…';
 
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(data).toString(),
-    }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+    // Team browsers (?internal=1, remembered like head.js does): the server skips Meta and tags pns2027-internal.
+    var internal = false;
+    try {
+      if (qs.get('internal') === '1') localStorage.setItem('pns_internal', '1');
+      if (qs.get('internal') === '0') localStorage.removeItem('pns_internal');
+      internal = localStorage.getItem('pns_internal') === '1';
+    } catch (x) { internal = qs.get('internal') === '1'; }
+    var cookie = function (n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; };
+    var attr = {}; (window.PNSForm ? window.PNSForm.ATTR_KEYS : []).forEach(function (k) { attr[k] = qs.get(k) || ''; });
+    var usable = e164 ? { sms: smsYes, sms_offers: offersYes, whatsapp: waYes } : {}; // no usable number -> no messaging consent
+    var json = window.PNSForm.registerPayload({
+      first_name: first, last_name: '', email: email, phone_raw: phoneRaw, phone: e164, phone_country: country,
+      consents: usable, versions: CONSENT_VERSION, texts: { sms: consentText('sms'), sms_offers: consentText('sms_offers'), whatsapp: consentText('whatsapp') },
+      mode: mode, page_url: location.href, timezone: tz, now: now, internal: internal, company: form.pns_hp ? form.pns_hp.value : '',
+      fbp: cookie('_fbp'), fbc: cookie('_fbc'), fbclid: attr.fbclid, attr: attr,
+    });
+    var backup = fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString() })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
+    var server = fetch('/.netlify/functions/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    Promise.all([backup, server]).then(function (res) {
+      var savedBackup = res[0], s = res[1];
+      if (!savedBackup && !(s && s.ok && s.ghl === 'ok')) throw new Error('not saved');
       var ok = document.getElementById('reg-success');
       var nameEl = ok.querySelector('[data-fill="first-name"]');
       if (nameEl) nameEl.textContent = ', ' + first;
