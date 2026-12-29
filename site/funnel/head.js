@@ -24,10 +24,18 @@
   // 0b) ManyChat (Dr. Stella's Instagram DM auto-reply) sends ?mcp_token=<subscriber token>, which identifies the person.
   //     Remember it was there (funnel.js counts the visit as source manychat / medium dm) and remove ONLY that parameter
   //     from the address before the trackers load. Every other query parameter stays.
+  //     Before it goes, ONLY the ManyChat page id is read from it (token = base64url JSON {pid, sid, ...} '.' signature);
+  //     the subscriber part is never kept. funnel.js maps the page id to a campaign (5087728 = Dr. Stella's page).
   var MCP = false;
   try {
     if (/[?&]mcp_token=/.test(location.search)) {
-      MCP = true;
+      MCP = { pid: '' };
+      try {
+        var tok = new URLSearchParams(location.search).get('mcp_token') || '';
+        var seg = tok.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+        var pid = JSON.parse(atob(seg + '==='.slice(0, (4 - seg.length % 4) % 4))).pid;
+        if (pid != null && /^[0-9]{1,20}$/.test(String(pid))) MCP.pid = String(pid);
+      } catch (e2) { /* unreadable token: still a ManyChat visit, page unknown */ }
       var u = new URL(location.href); u.searchParams.delete('mcp_token');
       history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     }

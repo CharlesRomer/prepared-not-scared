@@ -25,12 +25,18 @@
   // The last ad click (utm_* / fbclid in the URL) is remembered for 45 days on this device (through cart close), so someone who
   // clicks an ad, leaves, and comes back by typing the address still counts for that ad.
   // ad_id / adset_id / placement = Meta's {{ad.id}} / {{adset.id}} / {{placement}} URL parameters on Tomi's and Stella's ads (Viktor, Dec 29).
+  var MCP_PAGES = { '5087728': 'pns27_organic_stella' }; // ManyChat page id -> campaign
   var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'placement'];
   var attr = (function () {
     var qs = new URLSearchParams(location.search), now = Date.now(), fromUrl = {}, any = false;
     ATTR_KEYS.forEach(function (k) { var v = qs.get(k); if (v) { fromUrl[k] = String(v).slice(0, 300); any = true; } });
     // ManyChat visit (head.js saw ?mcp_token=, already removed) with no utm_source of its own: source manychat, medium dm.
-    if (window.PNS_MCP && !fromUrl.utm_source) { fromUrl.utm_source = 'manychat'; fromUrl.utm_medium = fromUrl.utm_medium || 'dm'; any = true; }
+    // Campaign from the ManyChat page id (Charles, Dec 29): 5087728 is Dr. Stella's page. Any other page: campaign left empty.
+    if (window.PNS_MCP && !fromUrl.utm_source) {
+      fromUrl.utm_source = 'manychat'; fromUrl.utm_medium = fromUrl.utm_medium || 'dm'; any = true;
+      var mcpCampaign = MCP_PAGES[String((window.PNS_MCP && window.PNS_MCP.pid) || '')];
+      if (mcpCampaign && !fromUrl.utm_campaign) fromUrl.utm_campaign = mcpCampaign;
+    }
     if (any) {
       fromUrl.at = now;
       try { localStorage.setItem('pns_attr', JSON.stringify(fromUrl)); } catch (e) {}
