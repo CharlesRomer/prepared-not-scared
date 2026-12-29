@@ -66,7 +66,7 @@ test('GHL: upsert (no tags), custom fields, tags, confirmation email once, sent 
     { id: 'f_utm', field_value: 'meta' },
     { id: 'f_utm_campaign', field_value: '' }, // ad set is written whole: missing ones blanked
     { id: 'f_utm_content', field_value: '' },
-  ].concat([{ id: 'f_ad_id', field_value: '' }, { id: 'f_placement', field_value: '' }]).sort((a, b) => a.id.localeCompare(b.id)));
+  ].concat([{ id: 'f_ad_id', field_value: '' }, { id: 'f_placement', field_value: '' }, { id: 'f_utm_id', field_value: '' }]).sort((a, b) => a.id.localeCompare(b.id)));
   const tagCalls = f.calls.filter(c => /\/contacts\/c1\/tags$/.test(c.url)).map(c => c.body.tags);
   assert.deepEqual(tagCalls[0], ['pns2027', 'pns2027-registered', 'pns2027-sms-optin']);
   assert.deepEqual(tagCalls[1], ['pns2027-confirmation-sent']);
@@ -292,13 +292,13 @@ test('ad attribution: first sign-up writes pns_first_* once; utm fields on the u
   const put = f.calls.filter(c => c.method === 'PUT');
   assert.equal(put.length, 1);
   assert.ok(put[0].url.endsWith('/contacts/c1'));
-  assert.deepEqual(put[0].body.customFields.map(x => x.id).sort(), ['f_first_at', 'f_first_content']);
+  assert.deepEqual(put[0].body.customFields.map(x => x.id).sort(), ['f_first_at', 'f_first_content', 'f_first_page', 'f_first_utm']);
   assert.equal(put[0].body.customFields.find(x => x.id === 'f_first_content').field_value, 'ad_123');
 });
 
 test('ad attribution: a repeat sign-up (already tagged) never overwrites pns_first_*', async () => {
-  const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027', 'pns2027-registered'] }));
-  await post(handler, reg({ utm_content: 'ad_999' }));
+  const f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027', 'pns2027-registered'], existingFields: [{ id: 'f_first_utm', value: 'meta' }, { id: 'f_first_content', value: 'ad_1' }] }));
+  await post(handler, reg({ utm_source: 'meta', utm_content: 'ad_999' }));
   assert.equal(f.calls.filter(c => c.method === 'PUT').length, 0);
   const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
   assert.ok(up.body.customFields.some(x => x.id === 'f_utm_content' && x.field_value === 'ad_999'), 'latest ad still updated');
@@ -517,8 +517,56 @@ test('ad attribution: ad_id + placement on the upsert, pns_first_ad_id on the fi
   assert.equal(up.find(x => x.id === 'f_placement').field_value, 'Instagram_Reels');
   const put = f.calls.filter(c => c.method === 'PUT' && /\/contacts\/c1$/.test(c.url));
   assert.equal(put[0].body.customFields.find(x => x.id === 'f_first_ad_id').field_value, '1200999');
-  f = fresh({ GHL_PIT_NS: '', GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027-registered'] }));
+  f = fresh({ GHL_PIT_NS: '', GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027-registered'], existingFields: [{ id: 'f_first_ad_id', value: '1200999' }] }));
   await post(handler, reg({ ad_id: '555' }));
   assert.equal(f.calls.filter(c => c.method === 'PUT' && /\/contacts\/c1$/.test(c.url)).length, 0, 'repeat sign-up: first ad untouched');
   assert.equal(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.find(x => x.id === 'f_ad_id').field_value, '555', 'latest ad updated');
+});
+
+
+// Viktor's audit (Dec 29): 9 contacts had utm_id / utm_source in the landing URL but no first source. Cause: the first
+// sign-up came in untagged (first fields skipped as empty), a later tagged sign-up only updated the LATEST fields.
+// Fix: a tagged repeat sign-up reads the contact once and fills pns_first_* if they are still empty. utm_id is a key now.
+test('first-source fix: tagged repeat sign-up fills EMPTY pns_first_* (one GET), untagged repeat makes no extra call', async () => {
+  let f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027-registered'], existingFields: [{ id: 'f_first_at', value: '2026-12-20T01:02:03.000Z' }] }));
+  await post(handler, reg({ utm_source: 'meta', utm_medium: 'paid', utm_id: '120099', utm_content: 'PNS-140', page_url: 'https://preparednotscared.org/?utm_source=meta&utm_id=120099' }));
+  assert.equal(f.calls.filter(c => c.method === 'GET' && /\/contacts\/c1$/.test(c.url)).length, 1);
+  const put = f.calls.filter(c => c.method === 'PUT' && /\/contacts\/c1$/.test(c.url));
+  assert.equal(put.length, 1);
+  const val = id => (put[0].body.customFields.find(x => x.id === id) || {}).field_value;
+  assert.equal(val('f_first_utm'), 'meta'); assert.equal(val('f_first_utm_id'), '120099'); assert.equal(val('f_first_content'), 'PNS-140');
+  assert.equal(val('f_first_page'), 'https://preparednotscared.org/?utm_source=meta&utm_id=120099');
+  assert.equal(val('f_first_at'), '2026-12-20T01:02:03.000Z', 'first registration time kept');
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields;
+  assert.equal(up.find(x => x.id === 'f_utm_id').field_value, '120099', 'utm_id on the latest set');
+  f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027-registered'] }));
+  await post(handler, reg({ utm_source: '', page_url: 'https://preparednotscared.org/' }));
+  assert.equal(f.calls.filter(c => c.method === 'GET' && /\/contacts\/c1$/.test(c.url)).length, 0, 'untagged repeat: no lookup');
+  assert.equal(f.calls.filter(c => c.method === 'PUT').length, 0);
+});
+
+test('first-source fix: a contact that already has a first source is left alone; lookup failure never blocks the sign-up', async () => {
+  let f = fresh({ GHL_PIT_PNS: 'tok' }, ghlRoutes({ existingTags: ['pns2027-registered'], existingFields: [{ id: 'f_first_utm_id', value: '1' }] }));
+  await post(handler, reg({ utm_id: '2' }));
+  assert.equal(f.calls.filter(c => c.method === 'PUT').length, 0);
+  const routes = ghlRoutes({ existingTags: ['pns2027-registered'] }).filter(r => !(r[0][0] === 'GET' && String(r[0][1]).includes('[^/?]+$')));
+  f = fresh({ GHL_PIT_PNS: 'tok' }, routes.concat([[['GET', /\/contacts\/c1$/], () => ({ status: 500, json: {} })]]));
+  const res = await post(handler, reg({ utm_source: 'meta' }));
+  assert.equal(res.statusCode, 200); assert.equal(res.body.ghl, 'ok');
+});
+
+// ManyChat (Dec 29): ?mcp_token= identifies the subscriber. head.js removes it before the page posts; the server
+// also scrubs it from page_url, keeping every other parameter. The source itself comes from the page (manychat / dm).
+test('mcp_token never reaches GHL: scrubbed from page_url, other parameters kept', async () => {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ utm_source: 'manychat', utm_medium: 'dm', page_url: 'https://preparednotscared.org/?mcp_token=abc.def-123&utm_source=manychat&utm_medium=dm' }));
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields;
+  assert.equal(up.find(x => x.id === 'f_page').field_value, 'https://preparednotscared.org/?utm_source=manychat&utm_medium=dm');
+  assert.equal(up.find(x => x.id === 'f_utm').field_value, 'manychat');
+  const f2 = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ page_url: 'https://preparednotscared.org/?mcp_token=abc' }));
+  assert.equal(f2.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.find(x => x.id === 'f_page').field_value, 'https://preparednotscared.org/');
+  const f3 = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, reg({ page_url: 'https://preparednotscared.org/?utm_source=x&mcp_token=abc#register' }));
+  assert.equal(f3.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.find(x => x.id === 'f_page').field_value, 'https://preparednotscared.org/?utm_source=x#register');
 });

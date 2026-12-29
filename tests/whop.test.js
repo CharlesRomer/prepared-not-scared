@@ -165,6 +165,7 @@ function fullMock({ tags = ['pns2027-registered'], contactFields = [], metaStatu
     [['GET', /\/locations\/[^/]+\/customFields/], () => ({ json: { customFields: [
       { id: 'f_buy_product', fieldKey: 'contact.pns_buy_product' }, { id: 'f_buy_amount', fieldKey: 'contact.pns_buy_amount' },
       { id: 'f_buy_at', fieldKey: 'contact.pns_buy_at' }, { id: 'f_buy_pay', fieldKey: 'contact.pns_buy_payment_id' }, { id: 'f_vip_at', fieldKey: 'contact.pns_vip_paid_at' },
+      { id: 'f_vip_amount', fieldKey: 'contact.pns_vip_amount' }, { id: 'f_vip_pay', fieldKey: 'contact.pns_vip_payment_id' },
       { id: 'f_utm_campaign', fieldKey: 'contact.pns_utm_campaign' }, { id: 'f_ad_id', fieldKey: 'contact.pns_ad_id' }, { id: 'f_first_ad_id', fieldKey: 'contact.pns_first_ad_id' },
       { id: 'f_first_campaign', fieldKey: 'contact.pns_first_utm_campaign' } ] } })],
     [['GET', /\/contacts\/c1$/], () => ({ json: { contact: { id: 'c1', tags, customFields: contactFields } } })],
@@ -183,11 +184,13 @@ test('VIP buy: buyer fields written, person\'s first + latest ad read from GHL o
   const put = f.calls.find(c => c.method === 'PUT' && /\/contacts\/c1$/.test(c.url)).body.customFields;
   const val = id => (put.find(x => x.id === id) || {}).field_value;
   assert.equal(val('f_buy_product'), 'vip'); assert.equal(val('f_buy_amount'), '47'); assert.equal(val('f_buy_pay'), 'pay_t1'); assert.ok(val('f_vip_at') && val('f_buy_at'));
+  assert.equal(val('f_vip_amount'), '47'); assert.equal(val('f_vip_pay'), 'pay_t1');
   const ph = f.calls.find(c => /posthog/.test(c.url)).body;
   assert.equal(ph.event, 'vip_purchased');
   assert.equal(ph.properties.utm_campaign, 'pns27_tomi_test_us'); assert.equal(ph.properties.ad_id, '1200999');
   assert.equal(ph.properties.first_ad_id, '1200111'); assert.equal(ph.properties.first_utm_campaign, 'pns27_stella_us');
   assert.equal(ph.properties.unmatched, false); assert.equal(ph.properties.product, 'vip');
+  assert.equal(ph.properties.ghl_contact_id, 'c1'); assert.equal(ph.properties.payment_id, 'pay_t1'); assert.equal(ph.properties.value, 47);
   assert.deepEqual(f.calls.find(c => /\/tags/.test(c.url)).body, { tags: ['pns2027-vip'] });
 });
 
@@ -196,7 +199,10 @@ test('buyer with no registration: tagged pns2027-buyer-unmatched as well, never 
   const body = ev({ id: 'pay_u', user: { email: 'nobody@c.co' }, product: { id: 'prod_vip' }, final_amount: 47 });
   const r = await handle({ httpMethod: 'POST', body, headers: sign(body) }, META);
   assert.equal(JSON.parse(r.body).unmatched, true);
-  assert.deepEqual(f.calls.find(c => /\/tags/.test(c.url)).body, { tags: ['pns2027-vip', 'pns2027-buyer-unmatched'] });
+  // The tag is created by GHL on first use: POST /contacts/{id}/tags with the names, no tag id, no pre-registration.
+  const t = f.calls.find(c => /\/tags/.test(c.url));
+  assert.equal(t.method, 'POST'); assert.match(t.url, /\/contacts\/c1\/tags$/);
+  assert.deepEqual(t.body, { tags: ['pns2027-vip', 'pns2027-buyer-unmatched'] });
   assert.equal(f.calls.find(c => /posthog/.test(c.url)).body.properties.unmatched, true);
 });
 

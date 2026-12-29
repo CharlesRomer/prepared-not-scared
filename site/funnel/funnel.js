@@ -25,10 +25,12 @@
   // The last ad click (utm_* / fbclid in the URL) is remembered for 45 days on this device (through cart close), so someone who
   // clicks an ad, leaves, and comes back by typing the address still counts for that ad.
   // ad_id / adset_id / placement = Meta's {{ad.id}} / {{adset.id}} / {{placement}} URL parameters on Tomi's and Stella's ads (Viktor, Dec 29).
-  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ad_id', 'adset_id', 'placement'];
+  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'placement'];
   var attr = (function () {
     var qs = new URLSearchParams(location.search), now = Date.now(), fromUrl = {}, any = false;
     ATTR_KEYS.forEach(function (k) { var v = qs.get(k); if (v) { fromUrl[k] = String(v).slice(0, 300); any = true; } });
+    // ManyChat visit (head.js saw ?mcp_token=, already removed) with no utm_source of its own: source manychat, medium dm.
+    if (window.PNS_MCP && !fromUrl.utm_source) { fromUrl.utm_source = 'manychat'; fromUrl.utm_medium = fromUrl.utm_medium || 'dm'; any = true; }
     if (any) {
       fromUrl.at = now;
       try { localStorage.setItem('pns_attr', JSON.stringify(fromUrl)); } catch (e) {}
@@ -39,7 +41,7 @@
   })();
   // Every PostHog event from this device carries the ad it came from (super properties), so page views, VIP offer,
   // score and registration can all be cut by campaign / ad / placement. Never any personal data here.
-  var AD_PROPS = (function () { var o = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ad_id', 'adset_id', 'placement'].forEach(function (k) { if (attr[k]) o[k] = attr[k]; }); return o; })();
+  var AD_PROPS = (function () { var o = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_id', 'ad_id', 'adset_id', 'placement'].forEach(function (k) { if (attr[k]) o[k] = attr[k]; }); return o; })();
   try { if (Object.keys(AD_PROPS).length && window.posthog && window.posthog.register) window.posthog.register(AD_PROPS); } catch (e) {}
 
   // Any checkout link (VIP, /live buy button, later the Prepare Pack): email prefill + the ad's UTMs.

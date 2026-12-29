@@ -136,8 +136,11 @@ async function handle(event, env = process.env, now = Date.now()) {
     let ids = {}, ad = {};
     try {
       ids = await api.fieldIds();
+      // pns_buy_* = the latest paid order; pns_<product>_* = that product's own order (vip / pack / a tier from
+      // WHOP_PRODUCT_TAGS), so a VIP-then-training buyer keeps both. Fields GHL doesn't have are skipped.
       const buy = { pns_buy_product: product, pns_buy_amount: String(value), pns_buy_at: paidAt, pns_buy_payment_id: order.receipt };
-      buy[product === 'vip' ? 'pns_vip_paid_at' : product === 'pack' ? 'pns_pack_paid_at' : 'pns_buy_at'] = paidAt;
+      const p = product.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      buy['pns_' + p + '_paid_at'] = paidAt; buy['pns_' + p + '_amount'] = String(value); buy['pns_' + p + '_payment_id'] = order.receipt;
       const [got] = await Promise.all([api.getContact(id, ids), api.updateFields(id, ghl.customFields(ids, buy))]);
       const F = got.fields || {};
       ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ad_id', 'adset_id', 'placement'].forEach(k => {
@@ -153,7 +156,7 @@ async function handle(event, env = process.env, now = Date.now()) {
     if (!order.receipt) console.warn('whop: no payment id in the event, Meta Purchase skipped', type);
     // PostHog carries the Meta outcome (meta / meta_error / value) and the person's ad (first + latest), so every buyer
     // can be read back to the exact ad without the function logs.
-    const ph = env.POSTHOG_OFF ? 'skipped' : await posthogPurchase(order, tag, env, Object.assign({ meta: m, meta_error: metaError, value, event_type: type, product, unmatched }, ad));
+    const ph = env.POSTHOG_OFF ? 'skipped' : await posthogPurchase(order, tag, env, Object.assign({ meta: m, meta_error: metaError, value, event_type: type, product, unmatched, ghl_contact_id: id }, ad));
     return json(200, { ok: true, tag, unmatched: unmatched || undefined, meta: m, meta_error: metaError || undefined, value, posthog: ph });
   } catch (e) {
     console.error('whop: GHL failed', e.message);

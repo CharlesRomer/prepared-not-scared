@@ -15,9 +15,10 @@ const FIELD_KEYS = [
   'pns_first_utm_source', 'pns_first_utm_medium', 'pns_first_utm_campaign', 'pns_first_utm_content', 'pns_first_utm_term',
   'pns_first_registered_at',
   // Exact ad (Viktor, Dec 29): Meta's {{ad.id}} / {{adset.id}} / {{placement}} URL parameters. Latest + first sign-up.
-  'pns_ad_id', 'pns_adset_id', 'pns_placement', 'pns_first_ad_id', 'pns_first_adset_id', 'pns_first_placement', 'pns_first_landing_page',
+  'pns_ad_id', 'pns_adset_id', 'pns_placement', 'pns_utm_id', 'pns_first_ad_id', 'pns_first_adset_id', 'pns_first_placement', 'pns_first_utm_id', 'pns_first_landing_page',
   // Buyers (Whop webhook): the latest paid order, plus one timestamp per product tier.
   'pns_buy_product', 'pns_buy_amount', 'pns_buy_at', 'pns_buy_payment_id', 'pns_vip_paid_at', 'pns_pack_paid_at',
+  'pns_vip_amount', 'pns_vip_payment_id', 'pns_pack_amount', 'pns_pack_payment_id',
   // Readiness Score v2 (rs_v2_stella30, Dr. Stella's 30 questions). Codes: top of site/funnel/score-content.js.
   // pns_rs_answers = the 30 answers (0-4) in her order, "4,3,1,...". pns_rs_area_N = area N's % (her area order).
   'pns_rs_version', 'pns_rs_pct', 'pns_rs_band',
@@ -130,6 +131,6 @@ function customFields(ids, values, clear = []) {
 
 // The latest sign-up's ad. Written as one set every time (missing ones blanked), so utm_campaign and
 // utm_content can never come from two different ads (Accounts' check, Dec 18).
-const AD_SET_KEYS = ['pns_utm_source', 'pns_utm_medium', 'pns_utm_campaign', 'pns_utm_content', 'pns_utm_term', 'pns_fbclid', 'pns_ad_id', 'pns_adset_id', 'pns_placement'];
+const AD_SET_KEYS = ['pns_utm_source', 'pns_utm_medium', 'pns_utm_campaign', 'pns_utm_content', 'pns_utm_term', 'pns_utm_id', 'pns_fbclid', 'pns_ad_id', 'pns_adset_id', 'pns_placement'];
 
 module.exports = { client, customFields, AD_SET_KEYS, FIELD_KEYS, LARGE_TEXT_KEYS, NUMBER_KEYS, GhlError, BASE, VERSION, _fieldCache: fieldCache };
