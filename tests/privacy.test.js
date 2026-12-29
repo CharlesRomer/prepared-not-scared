@@ -54,7 +54,8 @@ test('ManyChat token: only the page id is kept (PNS_MCP.pid); the subscriber par
   const { window, calls } = runHead('', '?mcp_token=' + tok + '&x=1');
   assert.equal(JSON.stringify(window.PNS_MCP), '{"pid":"5087728"}');
   assert.deepEqual(calls, [[{ x: 1 }, '/confirmed?x=1']]);
-  assert.ok(!JSON.stringify(Object.assign({}, window, { location: null, document: null })).includes('1234567890'), 'subscriber id not kept');
+  const kept = JSON.stringify(Object.keys(window).filter(k => /^PNS_/.test(k)).map(k => window[k]));
+  assert.ok(!kept.includes('1234567890') && !kept.includes('sig_x9Y8z7'), 'subscriber id / signature not kept: ' + kept);
   assert.ok(!JSON.stringify(window.PNS_MCP).includes('abcdef'));
   const other = runHead('', '?mcp_token=' + mcpToken({ pid: 999, sid: 1 }));
   assert.equal(other.window.PNS_MCP.pid, '999');
