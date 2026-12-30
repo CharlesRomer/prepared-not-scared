@@ -438,12 +438,15 @@
         }
         var reg = { first_name: data.first_name, email: data.email, sms: smsYes, at: Date.now() };
         saveReg(reg);
-        // Second chance for reminders on /confirmed (Accounts, Dec 18), only if no box was ticked. This tab only
-        // (sessionStorage), never in a URL: the number must not reach the page address the pixel reports.
+        // /confirmed follow-up (Accounts, Dec 18; Charles via Viktor, Dec 30): this tab only (sessionStorage), never in a URL.
+        // US number: the offers box is still to ask (plus the reminders box when it wasn't ticked here). Non-US: the WhatsApp
+        // box, only when it wasn't ticked. `ticked` tells /confirmed which case it is; no entry = /confirmed shows nothing.
         try {
           var och = F.consentMode(country);
-          if (!smsYes && !offersYes && !waYes && data.phone && (och === 'sms' || och === 'whatsapp')) {
-            sessionStorage.setItem('pns_optin', JSON.stringify({ email: data.email, phone: data.phone, cc: data.phone_country, ch: och, internal: !!data.internal, at: Date.now() }));
+          var again = data.phone && ((och === 'sms' && !offersYes) || (och === 'whatsapp' && !waYes));
+          if (again) {
+            sessionStorage.setItem('pns_optin', JSON.stringify({ email: data.email, phone: data.phone, cc: data.phone_country, ch: och, internal: !!data.internal, at: Date.now(),
+              ticked: { sms: smsYes, sms_offers: offersYes, whatsapp: waYes } }));
           } else sessionStorage.removeItem('pns_optin');
         } catch (x) {}
         var wait = 0;
@@ -567,11 +570,15 @@
     if (!(Date.now() - o.at < 2 * 3600e3) || (reg.email && reg.email !== o.email)) return;
     var form = $('form', box), errEl = $('.form-error', form), btn = $('button[type="submit"]', form), done = $('.optin-done', box);
     var btnLabel = btn.textContent;
-    // SMS = the two SMS boxes (reminders / offers, Dec 30), WhatsApp = its one box. At least one ticked to send.
-    var chans = o.ch === 'sms' ? ['sms', 'sms_offers'] : ['whatsapp'];
+    // Which boxes (Charles via Viktor, Dec 30): reminders already ticked on the form -> the OFFERS box only; nothing ticked ->
+    // reminders + offers; non-US -> WhatsApp. Known from `ticked`, saved by the form in this tab; an old entry without it
+    // counts as "nothing ticked" (both boxes, each still optional). At least one ticked to send.
+    var remindersDone = !!(o.ticked && o.ticked.sms);
+    var chans = o.ch === 'sms' ? (remindersDone ? ['sms_offers'] : ['sms', 'sms_offers']) : ['whatsapp'];
+    var headKey = o.ch === 'sms' && remindersDone ? 'sms_offers' : o.ch;
     var wraps = chans.map(function (ch) { return $('[data-channel="' + ch + '"]', form); }).filter(Boolean);
     var inputs = wraps.map(function (w) { return $('input[type="checkbox"]', w); });
-    $$('[data-ch]', box).forEach(function (el) { el.hidden = el.getAttribute('data-ch') !== o.ch; });
+    $$('[data-ch]', box).forEach(function (el) { el.hidden = el.getAttribute('data-ch') !== headKey; });
     $$('.optin', form).forEach(function (w) { w.hidden = wraps.indexOf(w) === -1; $('input[type="checkbox"]', w).checked = false; });
     var m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(o.phone);
     $('[data-fill="optin-phone"]', box).textContent = m ? '+1 (' + m[1] + ') ' + m[2] + '-' + m[3] : o.phone;
