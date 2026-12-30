@@ -399,7 +399,8 @@
         consent_boxes_shown: mode,
         page_url: location.href, timezone: tz, registered_at: now,
         hero_variant: window.PNS_HERO || '',
-        meta_event_id: 'reg_' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2)),
+        // /sms sends nothing to Meta, as live /sms never did (no pixel on that page, and no event id = the server skips CAPI).
+        meta_event_id: page === 'sms' ? '' : 'reg_' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2)),
         fbp: cookie('_fbp'),
         fbc: cookie('_fbc') || (attr.fbclid ? 'fb.1.' + (attr.at || Date.now()) + '.' + attr.fbclid : ''),
         internal: !!window.PNS_INTERNAL,
@@ -450,9 +451,7 @@
           } else sessionStorage.removeItem('pns_optin');
         } catch (x) {}
         var wait = 0;
-        // Meta CompleteRegistration (browser copy) only for a NEW registrant, never for a contact that was already registered
-        // (the server copy follows the same rule and shares the event id, so the two deduplicate). Viktor, Dec 30.
-        if (window.fbq && !data.internal && s.new === true) {
+        if (window.fbq && !data.internal) { // as live: browser copy on every sign-up, same event id as the server copy
           try { window.pnsFbq && window.pnsFbq('CompleteRegistration', { content_name: 'pns2027' }, data.meta_event_id); } catch (x) {}
           wait = 350; // let the pixel request leave before the page changes
         }

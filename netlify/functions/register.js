@@ -227,8 +227,7 @@ async function pnsChain(r, env, deadline, onContact) {
 
     if (c.email && c.email !== r.email) console.error('register: GHL merged', r.email, 'into another contact', c.id); // should not happen any more; worth knowing if it does
     // New registrant = the contact did not carry pns2027-registered before this request (GHL's own "new" flag is true
-    // for a brand-new contact; a contact that existed without the tag, e.g. a lead or an imported person, counts as new
-    // too). Meta's CompleteRegistration (server + browser) is sent only for these, never for a repeat sign-up.
+    // for a brand-new contact; a contact that existed without the tag counts as new too). Reported in the response only.
     const isNew = !!c.isNew || !c.tags.includes('pns2027-registered');
     if (onContact) { try { onContact({ isNew }); } catch (e) { /* never blocks */ } }
     const tags = ['pns2027', 'pns2027-registered']
@@ -328,16 +327,15 @@ exports.handler = async function (event) {
 
   const env = process.env;
   const deadline = Date.now() + CHAIN_BUDGET_MS;
-  // Meta CompleteRegistration starts the moment GHL has answered the upsert (not after the whole chain), and only for a
-  // NEW registrant. No GHL answer (GHL off, failed before the upsert) = no Meta event: better a missed event than a
-  // duplicate for someone already registered (Viktor, Dec 30).
+  // Meta CompleteRegistration: exactly as live main@209606d (Charles, Dec 30: no change to what Meta counts mid-campaign):
+  // sent in parallel with GHL for EVERY registration event, new or repeat, same event id as the browser pixel.
+  // `new` (contact had no pns2027-registered tag before this request) is only reported back, never used to gate Meta.
   let isNew;
-  let metaPromise = Promise.resolve('skipped');
-  let settleMeta = () => {};
-  const metaGate = new Promise(res => { settleMeta = res; });
-  if (r.event === 'registration') metaPromise = metaGate.then(info => (info && info.isNew ? meta.sendCompleteRegistration(r, event.headers || {}, env) : 'skipped'));
-  const ghlPromise = pnsChain(r, env, deadline, info => { isNew = info.isNew; settleMeta(info); }).then(st => { settleMeta(null); return st; });
-  const [ghlStatus, metaStatus, cdrStatus] = await Promise.all([ghlPromise, metaPromise, cdrChain(r, env, deadline)]);
+  const [ghlStatus, metaStatus, cdrStatus] = await Promise.all([
+    pnsChain(r, env, deadline, info => { isNew = info.isNew; }),
+    r.event === 'registration' ? meta.sendCompleteRegistration(r, event.headers || {}, env) : 'skipped',
+    cdrChain(r, env, deadline),
+  ]);
   // meta_datasets: per dataset 'ok' / 'failed' / 'ready' (configured) / 'no token' (waiting for its token), only when a send was attempted.
   const metaDatasets = r.event === 'registration' && metaStatus !== 'skipped' ? meta.lastResults : undefined;
   return json(200, { ok: true, ghl: ghlStatus, new: r.event === 'registration' ? isNew : undefined, meta: metaStatus, meta_datasets: metaDatasets, cdr: cdrStatus });

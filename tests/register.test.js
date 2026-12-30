@@ -628,31 +628,35 @@ test('SMS boxes: offers consent without a usable phone is recorded as not given;
 });
 
 
-// Viktor's check 3 (Dec 30): Meta's CompleteRegistration only for a NEW registrant (no pns2027-registered tag before this
-// request), never for a repeat sign-up; no GHL answer = no Meta. Check 4: a GHL failure raises the register-alert row.
+// Meta parity with live main (Charles, Dec 30): CompleteRegistration is sent for EVERY registration, new or repeat, in
+// parallel with GHL, with the browser's event id. `new` is reported only. (tests/meta-parity.test.js compares with main.)
 const META_ENV = { GHL_PIT_PNS: 'tok', META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret' };
-test('new contact: Meta sent, response new=true; existing registered contact: Meta skipped, new=false, tags still added', async () => {
+test('Meta sent for new AND repeat sign-ups (as live main); response.new reports the contact state only', async () => {
   let f = fresh(META_ENV);
   let r = await post(handler, reg());
   assert.equal(r.body.new, true); assert.equal(r.body.meta, 'ok'); assert.ok(f.calls.some(c => /graph\.facebook\.com/.test(c.url)));
   f = fresh(META_ENV, ghlRoutes({ existingTags: ['pns2027', 'pns2027-registered'], isNew: false }));
   r = await post(handler, reg());
-  assert.equal(r.body.new, false); assert.equal(r.body.meta, 'skipped'); assert.equal(r.body.ghl, 'ok');
-  assert.ok(!f.calls.some(c => /graph\.facebook\.com/.test(c.url)), 'no Meta event for a repeat sign-up');
+  assert.equal(r.body.new, false); assert.equal(r.body.meta, 'ok'); assert.equal(r.body.ghl, 'ok');
+  const ev = f.calls.find(c => /graph\.facebook\.com/.test(c.url)).body.data[0];
+  assert.equal(ev.event_name, 'CompleteRegistration'); assert.equal(ev.event_id, 'reg_abc');
   assert.deepEqual(f.calls.find(c => /\/contacts\/c1\/tags$/.test(c.url)).body.tags, ['pns2027', 'pns2027-registered']);
-  // a contact GHL already had but without the tag (lead / import) counts as new
-  f = fresh(META_ENV, ghlRoutes({ existingTags: ['lead'], isNew: false }));
-  r = await post(handler, reg());
-  assert.equal(r.body.new, true); assert.equal(r.body.meta, 'ok');
+  // GHL failed: Meta still sent (as live), new unknown
+  f = fresh(META_ENV, ghlRoutes({ upsertStatus: 500 }).concat([[['POST', /example\.test\/$/], () => ({ json: {} })]]));
+  const restore = quiet(); r = await post(handler, reg()); restore();
+  assert.equal(r.body.meta, 'ok'); assert.equal(r.body.ghl, 'failed'); assert.equal(r.body.new, undefined);
+  // /sms: the page sends no event id -> no CAPI (and no pixel on that page)
+  f = fresh(META_ENV);
+  r = await post(handler, reg({ meta_event_id: '', page_url: 'https://preparednotscared.org/sms' }));
+  assert.equal(r.body.meta, 'skipped'); assert.ok(!f.calls.some(c => /graph\.facebook\.com/.test(c.url)));
 });
-test('GHL failure on a sign-up: no Meta, ghl failed, one register-alert row with a hash (never the email), response still 200', async () => {
+test('GHL failure on a sign-up: ghl failed, one register-alert row with a hash (never the email), response still 200', async () => {
   const routes = ghlRoutes({ upsertStatus: 500 }).concat([[['POST', /example\.test\/$/], () => ({ json: {} })]]);
   const f = fresh(Object.assign({ DEPLOY_PRIME_URL: 'https://example.test' }, META_ENV), routes);
   const restore = quiet();
   const r = await post(handler, reg());
   restore();
-  assert.equal(r.statusCode, 200); assert.equal(r.body.ghl, 'failed'); assert.equal(r.body.meta, 'skipped'); assert.equal(r.body.new, undefined);
-  assert.ok(!f.calls.some(c => /graph\.facebook\.com/.test(c.url)));
+  assert.equal(r.statusCode, 200); assert.equal(r.body.ghl, 'failed'); assert.equal(r.body.new, undefined);
   const alert = f.calls.find(c => c.url === 'https://example.test/');
   assert.ok(alert, 'alert posted');
   const q = new URLSearchParams(alert.body);

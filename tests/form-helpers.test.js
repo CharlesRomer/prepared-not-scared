@@ -46,6 +46,10 @@ test('/sms uses the funnel stack: config.js + head.js in <head>, data-page="sms"
   assert.ok(!/data-optin-on-phone/.test(html), 'boxes visible at once on the carrier page');
   assert.match(html, /<script src="\/funnel\/form-helpers\.js[^"]*"><\/script>\s*<script src="\/funnel\/funnel\.js[^"]*"><\/script>/);
   assert.ok(!/assets\/form\.js/.test(html)); assert.ok(!fs.existsSync(__dirname + '/../site/assets/form.js'));
+  // /sms sends nothing to Meta (as live): the no-pixel flag is set before head.js, and funnel.js sends no event id from that page
+  assert.ok(html.indexOf('window.PNS_NO_META = true') < html.indexOf('<script src="/funnel/head.js'));
+  assert.match(fs.readFileSync(__dirname + '/../site/funnel/head.js', 'utf8'), /if \(PIXELS\.length && !internal && !window\.PNS_NO_META\)/);
+  assert.match(fs.readFileSync(__dirname + '/../site/funnel/funnel.js', 'utf8'), /meta_event_id: page === 'sms' \? '' : 'reg_'/);
   const funnel = fs.readFileSync(__dirname + '/../site/funnel/funnel.js', 'utf8');
   assert.match(funnel, /else if \(page === 'sms'\) \{ var smsForm = \$\('#reg-form'\); if \(smsForm\) initForm\(smsForm\); \}/);
   // the hidden inputs Netlify Forms needs are the home form's (same list)
