@@ -54,14 +54,18 @@
            Each box's label text is what gets stored as proof of consent (funnel.js reads it from the page),
            and data-consent-version on the same element is the version stored with it. To switch wording
            (e.g. sms_v6), edit the label text AND the version on that element, nothing else.
-           Dec 30 (Charles via Viktor, after Twilio error 1401): ONE SMS box here and on /sms, reminders + event updates only
+           Dec 30 (Charles via Viktor, after Twilio error 1401): ONE SMS box on the home page; HERE on /sms the offers box sits under it (Viktor, Dec 30). Reminders + event updates
            (sms_v5_events -> pns_sms_events_consent*, tag pns2027-sms-optin), identical on both pages (tests/consent-wording.test.js).
-           The OFFERS box (sms_v5_offers -> pns_sms_offers_consent*, tag pns2027-sms-offers) is on /confirmed only. Unchecked by
+           The OFFERS box (sms_v5_offers -> pns_sms_offers_consent*, tag pns2027-sms-offers) is on /confirmed and (Viktor, Dec 30) here on /sms. Unchecked by
            default, never required. Live wording until this ships = sms_v3 / whatsapp_v2.
            The box(es) appear once the visitor starts typing a mobile number and hide (unticked) if it is cleared (funnel.js). -->
       <div class="optin" data-channel="sms" data-consent-version="sms_v5_events">
         <input id="f-sms" type="checkbox" name="sms_consent" value="true" autocomplete="off" />
         <label for="f-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders and event updates. Consent is not a condition of registration or purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+      </div>
+      <div class="optin" data-channel="sms_offers" data-consent-version="sms_v5_offers">
+        <input id="f-sms-offers" type="checkbox" name="sms_offers_consent" value="true" autocomplete="off" />
+        <label for="f-sms-offers"><strong>Yes, text me offers.</strong> I agree to receive recurring automated marketing text messages from PRGN Live Events LLC at the number provided with offers and promotions for Prepared, Not Scared 2027. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
       </div>
       <div class="optin" data-channel="whatsapp" data-consent-version="whatsapp_v2">
         <input id="f-whatsapp" type="checkbox" name="whatsapp_consent" value="true" autocomplete="off" />

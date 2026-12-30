@@ -12,16 +12,21 @@ const version = (html, ch, from) => { const m = html.slice(from).match(new RegEx
 const V5 = 'Yes, text me. I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders and event updates. Consent is not a condition of registration or purchase. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.';
 const plain = html => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
-test('ONE SMS box on / and /sms, identical, exact Charles/Viktor wording (Dec 30) + the Terms/Privacy links; no offers box there', () => {
-  const idx = read('index.html'), sms = read('sms.html');
+test('home = ONE reminders box (exact Charles/Viktor wording + Terms/Privacy links); /sms = the same reminders box + the offers box', () => {
+  const idx = read('index.html'), sms = read('sms.html'), conf = read('confirmed.html');
   const src = label(idx, 'f-sms');
-  assert.equal(label(sms, 'f-sms'), src, 'sms label on /sms');
-  assert.equal(label(sms, 'f-whatsapp'), label(idx, 'f-whatsapp'), 'whatsapp label on /sms');
   assert.equal(plain(src), V5 + ' See our Privacy Policy and Terms.');
   assert.match(src, /<a href="\/privacy" target="_blank" rel="noopener">Privacy Policy<\/a> and <a href="\/terms" target="_blank" rel="noopener">Terms<\/a>\.$/);
-  for (const html of [idx, sms]) { assert.equal(label(html, 'f-sms-offers'), null, 'no offers box on the sign-up forms'); assert.equal(version(html, 'sms', 0), 'sms_v5_events'); assert.equal(version(html, 'whatsapp', 0), 'whatsapp_v2'); }
-  const formOnly = sms.slice(sms.indexOf('<form id="reg-form"'), sms.indexOf('</form>')), idxForm = idx.slice(idx.indexOf('<form id="reg-form"'), idx.indexOf('</form>', idx.indexOf('<form id="reg-form"')));
-  assert.equal((formOnly.match(/class="optin"/g) || []).length, 2); assert.equal((idxForm.match(/class="optin"/g) || []).length, 2);
+  assert.equal(label(sms, 'f-sms'), src, 'reminders label on /sms = home');
+  assert.equal(label(sms, 'f-whatsapp'), label(idx, 'f-whatsapp'), 'whatsapp label on /sms = home');
+  assert.equal(label(idx, 'f-sms-offers'), null, 'home: no offers box');
+  assert.equal(label(sms, 'f-sms-offers'), label(conf, 'o-sms-offers'), 'offers label on /sms = /confirmed');
+  for (const html of [idx, sms]) { assert.equal(version(html, 'sms', 0), 'sms_v5_events'); assert.equal(version(html, 'whatsapp', 0), 'whatsapp_v2'); }
+  assert.equal(version(sms, 'sms_offers', 0), 'sms_v5_offers'); assert.equal(version(idx, 'sms_offers', 0), null);
+  const idxForm = idx.slice(idx.indexOf('<form id="reg-form"'), idx.indexOf('</form>', idx.indexOf('<form id="reg-form"'))), smsForm = sms.slice(sms.indexOf('<form id="reg-form"'), sms.indexOf('</form>'));
+  assert.equal((idxForm.match(/class="optin"/g) || []).length, 2, 'home: SMS + WhatsApp');
+  assert.equal((smsForm.match(/class="optin"/g) || []).length, 3, '/sms: SMS + offers + WhatsApp');
+  assert.ok(smsForm.indexOf('data-channel="sms"') < smsForm.indexOf('data-channel="sms_offers"') && smsForm.indexOf('data-channel="sms_offers"') < smsForm.indexOf('data-channel="whatsapp"'), 'offers box sits under the reminders box');
 });
 
 test('/confirmed: the same reminders box as / plus the offers box (its own version + wording), WhatsApp unchanged', () => {
