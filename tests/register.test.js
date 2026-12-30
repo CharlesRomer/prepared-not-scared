@@ -422,7 +422,13 @@ test('optin: consent fields + its own page, opt-in tags; no ad fields, no email,
   assert.equal(up.body.phone, '+15550100101');
   assert.equal(up.body.firstName, undefined);
   const cf = Object.fromEntries(up.body.customFields.map(x => [x.id, x.field_value]));
-  assert.deepEqual(cf, { f_events: 'true', f_events_v: 'sms_v3', f_events_at: '2026-12-18T23:00:00.000Z', f_events_text: 'Yes, text me. I agree…', f_events_page: 'https://preparednotscared.org/confirmed' });
+  // this is the old /confirmed tab's payload (sms_v3): saved in the old fields, exactly as live main (PM, Dec 30)
+  assert.deepEqual(cf, { f_sms: 'true', f_sms_v: 'sms_v3', f_sms_at: '2026-12-18T23:00:00.000Z', f_sms_text: 'Yes, text me. I agree…', f_sms_page: 'https://preparednotscared.org/confirmed' });
+  // the new /confirmed box (sms_v5_events) goes to the events fields
+  const f2 = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, optin({ sms_consent_version: 'sms_v5_events' }));
+  const cf2 = Object.fromEntries(f2.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.map(x => [x.id, x.field_value]));
+  assert.deepEqual(cf2, { f_events: 'true', f_events_v: 'sms_v5_events', f_events_at: '2026-12-18T23:00:00.000Z', f_events_text: 'Yes, text me. I agree…', f_events_page: 'https://preparednotscared.org/confirmed' });
   const tags = f.calls.find(c => c.url.endsWith('/tags')).body.tags;
   assert.deepEqual(tags, ['pns2027-sms-optin', 'pns2027-optin-thankyou']);
   assert.equal(f.calls.filter(c => c.url.endsWith('/tags')).length, 1);
@@ -467,10 +473,10 @@ test('optin: GHL rejects the phone (422) -> retried once without it, number kept
 
 test('registration: each consent keeps the page it was given on', async () => {
   const f = fresh({ GHL_PIT_PNS: 'tok' });
-  await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-18T10:00:00Z', sms_consent_version: 'sms_v3', sms_consent_text: 'Yes, text me.' }));
+  await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-18T10:00:00Z', sms_consent_version: 'sms_v5_events', sms_consent_text: 'Yes, text me.' }));
   const cf = Object.fromEntries(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.map(x => [x.id, x.field_value]));
   assert.equal(cf.f_events_page, 'https://preparednotscared.org/?utm_source=meta');
-  assert.equal(cf.f_sms_page, undefined, 'old field untouched');
+  assert.equal(cf.f_sms_page, undefined, 'old field untouched for a v5 payload');
   assert.equal(cf.f_wa_page, undefined);
 });
 

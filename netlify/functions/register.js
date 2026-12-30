@@ -127,11 +127,16 @@ function contactBase(r) {
 // Since Dec 30 (Twilio error 1401) SMS consent is two boxes stored apart (Viktor's fields): pns_sms_events_consent* =
 // event reminders + account/purchase notices (version sms_v4_events; tag pns2027-sms-optin as before, so the confirmation
 // text and reminder workflows need no change) and pns_sms_offers_consent* = offers and promotions (sms_v4_offers; NEW tag
-// pns2027-sms-offers, never the old one). The five old pns_sms_consent* fields (sms_v3 records) are never written again.
+// pns2027-sms-offers, never the old one). The five old pns_sms_consent* fields are only written for an sms_v3 payload from an old tab.
 // Each consent keeps the page it was given on (the sign-up page, or /confirmed for the second chance).
 function consentValues(r) {
   const v = {};
-  if (r.sms_consent) Object.assign(v, { pns_sms_events_consent: 'true', pns_sms_events_consent_at: r.sms_consent_at, pns_sms_events_consent_text: r.sms_consent_text, pns_sms_events_consent_version: r.sms_consent_version, pns_sms_events_consent_page: r.page_url });
+  if (r.sms_consent) {
+    // An old tab (main@209606d home or /confirmed, open across the deploy) still sends the sms_v3 box: saved exactly as live
+    // does, in the old pns_sms_consent* fields (tests/old-payload-parity.test.js). Everything else goes to the events fields.
+    const k = r.sms_consent_version === 'sms_v3' ? 'pns_sms_consent' : 'pns_sms_events_consent';
+    v[k] = 'true'; v[k + '_at'] = r.sms_consent_at; v[k + '_text'] = r.sms_consent_text; v[k + '_version'] = r.sms_consent_version; v[k + '_page'] = r.page_url;
+  }
   if (r.sms_offers_consent) Object.assign(v, { pns_sms_offers_consent: 'true', pns_sms_offers_consent_at: r.sms_offers_consent_at, pns_sms_offers_consent_text: r.sms_offers_consent_text, pns_sms_offers_consent_version: r.sms_offers_consent_version, pns_sms_offers_consent_page: r.page_url });
   if (r.whatsapp_consent) Object.assign(v, { pns_whatsapp_consent: 'true', pns_whatsapp_consent_at: r.whatsapp_consent_at, pns_whatsapp_consent_text: r.whatsapp_consent_text, pns_whatsapp_consent_version: r.whatsapp_consent_version, pns_whatsapp_consent_page: r.page_url });
   return v;

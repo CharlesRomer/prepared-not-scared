@@ -59,3 +59,30 @@ test('/sms uses the funnel stack: config.js + head.js in <head>, data-page="sms"
   const idxHidden = hidden(idx.slice(idx.indexOf('<form id="reg-form"'), idx.indexOf('</form>', idx.indexOf('<form id="reg-form"'))));
   assert.deepEqual(smsHidden, idxHidden);
 });
+
+// Failure handling (PM, Dec 30): HOME exactly as live main@209606d (backup row saved = the person goes on as registered);
+// /sms ONLY is strict (success only when GHL saved; backup-only shows the retry message). tests/old-payload-parity and
+// meta-parity cover the server; this pins the browser rule for both pages in the one initForm.
+test('home failure handling = main (backup-only goes on as registered); /sms strict (retry message)', () => {
+  const fs = require('fs');
+  const here = fs.readFileSync(__dirname + '/../site/funnel/funnel.js', 'utf8');
+  const block = here.match(/var strict = page === 'sms';\n\s*if \(strict \? !inGhl : \(!savedBackup && !inGhl\)\) \{[\s\S]*?return;\n\s*\}/);
+  assert.ok(block, 'failure block present');
+  assert.match(block[0], /errEl\.textContent = strict && savedBackup\n\s*\? "We saved your details but couldn't confirm your seat yet\. Please try again in a minute\."\n\s*: 'Something went wrong on our side\. Please try again\.';/);
+  // Evaluate the condition as home and as /sms for the four (backup, ghl) outcomes
+  const stop = (page, savedBackup, inGhl) => { const strict = page === 'sms'; return strict ? !inGhl : (!savedBackup && !inGhl); };
+  const msg = (page, savedBackup) => (page === 'sms' && savedBackup) ? "We saved your details but couldn't confirm your seat yet. Please try again in a minute." : 'Something went wrong on our side. Please try again.';
+  // home: main's rule, `if (!savedBackup && !inGhl)` with its one message
+  assert.equal(stop('home', true, false), false, 'home: GHL failed, backup saved -> carries on as registered (main)');
+  assert.equal(stop('home', false, true), false); assert.equal(stop('home', true, true), false);
+  assert.equal(stop('home', false, false), true); assert.equal(msg('home', false), 'Something went wrong on our side. Please try again.');
+  // /sms: strict
+  assert.equal(stop('sms', true, false), true, '/sms: GHL failed, backup saved -> retry message');
+  assert.equal(msg('sms', true), "We saved your details but couldn't confirm your seat yet. Please try again in a minute.");
+  assert.equal(stop('sms', false, false), true); assert.equal(stop('sms', true, true), false); assert.equal(stop('sms', false, true), false);
+  const main = process.env.MAIN_DIR || '/tmp/mainwt';
+  if (fs.existsSync(main + '/site/funnel/funnel.js')) {
+    const m = fs.readFileSync(main + '/site/funnel/funnel.js', 'utf8');
+    assert.match(m, /if \(!savedBackup && !inGhl\) \{[\s\S]*?errEl\.textContent = 'Something went wrong on our side\. Please try again\.';/, 'main still has the rule this mirrors');
+  }
+});

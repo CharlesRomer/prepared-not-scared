@@ -30,6 +30,8 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       { id: prefix + 'f_sms', fieldKey: 'contact.pns_sms_consent' },
       { id: prefix + 'f_sms_v', fieldKey: 'contact.pns_sms_consent_version' },
       { id: prefix + 'f_sms_page', fieldKey: 'contact.pns_sms_consent_page' },
+      { id: prefix + 'f_sms_at', fieldKey: 'contact.pns_sms_consent_at' },
+      { id: prefix + 'f_sms_text', fieldKey: 'contact.pns_sms_consent_text' },
       { id: prefix + 'f_events', fieldKey: 'contact.pns_sms_events_consent' },
       { id: prefix + 'f_events_v', fieldKey: 'contact.pns_sms_events_consent_version' },
       { id: prefix + 'f_events_text', fieldKey: 'contact.pns_sms_events_consent_text' },

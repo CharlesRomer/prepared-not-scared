@@ -426,13 +426,15 @@
       Promise.all([backup, server]).then(function (res) {
         var savedBackup = res[0], s = res[1];
         var inGhl = !!(s && s.ok && s.ghl === 'ok');
-        // Success only when the register function saved the contact (Viktor, Dec 30). A backup-only save is not shown as
-        // success: the person is asked to try again (the server has already raised the alert, see register.js).
-        if (!inGhl) {
+        // Home: exactly as live main@209606d: the person goes on as registered when either save worked (the Netlify backup
+        // row is enough; register.js has raised the alert when GHL failed). /sms ONLY: success only when the register
+        // function saved the contact (Viktor, Dec 30); a backup-only save asks the person to try again.
+        var strict = page === 'sms';
+        if (strict ? !inGhl : (!savedBackup && !inGhl)) {
           submitting = false;
           btn.disabled = false;
           btn.textContent = btnLabel;
-          errEl.textContent = savedBackup
+          errEl.textContent = strict && savedBackup
             ? "We saved your details but couldn't confirm your seat yet. Please try again in a minute."
             : 'Something went wrong on our side. Please try again.';
           return;
