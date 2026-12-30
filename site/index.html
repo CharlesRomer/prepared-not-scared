@@ -104,11 +104,11 @@
               <!-- ===== CONSENT WORDING: the ONE place to change it. =====
                    Each box's label text is what gets stored as proof of consent (funnel.js reads it from the page),
                    and data-consent-version on the same element is the version stored with it. To switch wording
-                   (e.g. sms_v4), edit the label text AND the version on that element, nothing else.
-                   Live wording = sms_v3 / whatsapp_v2, identical to /sms. Unchecked by default, never required.
-                   Dec 30 (Twilio error 1401, one opt-in covered several use cases): the SMS consent is TWO boxes, each for its
-                   own use only: sms_v4_events (event reminders + account/purchase notices) and sms_v4_offers (offers and
-                   promotions). Both optional. Offer texts go only to people who ticked the second one.
+                   (e.g. sms_v6), edit the label text AND the version on that element, nothing else.
+                   Dec 30 (Charles via Viktor, after Twilio error 1401): ONE SMS box here and on /sms, reminders + event updates only
+                   (sms_v5_events -> pns_sms_events_consent*, tag pns2027-sms-optin), identical on both pages (tests/consent-wording.test.js).
+                   The OFFERS box (sms_v5_offers -> pns_sms_offers_consent*, tag pns2027-sms-offers) is on /confirmed only. Unchecked by
+                   default, never required. Live wording until this ships = sms_v3 / whatsapp_v2.
                    The box(es) appear once the visitor starts typing a mobile number and hide (unticked) if it is cleared (funnel.js). -->
               <div class="optin" data-channel="sms" data-consent-version="sms_v5_events">
                 <input id="f-sms" type="checkbox" name="sms_consent" value="true" autocomplete="off" />
