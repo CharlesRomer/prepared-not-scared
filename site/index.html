@@ -20,10 +20,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/funnel/landing.css?v=a7612b6" />
+  <link rel="stylesheet" href="/funnel/landing.css?v=160cfae" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" media="print" onload="this.media='all'" />
-  <script src="/funnel/config.js?v=a7612b6"></script>
-  <script src="/funnel/head.js?v=a7612b6"></script>
+  <script src="/funnel/config.js?v=160cfae"></script>
+  <script src="/funnel/head.js?v=160cfae"></script>
 </head>
 <!-- Copy: hero + form = Copy & Scripts funnel copy v1.0 (01_registration_page.md); hero subhead + everything below the hero =
      landing v2.2 (pns/work/copy/funnel/01b_landing_v2.md), word for word. Design + markup: Brand & Style's page comp
@@ -104,12 +104,15 @@
               <!-- ===== CONSENT WORDING: the ONE place to change it. =====
                    Each box's label text is what gets stored as proof of consent (funnel.js reads it from the page),
                    and data-consent-version on the same element is the version stored with it. To switch wording
-                   (e.g. sms_v4), edit the label text AND the version on that element, nothing else.
-                   Live wording = sms_v3 / whatsapp_v2, identical to /sms. Unchecked by default, never required.
+                   (e.g. sms_v6), edit the label text AND the version on that element, nothing else.
+                   Dec 30 (Charles via Viktor, after Twilio error 1401): ONE SMS box here and on /sms, reminders + event updates only
+                   (sms_v5_events -> pns_sms_events_consent*, tag pns2027-sms-optin), identical on both pages (tests/consent-wording.test.js).
+                   The OFFERS box (sms_v5_offers -> pns_sms_offers_consent*, tag pns2027-sms-offers) is on /confirmed only. Unchecked by
+                   default, never required. Live wording until this ships = sms_v3 / whatsapp_v2.
                    The box(es) appear once the visitor starts typing a mobile number and hide (unticked) if it is cleared (funnel.js). -->
-              <div class="optin" data-channel="sms" data-consent-version="sms_v3">
+              <div class="optin" data-channel="sms" data-consent-version="sms_v5_events">
                 <input id="f-sms" type="checkbox" name="sms_consent" value="true" autocomplete="off" />
-                <label for="f-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+                <label for="f-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders and event updates. Consent is not a condition of registration or purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
               </div>
               <div class="optin" data-channel="whatsapp" data-consent-version="whatsapp_v2">
                 <input id="f-whatsapp" type="checkbox" name="whatsapp_consent" value="true" autocomplete="off" />
@@ -124,6 +127,9 @@
               <input type="hidden" name="sms_consent_at" />
               <input type="hidden" name="sms_consent_version" />
               <input type="hidden" name="sms_consent_text" />
+              <input type="hidden" name="sms_offers_consent_at" />
+              <input type="hidden" name="sms_offers_consent_version" />
+              <input type="hidden" name="sms_offers_consent_text" />
               <input type="hidden" name="whatsapp_consent_at" />
               <input type="hidden" name="whatsapp_consent_version" />
               <input type="hidden" name="whatsapp_consent_text" />
@@ -448,6 +454,11 @@
         <img class="her" src="/assets/lp/stella_orange.webp" width="1100" height="918" alt="Dr. Stella Immanuel, smiling" loading="lazy" decoding="async" />
       </div>
     </section></div>
+    <!-- Declared for Netlify Forms only: the register function posts a row here when GHL fails for a sign-up (check 4, Dec 30). Never shown. -->
+    <form name="register-alert" data-netlify="true" netlify-honeypot="pns_hp" hidden aria-hidden="true">
+      <input name="at" /><input name="event" /><input name="reason" /><input name="email_hash" /><input name="page_url" /><input name="pns_hp" />
+    </form>
+
   </main>
 
   <footer class="foot">
@@ -464,8 +475,8 @@
   <!-- Sticky phone CTA: funnel.js adds .show once the form has scrolled off, and hides it while a section button is on screen. -->
   <div id="m-cta"><a class="btn" href="#register" data-to-form="sticky">Save my free seat · Jan 19 to 22</a></div>
 
-  <script src="/funnel/calendar.js?v=a7612b6"></script>
-  <script src="/funnel/form-helpers.js?v=a7612b6"></script>
-  <script src="/funnel/funnel.js?v=a7612b6"></script>
+  <script src="/funnel/calendar.js?v=160cfae"></script>
+  <script src="/funnel/form-helpers.js?v=160cfae"></script>
+  <script src="/funnel/funnel.js?v=160cfae"></script>
 </body>
 </html>

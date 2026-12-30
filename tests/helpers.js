@@ -3,7 +3,7 @@ function mockFetch(routes) {
   const calls = [];
   const fn = async (url, opts = {}) => {
     const method = opts.method || 'GET';
-    const body = opts.body ? JSON.parse(opts.body) : undefined;
+    let body; if (opts.body) { try { body = JSON.parse(opts.body); } catch (e) { body = String(opts.body); } } // form posts stay strings
     calls.push({ method, url: String(url), body, headers: opts.headers || {} });
     for (const [pattern, handler] of routes) {
       const [m, re] = pattern;
@@ -30,6 +30,18 @@ function ghlRoutes({ existingTags = [], upsertStatus = 200, isNew = true, emailS
       { id: prefix + 'f_sms', fieldKey: 'contact.pns_sms_consent' },
       { id: prefix + 'f_sms_v', fieldKey: 'contact.pns_sms_consent_version' },
       { id: prefix + 'f_sms_page', fieldKey: 'contact.pns_sms_consent_page' },
+      { id: prefix + 'f_sms_at', fieldKey: 'contact.pns_sms_consent_at' },
+      { id: prefix + 'f_sms_text', fieldKey: 'contact.pns_sms_consent_text' },
+      { id: prefix + 'f_events', fieldKey: 'contact.pns_sms_events_consent' },
+      { id: prefix + 'f_events_v', fieldKey: 'contact.pns_sms_events_consent_version' },
+      { id: prefix + 'f_events_text', fieldKey: 'contact.pns_sms_events_consent_text' },
+      { id: prefix + 'f_events_at', fieldKey: 'contact.pns_sms_events_consent_at' },
+      { id: prefix + 'f_events_page', fieldKey: 'contact.pns_sms_events_consent_page' },
+      { id: prefix + 'f_offers', fieldKey: 'contact.pns_sms_offers_consent' },
+      { id: prefix + 'f_offers_page', fieldKey: 'contact.pns_sms_offers_consent_page' },
+      { id: prefix + 'f_offers_v', fieldKey: 'contact.pns_sms_offers_consent_version' },
+      { id: prefix + 'f_offers_text', fieldKey: 'contact.pns_sms_offers_consent_text' },
+      { id: prefix + 'f_offers_at', fieldKey: 'contact.pns_sms_offers_consent_at' },
       { id: prefix + 'f_wa', fieldKey: 'contact.pns_whatsapp_consent' },
       { id: prefix + 'f_wa_page', fieldKey: 'contact.pns_whatsapp_consent_page' },
       { id: prefix + 'f_raw', fieldKey: 'contact.pns_phone_raw' },

@@ -6,10 +6,10 @@
   <title>You're in · Prepared, Not Scared 2027</title>
   <meta name="robots" content="noindex" />
   <link rel="preload" href="/assets/fonts/LibreFranklin-VF.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/funnel/landing.css?v=a7612b6" />
-  <link rel="stylesheet" href="/funnel/after.css?v=a7612b6" />
-  <script src="/funnel/config.js?v=a7612b6"></script>
-  <script src="/funnel/head.js?v=a7612b6"></script>
+  <link rel="stylesheet" href="/funnel/landing.css?v=160cfae" />
+  <link rel="stylesheet" href="/funnel/after.css?v=160cfae" />
+  <script src="/funnel/config.js?v=160cfae"></script>
+  <script src="/funnel/head.js?v=160cfae"></script>
 </head>
 <!-- Copy: Copy & Scripts thank-you copy v1.0 (ook_agents pns/work/copy/funnel/02_thank_you_page.md), word for word. Not approved yet.
      VIP version shows ONLY with ?vip=1 in the URL (Whop's after-checkout redirect), never from stored state.
@@ -64,12 +64,17 @@
         <form class="optin-card" name="messaging-optin" method="POST" action="/confirmed" data-netlify="true" netlify-honeypot="pns_hp" novalidate>
           <input type="hidden" name="form-name" value="messaging-optin" />
           <div class="hp" aria-hidden="true"><input name="pns_hp" tabindex="-1" autocomplete="off" aria-label="Leave empty" /></div>
-          <h2 data-ch="sms">Get text reminders before each night</h2>
+          <h2 data-ch="sms">Want texts from us?</h2>
+          <h2 data-ch="sms_offers" hidden>Want our offers by text?</h2>
           <h2 data-ch="whatsapp" hidden>Get WhatsApp reminders before each night</h2>
           <p class="optin-to">To <b data-fill="optin-phone"></b></p>
-          <div class="optin" data-channel="sms" data-consent-version="sms_v3">
+          <div class="optin" data-channel="sms" data-consent-version="sms_v5_events">
             <input id="o-sms" type="checkbox" name="sms_consent" value="true" autocomplete="off" />
-            <label for="o-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders, account and purchase notifications, and offers. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+            <label for="o-sms"><strong>Yes, text me.</strong> I agree to receive recurring automated text messages from PRGN Live Events LLC about Prepared, Not Scared 2027 at the number provided, including event reminders and event updates. Consent is not a condition of registration or purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
+          </div>
+          <div class="optin" data-channel="sms_offers" data-consent-version="sms_v5_offers">
+            <input id="o-sms-offers" type="checkbox" name="sms_offers_consent" value="true" autocomplete="off" />
+            <label for="o-sms-offers"><strong>Yes, text me offers.</strong> I agree to receive recurring automated marketing text messages from PRGN Live Events LLC at the number provided with offers and promotions for Prepared, Not Scared 2027. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help or STOP to cancel. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</label>
           </div>
           <div class="optin" data-channel="whatsapp" data-consent-version="whatsapp_v2" hidden>
             <input id="o-whatsapp" type="checkbox" name="whatsapp_consent" value="true" autocomplete="off" />
@@ -82,13 +87,16 @@
           <input type="hidden" name="sms_consent_at" />
           <input type="hidden" name="sms_consent_version" />
           <input type="hidden" name="sms_consent_text" />
+          <input type="hidden" name="sms_offers_consent_at" />
+          <input type="hidden" name="sms_offers_consent_version" />
+          <input type="hidden" name="sms_offers_consent_text" />
           <input type="hidden" name="whatsapp_consent_at" />
           <input type="hidden" name="whatsapp_consent_version" />
           <input type="hidden" name="whatsapp_consent_text" />
           <input type="hidden" name="page_url" />
           <input type="hidden" name="internal" />
           <div class="form-error" role="alert" aria-live="polite"></div>
-          <button type="submit" class="btn">Send me reminders</button>
+          <button type="submit" class="btn">Send me texts</button>
         </form>
         <p class="optin-done" role="status" hidden></p>
       </div>
@@ -179,7 +187,7 @@
     </div>
   </footer>
 
-  <script src="/funnel/calendar.js?v=a7612b6"></script>
-  <script src="/funnel/funnel.js?v=a7612b6"></script>
+  <script src="/funnel/calendar.js?v=160cfae"></script>
+  <script src="/funnel/funnel.js?v=160cfae"></script>
 </body>
 </html>

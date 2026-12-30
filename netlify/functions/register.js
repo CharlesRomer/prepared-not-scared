@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 // Registration for Prepared, Not Scared 2027 (POST JSON from /funnel/funnel.js).
 //
 // Runs in parallel, and never fails a registration because of them (Netlify Forms keeps a backup copy):
@@ -68,7 +69,7 @@ function normalize(d) {
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'placement'].forEach(k => { out[k] = str(d[k], 300); });
   if (out.event === 'score_completed') out.score = scoreFrom(d);
   // Messaging consent needs a usable number; otherwise it is recorded as not given.
-  for (const ch of ['sms', 'whatsapp']) {
+  for (const ch of ['sms', 'sms_offers', 'whatsapp']) {
     const yes = truthy(d[ch + '_consent']) && !!phone;
     out[ch + '_consent'] = yes;
     out[ch + '_consent_at'] = yes ? (str(d[ch + '_consent_at'], 40) || new Date().toISOString()) : '';
@@ -123,10 +124,20 @@ function contactBase(r) {
 }
 
 // Consent fields are only ever written when consent was given (a later sign-up without the box never erases it).
+// Since Dec 30 (Twilio error 1401) SMS consent is two boxes stored apart (Viktor's fields): pns_sms_events_consent* =
+// event reminders + account/purchase notices (version sms_v4_events; tag pns2027-sms-optin as before, so the confirmation
+// text and reminder workflows need no change) and pns_sms_offers_consent* = offers and promotions (sms_v4_offers; NEW tag
+// pns2027-sms-offers, never the old one). The five old pns_sms_consent* fields are only written for an sms_v3 payload from an old tab.
 // Each consent keeps the page it was given on (the sign-up page, or /confirmed for the second chance).
 function consentValues(r) {
   const v = {};
-  if (r.sms_consent) Object.assign(v, { pns_sms_consent: 'true', pns_sms_consent_at: r.sms_consent_at, pns_sms_consent_text: r.sms_consent_text, pns_sms_consent_version: r.sms_consent_version, pns_sms_consent_page: r.page_url });
+  if (r.sms_consent) {
+    // An old tab (main@209606d home or /confirmed, open across the deploy) still sends the sms_v3 box: saved exactly as live
+    // does, in the old pns_sms_consent* fields (tests/old-payload-parity.test.js). Everything else goes to the events fields.
+    const k = r.sms_consent_version === 'sms_v3' ? 'pns_sms_consent' : 'pns_sms_events_consent';
+    v[k] = 'true'; v[k + '_at'] = r.sms_consent_at; v[k + '_text'] = r.sms_consent_text; v[k + '_version'] = r.sms_consent_version; v[k + '_page'] = r.page_url;
+  }
+  if (r.sms_offers_consent) Object.assign(v, { pns_sms_offers_consent: 'true', pns_sms_offers_consent_at: r.sms_offers_consent_at, pns_sms_offers_consent_text: r.sms_offers_consent_text, pns_sms_offers_consent_version: r.sms_offers_consent_version, pns_sms_offers_consent_page: r.page_url });
   if (r.whatsapp_consent) Object.assign(v, { pns_whatsapp_consent: 'true', pns_whatsapp_consent_at: r.whatsapp_consent_at, pns_whatsapp_consent_text: r.whatsapp_consent_text, pns_whatsapp_consent_version: r.whatsapp_consent_version, pns_whatsapp_consent_page: r.page_url });
   return v;
 }
@@ -136,7 +147,7 @@ async function safeFieldIds(api) {
 }
 
 // ---- 1) PNS sub-account ----
-async function pnsChain(r, env, deadline) {
+async function pnsChain(r, env, deadline, onContact) {
   const token = env.GHL_PIT_PNS || env.GHL_PIT;
   if (!token) return 'skipped';
   const api = ghl.client({ token, locationId: env.GHL_LOCATION_ID || PNS_LOCATION_DEFAULT, deadline });
@@ -173,8 +184,8 @@ async function pnsChain(r, env, deadline) {
         contact.customFields = ghl.customFields(ids, Object.assign({}, values, { pns_phone_raw: r.phone }));
         c = await api.upsert(contact);
       }
-      await api.addTags(c.id, [].concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [],
-        ['pns2027-optin-thankyou'], r.internal ? ['pns2027-internal'] : []));
+      await api.addTags(c.id, [].concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.sms_offers_consent ? ['pns2027-sms-offers'] : [],
+        r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], ['pns2027-optin-thankyou'], r.internal ? ['pns2027-internal'] : []));
       return 'ok';
     }
     const ids = await safeFieldIds(api);
@@ -220,8 +231,12 @@ async function pnsChain(r, env, deadline) {
     }
 
     if (c.email && c.email !== r.email) console.error('register: GHL merged', r.email, 'into another contact', c.id); // should not happen any more; worth knowing if it does
+    // New registrant = the contact did not carry pns2027-registered before this request (GHL's own "new" flag is true
+    // for a brand-new contact; a contact that existed without the tag counts as new too). Reported in the response only.
+    const isNew = !!c.isNew || !c.tags.includes('pns2027-registered');
+    if (onContact) { try { onContact({ isNew }); } catch (e) { /* never blocks */ } }
     const tags = ['pns2027', 'pns2027-registered']
-      .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : [],
+      .concat(r.sms_consent ? ['pns2027-sms-optin'] : [], r.sms_offers_consent ? ['pns2027-sms-offers'] : [], r.whatsapp_consent ? ['pns2027-whatsapp-optin'] : [], r.internal ? ['pns2027-internal'] : [],
         sharedPhone ? ['pns2027-shared-phone'] : []);
     const jobs = [api.addTags(c.id, tags)];
 
@@ -260,15 +275,30 @@ async function pnsChain(r, env, deadline) {
     return bad.length ? 'failed' : 'ok';
   } catch (e) {
     console.error('register: GHL (PNS) failed for', r.email, '-', e.message);
+    if (r.event === 'registration') await alertFailure(r, 'ghl: ' + String(e.message || e).slice(0, 200), env);
     return 'failed';
   }
 }
 
+// A sign-up GHL did not take (the browser still has the Netlify Forms backup row) must not fail silently (Viktor, Dec 30):
+// one row in the Netlify form "register-alert" (declared in index.html) with the time, the reason and a hash of the
+// email (never the address), plus the function log. The Netlify form notification (email to the team) is set in the
+// Netlify UI / API by Charles or the PM. Never blocks the response.
+async function alertFailure(r, reason, env) {
+  try {
+    const base = env.DEPLOY_PRIME_URL || env.URL || 'https://preparednotscared.org';
+    const body = new URLSearchParams({ 'form-name': 'register-alert', at: new Date().toISOString(), event: r.event, reason,
+      email_hash: crypto.createHash('sha256').update(String(r.email || '')).digest('hex').slice(0, 16), page_url: String(r.page_url || '').slice(0, 300) });
+    const res = await fetch(base + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: AbortSignal.timeout(2500) });
+    console.error('register: ALERT raised (register-alert form)', res.status, reason);
+  } catch (e) { console.error('register: alert post failed', e.message); }
+}
+
 // ---- 3) CDR sub-account (backup texting number). ALL must be true: flag on, token set, SMS consent given,
-// and the consent version is not sms_v3 (sms_v3 names PRGN only, so CDR may not text those people).
+// and the consent version names CDR (sms_v3 and sms_v4_* name PRGN only, so CDR may not text those people).
 function cdrAllowed(r, env) {
   return env.CDR_SYNC_ENABLED === '1' && !!env.GHL_PIT_CDR && r.sms_consent === true
-    && !!r.sms_consent_version && r.sms_consent_version !== 'sms_v3';
+    && /cdr/i.test(r.sms_consent_version || '');
 }
 async function cdrChain(r, env, deadline) {
   if (r.event !== 'registration' || !cdrAllowed(r, env)) return 'skipped';
@@ -298,18 +328,22 @@ exports.handler = async function (event) {
   if (!EMAIL_RE.test(r.email)) return json(400, { ok: false, error: 'email' });
   if (r.event === 'registration' && !r.first_name) return json(400, { ok: false, error: 'name' });
   if (r.event === 'score_completed' && !r.score.ok) return json(400, { ok: false, error: 'score' });
-  if (r.event === 'messaging_optin' && !(r.phone && (r.sms_consent || r.whatsapp_consent))) return json(400, { ok: false, error: 'consent' });
+  if (r.event === 'messaging_optin' && !(r.phone && (r.sms_consent || r.sms_offers_consent || r.whatsapp_consent))) return json(400, { ok: false, error: 'consent' });
 
   const env = process.env;
   const deadline = Date.now() + CHAIN_BUDGET_MS;
+  // Meta CompleteRegistration: exactly as live main@209606d (Charles, Dec 30: no change to what Meta counts mid-campaign):
+  // sent in parallel with GHL for EVERY registration event, new or repeat, same event id as the browser pixel.
+  // `new` (contact had no pns2027-registered tag before this request) is only reported back, never used to gate Meta.
+  let isNew;
   const [ghlStatus, metaStatus, cdrStatus] = await Promise.all([
-    pnsChain(r, env, deadline),
+    pnsChain(r, env, deadline, info => { isNew = info.isNew; }),
     r.event === 'registration' ? meta.sendCompleteRegistration(r, event.headers || {}, env) : 'skipped',
     cdrChain(r, env, deadline),
   ]);
   // meta_datasets: per dataset 'ok' / 'failed' / 'ready' (configured) / 'no token' (waiting for its token), only when a send was attempted.
   const metaDatasets = r.event === 'registration' && metaStatus !== 'skipped' ? meta.lastResults : undefined;
-  return json(200, { ok: true, ghl: ghlStatus, meta: metaStatus, meta_datasets: metaDatasets, cdr: cdrStatus });
+  return json(200, { ok: true, ghl: ghlStatus, new: r.event === 'registration' ? isNew : undefined, meta: metaStatus, meta_datasets: metaDatasets, cdr: cdrStatus });
 };
 
 exports._test = { normalize, cdrAllowed, recentEmails, scoreFrom };

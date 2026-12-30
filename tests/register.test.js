@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { mockFetch, ghlRoutes, reg, post } = require('./helpers');
 
-const ENV_KEYS = ['GHL_PIT', 'GHL_PIT_PNS', 'GHL_LOCATION_ID', 'SEND_CONFIRMATION_EMAIL', 'META_DATASET_ID', 'META_CAPI_TOKEN', 'META_TEST_EVENT_CODE', 'CDR_SYNC_ENABLED', 'GHL_PIT_CDR', 'GHL_CDR_LOCATION_ID'];
+const ENV_KEYS = ['GHL_PIT', 'GHL_PIT_PNS', 'GHL_LOCATION_ID', 'SEND_CONFIRMATION_EMAIL', 'META_DATASET_ID', 'META_CAPI_TOKEN', 'META_TEST_EVENT_CODE', 'CDR_SYNC_ENABLED', 'GHL_PIT_CDR', 'GHL_CDR_LOCATION_ID', 'DEPLOY_PRIME_URL'];
 let handler, mod;
 function fresh(env = {}, routes = ghlRoutes()) {
   ENV_KEYS.forEach(k => delete process.env[k]);
@@ -47,7 +47,7 @@ test('no env -> 200 with everything skipped, no network', async () => {
 
 test('GHL: upsert (no tags), custom fields, tags, confirmation email once, sent tag', async () => {
   const f = fresh({ GHL_PIT_PNS: 'tok', SEND_CONFIRMATION_EMAIL: '1' });
-  const r = await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-15T10:00:00Z', sms_consent_version: 'sms_v3', sms_consent_text: 'Yes, text me. I agree…' }));
+  const r = await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-15T10:00:00Z', sms_consent_version: 'sms_v4_events', sms_consent_text: 'Yes, text me event reminders. I agree…' }));
   assert.equal(r.body.ghl, 'ok');
   const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
   assert.equal(up.headers.Authorization, 'Bearer tok');
@@ -60,9 +60,11 @@ test('GHL: upsert (no tags), custom fields, tags, confirmation email once, sent 
   assert.equal(up.body.tags, undefined, 'upsert must not send tags (it would replace them)');
   assert.deepEqual(up.body.customFields.sort((a, b) => a.id.localeCompare(b.id)), [
     { id: 'f_page', field_value: 'https://preparednotscared.org/?utm_source=meta' },
-    { id: 'f_sms', field_value: 'true' },
-    { id: 'f_sms_page', field_value: 'https://preparednotscared.org/?utm_source=meta' }, // the page the consent was given on
-    { id: 'f_sms_v', field_value: 'sms_v3' },
+    { id: 'f_events', field_value: 'true' }, // Viktor's new field (Dec 30); the old f_sms* are never written again
+    { id: 'f_events_at', field_value: '2026-12-15T10:00:00Z' },
+    { id: 'f_events_text', field_value: 'Yes, text me event reminders. I agree…' },
+    { id: 'f_events_page', field_value: 'https://preparednotscared.org/?utm_source=meta' }, // the page the consent was given on
+    { id: 'f_events_v', field_value: 'sms_v4_events' },
     { id: 'f_utm', field_value: 'meta' },
     { id: 'f_utm_campaign', field_value: '' }, // ad set is written whole: missing ones blanked
     { id: 'f_utm_content', field_value: '' },
@@ -183,9 +185,10 @@ test('internal registration gets the internal tag', async () => {
 });
 
 test('Meta CAPI: hashed user data, shared event id, IP/UA, test code', async () => {
-  const f = fresh({ META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret', META_TEST_EVENT_CODE: 'TEST1' });
+  const f = fresh({ GHL_PIT_PNS: 'tok', META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret', META_TEST_EVENT_CODE: 'TEST1' });
   const restore = quiet();
   const r = await post(handler, reg({ fbp: 'fb.1.1.2', fbc: 'fb.1.1.abc' }));
+  assert.equal(r.body.new, true);
   restore();
   assert.equal(r.body.meta, 'ok');
   const c = f.calls.find(x => x.url.includes('graph.facebook.com'));
@@ -234,9 +237,11 @@ test('CDR sync: skipped without the flag, without the token, or without consent'
   assert.equal(f.calls.length, 0);
 });
 
-test('CDR sync: runs for sms_v4 + flag + token, in the CDR location, only the opt-in tag, no email', async () => {
-  const f = fresh({ CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr', SEND_CONFIRMATION_EMAIL: '1' }, ghlRoutes({ prefix: '' }));
-  const r = await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-15T10:00:00Z', sms_consent_version: 'sms_v4', sms_consent_text: 'CDR wording' }));
+test('CDR sync: runs only for a consent version naming CDR + flag + token, in the CDR location, only the opt-in tag, no email', async () => {
+  let f = fresh({ CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr' }, ghlRoutes({ prefix: '' }));
+  assert.equal((await post(handler, reg({ sms_consent: true, sms_consent_version: 'sms_v4_events', sms_consent_text: 'PRGN wording' }))).body.cdr, 'skipped', 'sms_v4_events names PRGN only');
+  f = fresh({ CDR_SYNC_ENABLED: '1', GHL_PIT_CDR: 'cdr', SEND_CONFIRMATION_EMAIL: '1' }, ghlRoutes({ prefix: '' }));
+  const r = await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-15T10:00:00Z', sms_consent_version: 'sms_cdr_v1', sms_consent_text: 'CDR wording' }));
   assert.equal(r.body.cdr, 'ok');
   assert.equal(r.body.ghl, 'skipped'); // no PNS token in this test
   const up = f.calls.find(c => c.url.endsWith('/contacts/upsert'));
@@ -244,7 +249,7 @@ test('CDR sync: runs for sms_v4 + flag + token, in the CDR location, only the op
   assert.equal(up.body.locationId, 'DFP2ZxMAUJBlGkoQlwyI');
   assert.equal(up.body.phone, '+15550100101');
   const ids = up.body.customFields.map(x => x.id).sort();
-  assert.deepEqual(ids, ['f_page', 'f_sms', 'f_sms_v']); // consent + landing page; no UTMs
+  assert.deepEqual(ids, ['f_events', 'f_events_at', 'f_events_text', 'f_events_v', 'f_page']); // consent + landing page; no UTMs
   const tags = f.calls.filter(c => /\/tags$/.test(c.url)).map(c => c.body.tags);
   assert.deepEqual(tags, [['pns2027-sms-optin']]);
   assert.equal(f.calls.filter(c => c.url.endsWith('/conversations/messages')).length, 0);
@@ -417,7 +422,13 @@ test('optin: consent fields + its own page, opt-in tags; no ad fields, no email,
   assert.equal(up.body.phone, '+15550100101');
   assert.equal(up.body.firstName, undefined);
   const cf = Object.fromEntries(up.body.customFields.map(x => [x.id, x.field_value]));
-  assert.deepEqual(cf, { f_sms: 'true', f_sms_v: 'sms_v3', f_sms_page: 'https://preparednotscared.org/confirmed' });
+  // this is the old /confirmed tab's payload (sms_v3): saved in the old fields, exactly as live main (PM, Dec 30)
+  assert.deepEqual(cf, { f_sms: 'true', f_sms_v: 'sms_v3', f_sms_at: '2026-12-18T23:00:00.000Z', f_sms_text: 'Yes, text me. I agree…', f_sms_page: 'https://preparednotscared.org/confirmed' });
+  // the new /confirmed box (sms_v5_events) goes to the events fields
+  const f2 = fresh({ GHL_PIT_PNS: 'tok' });
+  await post(handler, optin({ sms_consent_version: 'sms_v5_events' }));
+  const cf2 = Object.fromEntries(f2.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.map(x => [x.id, x.field_value]));
+  assert.deepEqual(cf2, { f_events: 'true', f_events_v: 'sms_v5_events', f_events_at: '2026-12-18T23:00:00.000Z', f_events_text: 'Yes, text me. I agree…', f_events_page: 'https://preparednotscared.org/confirmed' });
   const tags = f.calls.find(c => c.url.endsWith('/tags')).body.tags;
   assert.deepEqual(tags, ['pns2027-sms-optin', 'pns2027-optin-thankyou']);
   assert.equal(f.calls.filter(c => c.url.endsWith('/tags')).length, 1);
@@ -462,9 +473,10 @@ test('optin: GHL rejects the phone (422) -> retried once without it, number kept
 
 test('registration: each consent keeps the page it was given on', async () => {
   const f = fresh({ GHL_PIT_PNS: 'tok' });
-  await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-18T10:00:00Z', sms_consent_version: 'sms_v3', sms_consent_text: 'Yes, text me.' }));
+  await post(handler, reg({ sms_consent: true, sms_consent_at: '2026-12-18T10:00:00Z', sms_consent_version: 'sms_v5_events', sms_consent_text: 'Yes, text me.' }));
   const cf = Object.fromEntries(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.map(x => [x.id, x.field_value]));
-  assert.equal(cf.f_sms_page, 'https://preparednotscared.org/?utm_source=meta');
+  assert.equal(cf.f_events_page, 'https://preparednotscared.org/?utm_source=meta');
+  assert.equal(cf.f_sms_page, undefined, 'old field untouched for a v5 payload');
   assert.equal(cf.f_wa_page, undefined);
 });
 
@@ -569,4 +581,91 @@ test('mcp_token never reaches GHL: scrubbed from page_url, other parameters kept
   const f3 = fresh({ GHL_PIT_PNS: 'tok' });
   await post(handler, reg({ page_url: 'https://preparednotscared.org/?utm_source=x&mcp_token=abc#register' }));
   assert.equal(f3.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.find(x => x.id === 'f_page').field_value, 'https://preparednotscared.org/?utm_source=x#register');
+});
+
+
+// Two SMS boxes (Twilio error 1401, Dec 30; Viktor's plan). (a) events -> pns_sms_events_consent* + tag pns2027-sms-optin
+// (unchanged, so the confirmation text / reminder workflows keep working). (b) offers -> pns_sms_offers_consent* + NEW
+// tag pns2027-sms-offers, never the old one. The old pns_sms_consent* fields are never written. Nothing touches DND.
+const OFFERS = { sms_offers_consent: true, sms_offers_consent_at: '2026-12-30T01:00:00Z', sms_offers_consent_version: 'sms_v4_offers', sms_offers_consent_text: 'Yes, text me offers. I agree…' };
+const EVENTS = { sms_consent: true, sms_consent_at: '2026-12-30T01:00:00Z', sms_consent_version: 'sms_v4_events', sms_consent_text: 'Yes, text me event reminders. I agree…' };
+async function combo(over) {
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  const r = await post(handler, reg(Object.assign({ sms_consent: false }, over)));
+  const up = f.calls.find(c => c.url.endsWith('/contacts/upsert')).body;
+  const cf = Object.fromEntries(up.customFields.map(x => [x.id, x.field_value]));
+  return { r, up, cf, tags: f.calls.find(c => /\/contacts\/c1\/tags$/.test(c.url)).body.tags, calls: f.calls };
+}
+test('SMS boxes, neither: sign-up ok, no consent field, no opt-in tag', async () => {
+  const { r, cf, tags } = await combo({});
+  assert.equal(r.body.ghl, 'ok');
+  assert.ok(!Object.keys(cf).some(k => /^f_(sms|events|offers)/.test(k)), JSON.stringify(cf));
+  assert.deepEqual(tags, ['pns2027', 'pns2027-registered']);
+});
+test('SMS boxes, (a) only: events fields + pns2027-sms-optin; no offers field or tag; old pns_sms_consent* untouched', async () => {
+  const { cf, tags } = await combo(EVENTS);
+  assert.equal(cf.f_events, 'true'); assert.equal(cf.f_events_v, 'sms_v4_events'); assert.equal(cf.f_events_at, '2026-12-30T01:00:00Z'); assert.ok(cf.f_events_text && cf.f_events_page);
+  assert.equal(cf.f_offers, undefined); assert.equal(cf.f_sms, undefined); assert.equal(cf.f_sms_v, undefined);
+  assert.deepEqual(tags, ['pns2027', 'pns2027-registered', 'pns2027-sms-optin']);
+});
+test('SMS boxes, (b) only: offers fields + pns2027-sms-offers only (no confirmation/reminder texts: no pns2027-sms-optin)', async () => {
+  const { cf, tags } = await combo(OFFERS);
+  assert.equal(cf.f_offers, 'true'); assert.equal(cf.f_offers_v, 'sms_v4_offers'); assert.equal(cf.f_offers_at, '2026-12-30T01:00:00Z'); assert.ok(cf.f_offers_text && cf.f_offers_page);
+  assert.equal(cf.f_events, undefined); assert.equal(cf.f_sms, undefined);
+  assert.deepEqual(tags, ['pns2027', 'pns2027-registered', 'pns2027-sms-offers']);
+});
+test('SMS boxes, both: both field sets, both tags, each with its own wording and version', async () => {
+  const { cf, tags, up, calls } = await combo(Object.assign({}, EVENTS, OFFERS));
+  assert.equal(cf.f_events, 'true'); assert.equal(cf.f_offers, 'true');
+  assert.equal(cf.f_events_text, 'Yes, text me event reminders. I agree…'); assert.equal(cf.f_offers_text, 'Yes, text me offers. I agree…');
+  assert.deepEqual(tags, ['pns2027', 'pns2027-registered', 'pns2027-sms-optin', 'pns2027-sms-offers']);
+  assert.equal(up.dnd, undefined); assert.equal(up.dndSettings, undefined);
+  assert.ok(!calls.some(c => /dnd/i.test(JSON.stringify(c.body || {}))), 'nothing touches DND');
+});
+test('SMS boxes: offers consent without a usable phone is recorded as not given; /confirmed second chance accepts offers alone', async () => {
+  const { cf, tags } = await combo(Object.assign({}, OFFERS, { phone: '', phone_raw: '' }));
+  assert.equal(cf.f_offers, undefined); assert.deepEqual(tags, ['pns2027', 'pns2027-registered']);
+  const f = fresh({ GHL_PIT_PNS: 'tok' });
+  const r = await post(handler, optin(Object.assign({ sms_consent: false }, OFFERS)));
+  assert.equal(r.statusCode, 200);
+  const cf2 = Object.fromEntries(f.calls.find(c => c.url.endsWith('/contacts/upsert')).body.customFields.map(x => [x.id, x.field_value]));
+  assert.equal(cf2.f_offers, 'true'); assert.equal(cf2.f_events, undefined);
+  assert.deepEqual(f.calls.find(c => c.url.endsWith('/tags')).body.tags, ['pns2027-sms-offers', 'pns2027-optin-thankyou']);
+});
+
+
+// Meta parity with live main (Charles, Dec 30): CompleteRegistration is sent for EVERY registration, new or repeat, in
+// parallel with GHL, with the browser's event id. `new` is reported only. (tests/meta-parity.test.js compares with main.)
+const META_ENV = { GHL_PIT_PNS: 'tok', META_DATASET_ID: '123', META_CAPI_TOKEN: 'sekret' };
+test('Meta sent for new AND repeat sign-ups (as live main); response.new reports the contact state only', async () => {
+  let f = fresh(META_ENV);
+  let r = await post(handler, reg());
+  assert.equal(r.body.new, true); assert.equal(r.body.meta, 'ok'); assert.ok(f.calls.some(c => /graph\.facebook\.com/.test(c.url)));
+  f = fresh(META_ENV, ghlRoutes({ existingTags: ['pns2027', 'pns2027-registered'], isNew: false }));
+  r = await post(handler, reg());
+  assert.equal(r.body.new, false); assert.equal(r.body.meta, 'ok'); assert.equal(r.body.ghl, 'ok');
+  const ev = f.calls.find(c => /graph\.facebook\.com/.test(c.url)).body.data[0];
+  assert.equal(ev.event_name, 'CompleteRegistration'); assert.equal(ev.event_id, 'reg_abc');
+  assert.deepEqual(f.calls.find(c => /\/contacts\/c1\/tags$/.test(c.url)).body.tags, ['pns2027', 'pns2027-registered']);
+  // GHL failed: Meta still sent (as live), new unknown
+  f = fresh(META_ENV, ghlRoutes({ upsertStatus: 500 }).concat([[['POST', /example\.test\/$/], () => ({ json: {} })]]));
+  const restore = quiet(); r = await post(handler, reg()); restore();
+  assert.equal(r.body.meta, 'ok'); assert.equal(r.body.ghl, 'failed'); assert.equal(r.body.new, undefined);
+  // /sms: the page sends no event id -> no CAPI (and no pixel on that page)
+  f = fresh(META_ENV);
+  r = await post(handler, reg({ meta_event_id: '', page_url: 'https://preparednotscared.org/sms' }));
+  assert.equal(r.body.meta, 'skipped'); assert.ok(!f.calls.some(c => /graph\.facebook\.com/.test(c.url)));
+});
+test('GHL failure on a sign-up: ghl failed, one register-alert row with a hash (never the email), response still 200', async () => {
+  const routes = ghlRoutes({ upsertStatus: 500 }).concat([[['POST', /example\.test\/$/], () => ({ json: {} })]]);
+  const f = fresh(Object.assign({ DEPLOY_PRIME_URL: 'https://example.test' }, META_ENV), routes);
+  const restore = quiet();
+  const r = await post(handler, reg());
+  restore();
+  assert.equal(r.statusCode, 200); assert.equal(r.body.ghl, 'failed'); assert.equal(r.body.new, undefined);
+  const alert = f.calls.find(c => c.url === 'https://example.test/');
+  assert.ok(alert, 'alert posted');
+  const q = new URLSearchParams(alert.body);
+  assert.equal(q.get('form-name'), 'register-alert'); assert.match(q.get('reason'), /^ghl: /); assert.equal(q.get('event'), 'registration');
+  assert.match(q.get('email_hash'), /^[0-9a-f]{16}$/); assert.ok(!alert.body.includes('test@example.com'));
 });
